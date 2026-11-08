@@ -50,3 +50,15 @@
 4. Quy mô Track/frame/người dùng đồng thời, máy đích để đo prototype; nguồn danh mục lỗi ban đầu và dữ liệu thử nghiệm.
 
 Không tự mặc định các câu trả lời này trong schema/service. M07 đã chốt luồng cốt lõi nhưng chưa hoàn tất toàn bộ contract; prototype độc lập và scaffold không phụ thuộc vẫn có thể tiếp tục. Lời nhắc đã hoãn, không phải câu hỏi đang mở của MVP.
+
+## Tài khoản, membership và dữ liệu Job — đã chốt 2026-11-09
+
+Người dùng xác nhận các phương án sau trong phiên triển khai M09 trở đi; thay các câu hỏi mở tương ứng phía trên:
+
+- Tự đăng ký email/password trên máy local. Người tạo nhóm thêm tài khoản đã tồn tại bằng email; không dùng email invite hoặc dịch vụ gửi thư.
+- Thành viên có thể kiêm Annotator và QC; hai người trong cùng Job phải khác nhau. MVP chưa cho rời nhóm, đổi role hoặc đổi cặp khi đã có Job liên quan.
+- Job có frame đầu/cuối bắt buộc, đầu mặc định 0. Track có nhiều range rời nhau; chuẩn hóa bằng gộp range trùng hoặc liền nhau.
+- Activity lưu người, thời điểm, hành động và trước/sau mã lỗi/trạng thái. Người tạo nhóm xem mọi Job; Annotator/QC chỉ xem Job được gán và log của Job đó.
+- Seed danh mục lỗi tham khảo trong yêu cầu MVP làm dữ liệu khởi đầu, không hard-code logic theo mã.
+
+Quy mô tải realtime/máy đích vẫn cần được xác định trước phép đo M13; không coi kết quả prototype Matrix là số đo SSE.

@@ -43,3 +43,14 @@ Các đường dẫn feature/route mới bên dưới là vị trí dự kiến;
 MVP chạy local bằng Docker, đủ workflow hai chiều, dữ liệu giữ sau restart và khôi phục được từ backup test. Mọi sai lệch acceptance/giới hạn phải ghi rõ; tính năng hoãn không trở thành điều kiện bắt buộc.
 
 Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T1.1 | Ma trận nghiệm thu và hành trình production | `tests/e2e; tests/integration; plan` | Từng acceptance criterion có bằng chứng | Chưa bắt đầu |
+| T2.1 | Docker hiện tại, migrate/restart và runtime offline | `Dockerfile; compose; README` | Source hiện tại; assets local; dữ liệu giữ sau restart | Chưa bắt đầu |
+| T2.2 | Hướng dẫn backup/restore và diễn tập DB test | `scripts; docs/engineering/backend.md` | Restore DB test mới; không đè DB dev | Chưa bắt đầu |
+| T3.1 | Tổng hợp checks, cập nhật tài liệu và bàn giao | `docs; README` | Lint/typecheck/test/build/E2E/integration; ghi giới hạn | Chưa bắt đầu |

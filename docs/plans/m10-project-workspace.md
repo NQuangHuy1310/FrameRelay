@@ -41,3 +41,15 @@ Các đường dẫn feature mới là dự kiến; không thêm dependency ho�
 ## Điều kiện qua mốc
 
 Tạo Group → nhiều Job → cặp Annotator–QC và Track, kiểm tra quyền/phân công thật. Chạy lint/typecheck/unit/build/E2E và DB integration trên DB test riêng. Ghi file thay đổi, checks/kết quả/giới hạn trước khi đánh dấu hoàn tất.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Chưa bắt đầu |
+| T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Chưa bắt đầu |
+| T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Chưa bắt đầu |
+| T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Chưa bắt đầu |
+| T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |

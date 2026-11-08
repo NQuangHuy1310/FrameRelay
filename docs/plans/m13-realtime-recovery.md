@@ -43,3 +43,15 @@ Các đường dẫn feature/route mới bên dưới là vị trí dự kiến;
 Hai chiều realtime và recovery đều đạt. Chạy lint/typecheck/unit/build/E2E và DB integration; chỉ lúc này cập nhật tài liệu mô tả SSE đã hoạt động.
 
 Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T1.1 | Listener singleton với reconnect, bounded subscriptions | `features/notifications/server` | Một listener/process; cleanup; reconnect và buffer hữu hạn | Chưa bắt đầu |
+| T1.2 | SSE xác thực, heartbeat và kiểm tra lại quyền | `app/api/notifications; features/notifications/server` | Logout/session hết hạn; sai recipient; abort/slow client | Chưa bắt đầu |
+| T2.1 | Replay an toàn trước commit muộn và subscribe/fetch race | `features/notifications/server; tests/integration` | Không mất event; dedup; durable recovery | Chưa bắt đầu |
+| T2.2 | EventSource và invalidate Query theo phạm vi | `features/notifications/hooks; app` | Hai chiều, offline/reconnect và restart | Chưa bắt đầu |
+| T3.1 | Đặt ngưỡng, đo tải và thử sự cố | `tests; docs/engineering/realtime.md` | Độ trễ, tải, cleanup/restart/slow client; ghi giới hạn | Chưa bắt đầu |

@@ -43,3 +43,15 @@ Các đường dẫn feature/route mới bên dưới là vị trí dự kiến;
 Workflow đủ qua HTTP và lưu DB, chưa nghiệm thu realtime. Chạy lint/typecheck/unit/build/E2E, DB integration revision/rollback/idempotency; kiểm tra keyboard, viewport hẹp, zoom 200%, chữ dài.
 
 Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T1.1 | Schema ô thưa, mã lỗi, revision và API đọc vùng | `features/qc-matrix/server; app/api; drizzle` | Giới hạn M08; membership; bounds; uniqueness | Chưa bắt đầu |
+| T1.2 | Nối Matrix/editor vào submission thật | `features/qc-matrix/components; hooks; app` | Loading/error/empty, keyboard/narrow/zoom và refetch | Chưa bắt đầu |
+| T2.1 | Lưu kết quả QC có revision và activity | `features/qc-matrix/server` | Concurrent tạo/sửa; mã lỗi hợp lệ; rollback | Chưa bắt đầu |
+| T2.2 | Annotator báo đã sửa, bảo toàn lỗi và log | `features/qc-matrix; tests/integration` | Đúng người/quyền, giữ lỗi cũ, chưa xác nhận đạt | Chưa bắt đầu |
+| T3.1 | Feedback idempotent và gửi kiểm tra lại | `features/qc-matrix; submissions; notifications` | Vòng hai người hoàn chỉnh; retry; checks DB/E2E | Chưa bắt đầu |

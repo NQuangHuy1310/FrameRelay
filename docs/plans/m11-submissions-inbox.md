@@ -43,3 +43,15 @@ Các đường dẫn feature/route mới bên dưới là vị trí dự kiến;
 Annotator gửi nhiều Track/ranges; đúng QC thấy trong Inbox sau refetch và mở đúng phần việc. Chạy lint/typecheck/unit/build/E2E hai tài khoản và DB integration về transaction, uniqueness, retry, cursor.
 
 Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T3.1 | Durable notifications, activity và contract transaction/version | `features/notifications; drizzle` | Rollback, JSON validation; cursor không phụ thuộc transport | Chưa bắt đầu |
+| T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Chưa bắt đầu |
+| T1.2 | Form gửi nhiều Track/range tới QC của Job | `features/submissions/components; app` | Bounds, thông báo validation; request trực tiếp trái quyền | Chưa bắt đầu |
+| T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Chưa bắt đầu |
+| T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Chưa bắt đầu |

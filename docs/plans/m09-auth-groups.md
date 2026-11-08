@@ -4,7 +4,7 @@ Trạng thái: Phase 3; chưa bắt đầu. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
-M07 đã chốt cơ chế tài khoản, tạo/join nhóm, role và quản lý membership; M08 không chặn tích hợp auth độc lập.
+Các quyết định tài khoản/membership đã được người dùng bổ sung ngày 2026-11-09; xem decision log. M08 không chặn tích hợp auth độc lập.
 
 Đây là kế hoạch triển khai, chưa phải hành vi hiện có. Tham chiếu [kiến trúc hiện tại](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [decision log](../decisions.md) và [hướng dẫn kiểm thử](../engineering/testing.md).
 
@@ -43,3 +43,15 @@ Các đường dẫn feature/route mới bên dưới là vị trí dự kiến;
 Có hai tài khoản local, tạo/join nhóm và kiểm tra quyền server thực. Chạy lint/typecheck/unit/build/E2E và DB integration trên DB test riêng; chưa coi auth là đầy đủ nghiệp vụ Matrix.
 
 Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.
+
+## Task chi tiết trước triển khai — 2026-11-09
+
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+
+| Task | WHAT | WHERE | VERIFY | Trạng thái |
+| --- | --- | --- | --- | --- |
+| T1.1 | Schema auth, factory Better Auth, route/session và startup validation | `features/auth/server; app/api/auth; instrumentation; drizzle` | Migration lặp lại; login sai/đúng; logout, hết hạn và request vô danh | Chưa bắt đầu |
+| T1.2 | Form đăng ký/đăng nhập, logout và seed local có mật khẩu qua env | `features/auth/components; app/login; scripts` | Hai tài khoản/session độc lập, không lộ credentials | Chưa bắt đầu |
+| T2.1 | Schema nhóm/membership, tạo nhóm và contract quyền server | `features/groups/server; drizzle` | Owner/member/outsider; uniqueness; rollback | Chưa bắt đầu |
+| T2.2 | Thêm thành viên bằng email, role kép, quản lý membership an toàn | `features/groups; app/groups` | Chỉ owner quản lý; kiểm tra lại quyền; chặn thay đổi khi có Job | Chưa bắt đầu |
+| T3.1 | Shell, danh sách/chuyển nhóm và hành trình hai người | `app; overview; shared/components/layout; tests/e2e` | Refresh, logout, URL trực tiếp; lint/typecheck/unit/build/E2E/integration | Chưa bắt đầu |
