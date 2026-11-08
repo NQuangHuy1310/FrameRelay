@@ -1,10 +1,10 @@
 # M10 — Job workspace, phân công và Track
 
-Trạng thái: Phase 4; chưa bắt đầu. Ngày lập: 2026-11-09; cập nhật theo làm rõ nghiệp vụ cùng ngày.
+Trạng thái: Phase 4; đang triển khai. Ngày lập: 2026-11-09; cập nhật theo làm rõ nghiệp vụ cùng ngày.
 
 ## Mục tiêu và phụ thuộc
 
-Sau M09; Người tạo nhóm có quyền tạo Job/gán cặp; M07 còn quy tắc đổi cặp, giới hạn frame và cách thêm thành viên. Phạm vi hiện tại là Group → Job → Track, mỗi Job có một Annotator và một QC; không xây tầng Project.
+Sau M09; Người tạo nhóm có quyền tạo Job/gán cặp; Quy tắc đổi cặp, bounds Job và membership đã được bổ sung tại decision log ngày 2026-11-09. Phạm vi hiện tại là Group → Job → Track, mỗi Job có một Annotator và một QC; không xây tầng Project.
 
 Đây là kế hoạch, chưa có code nghiệp vụ. Đối chiếu [kiến trúc](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [quyết định](../decisions.md) và [kiểm thử](../engineering/testing.md).
 
@@ -48,8 +48,13 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Chưa bắt đầu |
+| T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Hoàn tất 2026-11-09 |
 | T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Chưa bắt đầu |
 | T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Chưa bắt đầu |
 | T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Chưa bắt đầu |
 | T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |
+
+### Bằng chứng T1.1 — 2026-11-09
+
+- Schema/service jobs, schema contract FK groups và `reserveAssignments` dùng cùng transaction/khóa group; migration `0003`. Check DB cho bounds, cặp khác nhau và composite FK theo group/membership.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 tests), `pnpm build` đạt. DB integration đạt 6 tests, gồm owner/role, rollback assignment flag nếu insert Job lỗi, chặn thay role sau tạo Job, DB bounds/pair/FK. Chưa có Job UI/API đọc; không nghiệm thu workspace tại task này.

@@ -1,6 +1,6 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09 hoàn tất auth/groups; mốc tiếp theo là M10 Job workspace. Các mốc M10–M14 chưa triển khai.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09 hoàn tất auth/groups; mốc tiếp theo là M10 Job workspace. M10 đang triển khai; M11–M14 chưa bắt đầu.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Tạo được Job/cặp Annotator–QC/Track; người tạo nhóm có quyền tạo và gán Job.
 
-- [ ] **M10 — Job workspace, phân công và Track — chưa bắt đầu.** [Kế hoạch](plans/m10-project-workspace.md).
+- [ ] **M10 — Job workspace, phân công và Track — đang triển khai.** [Kế hoạch](plans/m10-project-workspace.md).
 
   - [ ] **T1:** **WHAT** Tạo Job/cặp Annotator–QC/Track; **WHERE** src/features/jobs/; **VERIFY** FK, uniqueness, bounds và phạm vi nhóm.
   - [ ] **T2:** **WHAT** Track và bộ mã lỗi; **WHERE** groups; jobs; seed/schema sở hữu; **VERIFY** frame/Track hợp lệ, bộ mã từ dữ liệu; không xây lời nhắc.

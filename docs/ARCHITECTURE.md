@@ -101,3 +101,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [HTTP helpers](../src/shared/server/http.ts) giới hạn JSON mutations 32 KiB, yêu cầu origin trùng auth URL và trả lỗi đã làm sạch/no-store. [Routes groups](../src/app/api/groups/route.ts) chỉ chuyển dữ liệu tới feature services; không tin user ID/role do client gửi. Không có invite email hoặc tự join bằng ID nhóm.
 
 [UI nhóm](../src/features/groups/components/groups-page.tsx) lấy dữ liệu qua [query hooks](../src/features/groups/hooks/queries.ts), validate response Zod và invalidate cache sau mutation. [Trang nhóm](../src/features/groups/components/group-page.tsx) chỉ hiện quản lý cho owner; API vẫn tự kiểm tra quyền. Draft role tách dữ liệu đã lưu; refresh sau thông báo thành công giữ dữ liệu. Chuyển nhóm dùng URL, không lưu nhóm đang chọn thành quyền trong cookie/client.
+
+## Tạo Job và assignment
+
+[Schema Job](../src/features/jobs/server/schema.ts) thuộc jobs, có bounds frame đóng và FK composite giữ assignment trong cùng group. [Service tạo Job](../src/features/jobs/server/service.ts) dùng [assignment contract](../src/features/groups/server/assignment-contract.ts) để khóa group, kiểm tra owner và role/cặp khác người rồi đặt `hasAssignments` trong cùng transaction. Insert lỗi rollback cả flag. [Schema assignment public](../src/features/groups/assignment-schema.ts) chỉ cung cấp FK; groups không import jobs. Chưa có cập nhật assignment của Job đã tồn tại.
