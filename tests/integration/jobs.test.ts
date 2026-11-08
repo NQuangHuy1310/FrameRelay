@@ -14,7 +14,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
   const { groups, memberships } = await import("../../src/features/groups/assignment-schema");
   const { getJob, listJobs } = await import("../../src/features/jobs/server/read-service");
   const { createJob } = await import("../../src/features/jobs/server/service");
-  const { jobs } = await import("../../src/features/jobs/server/schema");
+  const { jobs, tracks } = await import("../../src/features/jobs/server/schema");
   const { authUser } = await import("../../src/features/auth/identity-schema");
   const db = getDatabase();
   const users: string[] = [];
@@ -49,13 +49,17 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     assert.equal((await listJobs(owner.headers, group.id)).length, 2);
     assert.deepEqual((await listJobs(qc.headers, group.id)).map((item) => item.id), [job.id]);
     assert.deepEqual((await listJobs(otherQc.headers, group.id)).map((item) => item.id), [otherJob.id]);
+    await verifyTracks(db, owner.headers, qc.headers, otherQc.headers, job.id, otherJob.id);
     const after = await db.select().from(memberships).where(eq(memberships.groupId, group.id));
     assert.ok(after.every((member) => member.hasAssignments));
     await assert.rejects(changeMemberRoles(owner.headers, group.id, qcMember.id, { annotator: true, qc: true }), { status: 409 });
     await assert.rejects(db.insert(jobs).values({ ...job, id: crypto.randomUUID(), qcMembershipId: ownerMember.id }));
     await assert.rejects(db.insert(jobs).values({ ...job, id: crypto.randomUUID(), qcMembershipId: crypto.randomUUID() }));
   } finally {
-    if (groupIds.length) await db.delete(jobs).where(inArray(jobs.groupId, groupIds));
+    if (groupIds.length) {
+      await db.delete(tracks).where(inArray(tracks.jobId, db.select({ id: jobs.id }).from(jobs).where(inArray(jobs.groupId, groupIds))));
+      await db.delete(jobs).where(inArray(jobs.groupId, groupIds));
+    }
     for (const id of users) {
       await db.delete(groups).where(eq(groups.ownerId, id));
       await db.delete(authUser).where(eq(authUser.id, id));
@@ -63,3 +67,28 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     await db.$client.end();
   }
 });
+
+async function verifyTracks(
+  db: ReturnType<typeof import("../../src/shared/server/db").getDatabase>,
+  ownerHeaders: Headers, qcHeaders: Headers, otherQcHeaders: Headers, jobId: string, otherJobId: string,
+) {
+  const { createTrack, getTrackPage } = await import("../../src/features/jobs/server/track-service");
+  const { trackRanges } = await import("../../src/features/jobs/server/schema");
+  const trackInput = { trackKey: "5", className: "Car", ranges: [{ start: 30, end: 40 }, { start: 20, end: 29 }, { start: 50, end: 55 }] };
+  const track = await createTrack(ownerHeaders, jobId, trackInput);
+  assert.deepEqual(track.ranges, [{ start: 20, end: 40 }, { start: 50, end: 55 }]);
+  await assert.rejects(createTrack(ownerHeaders, jobId, trackInput), { status: 409 });
+  await assert.rejects(createTrack(qcHeaders, jobId, { ...trackInput, trackKey: "6" }), { status: 403 });
+  await assert.rejects(createTrack(ownerHeaders, jobId, { ...trackInput, trackKey: "6", ranges: [{ start: 90, end: 100 }] }), { status: 400 });
+  await createTrack(ownerHeaders, jobId, { ...trackInput, trackKey: "6" });
+  await createTrack(ownerHeaders, otherJobId, trackInput);
+  const page = await getTrackPage(qcHeaders, jobId, { limit: 1 });
+  assert.equal(page.tracks.length, 1);
+  assert.ok(page.next);
+  const next = await getTrackPage(qcHeaders, jobId, { limit: 1, after: page.next });
+  assert.equal(next.tracks.length, 1);
+  assert.notEqual(next.tracks[0].id, page.tracks[0].id);
+  assert.equal(next.next, null);
+  await assert.rejects(getTrackPage(otherQcHeaders, jobId, {}), { status: 404 });
+  await assert.rejects(db.insert(trackRanges).values({ trackId: track.id, frameStart: 10, frameEnd: 9 }));
+}

@@ -50,7 +50,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | --- | --- | --- | --- | --- |
 | T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Hoàn tất 2026-11-09 |
 | T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Hoàn tất 2026-11-09 |
-| T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Chưa bắt đầu |
+| T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Hoàn tất 2026-11-09 |
 | T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Chưa bắt đầu |
 | T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |
 
@@ -64,3 +64,9 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 - Access/read services Job và API `/api/groups/[groupId]/jobs`, `/api/jobs/[jobId]`. Contract tên/người được gán từ groups kiểm tra membership; jobs không import repository groups.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 tests), `pnpm build` đạt; integration 6 tests đạt, mở rộng Job test với hai QC/cặp khác nhau: owner thấy cả hai, mỗi QC chỉ thấy Job của mình và không mở được Job còn lại bằng ID.
 - UI workspace/điều hướng thuộc T3.1; E2E Job chưa chạy vì chưa có UI Job.
+
+### Bằng chứng T2.1 — 2026-11-09
+
+- Bảng Track/ranges và migration `0004`; range utilities, schema, service và API `/api/jobs/[jobId]/tracks`. Annotator được gán khai báo Track; query có cursor UUID, tối đa 50 Track/lần, không giới hạn tổng Track của Job từ UI.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (11 tests), `pnpm build` đạt. Integration 6 tests đạt, mở rộng kiểm tra Track bắt đầu frame 20, gộp ranges liền nhau, giữ gap, bounds Job, Track ID trùng theo Job, cùng ID khác Job, phân trang, quyền QC/Job khác và constraint DB.
+- Không có sửa/xóa Track hoặc thay bounds Job đã tạo; UI Track thuộc T3.1.

@@ -21,3 +21,25 @@ export const jobs = pgTable("jobs", {
   index("jobs_annotator_idx").on(table.annotatorMembershipId),
   index("jobs_qc_idx").on(table.qcMembershipId),
 ]);
+
+export const tracks = pgTable("job_tracks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  jobId: uuid("job_id").notNull().references(() => jobs.id),
+  trackKey: text("track_key").notNull(),
+  className: text("class_name").default("").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  unique("tracks_job_key_unique").on(table.jobId, table.trackKey),
+  unique("tracks_job_id_unique").on(table.jobId, table.id),
+  index("tracks_job_cursor_idx").on(table.jobId, table.id),
+]);
+
+export const trackRanges = pgTable("track_ranges", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  trackId: uuid("track_id").notNull().references(() => tracks.id, { onDelete: "cascade" }),
+  frameStart: integer("frame_start").notNull(),
+  frameEnd: integer("frame_end").notNull(),
+}, (table) => [
+  check("track_ranges_bounds", sql`${table.frameStart} >= 0 AND ${table.frameEnd} >= ${table.frameStart}`),
+  unique("track_ranges_start_unique").on(table.trackId, table.frameStart),
+]);
