@@ -41,7 +41,19 @@ docs/
       setup-report.md            # Bằng chứng nghiệm thu setup
 ```
 
-Các kế hoạch đã có: [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md). Mốc mới được đăng ký trong lộ trình và liên kết tới plan tương ứng.
+Các kế hoạch đã hoàn tất: [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md). Trạng thái và thứ tự thực hiện xem tại [lộ trình](ROADMAP.md).
+
+
+Kế hoạch MVP sau setup:
+
+- [M07 — Chốt contract nghiệp vụ MVP](plans/m07-product-contracts.md).
+- [M08 — Prototype kỹ thuật QC Matrix](plans/m08-matrix-prototype.md).
+- [M09 — Đăng nhập, nhóm và membership](plans/m09-auth-groups.md).
+- [M10 — Job workspace, phân công và Track](plans/m10-project-workspace.md).
+- [M11 — Send to QC, Inbox và thông báo lưu bền vững](plans/m11-submissions-inbox.md).
+- [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).
+- [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
+- [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
 
 Hồ sơ foundation ban đầu gồm [kế hoạch setup](archive/setup/Development-Setup-Plan.md) và [báo cáo nghiệm thu](archive/setup/setup-report.md); đọc để tra cứu lịch sử, không dùng làm chỉ dẫn lặp lại setup.
 

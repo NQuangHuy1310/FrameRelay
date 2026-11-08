@@ -1,6 +1,6 @@
 # FrameRelay — Annotation &amp; QC Collaboration
 
-> **Trạng thái tài liệu:** Product Brief / MVP Requirements (v0.1)  
+> **Trạng thái tài liệu:** Product Brief / MVP Requirements (v0.2 — cập nhật một phần 2026-11-09)
 > **Ngày tổng hợp:** 08/11/2026  
 > **Tên đề xuất:** FrameRelay — *Frame* là đơn vị dữ liệu cần theo dõi; *Relay* nhấn mạnh việc chuyển thông tin tiến độ và phản hồi giữa Annotator và QC. Đây là tên làm việc, chưa kiểm tra trùng tên/thương hiệu.
 
@@ -32,13 +32,13 @@
 | Công cụ Annotation         | Sử dụng bên ngoài app, không tích hợp ở MVP                                    |
 | Nhập tiến độ               | Annotator khai báo thủ công Track ID/Object và khoảng frame đã thực hiện       |
 | Thời điểm gửi QC           | Chủ động Submit bất cứ lúc nào                                                 |
-| Ngưỡng cấu hình            | Chỉ nhắc nên gửi (ví dụ sau 5 Objects hoặc 20 frames), **không bắt buộc**      |
-| Cấp cấu hình               | Nhóm có mặc định; project có thể ghi đè                                        |
-| Người nhận QC              | Annotator chọn **một QC** khi gửi                                              |
+| Ngưỡng cấu hình            | Hoãn sau MVP; Annotator chủ động gửi |
+| Quyền người tạo nhóm       | Thêm thành viên, tạo Job và gán cặp Annotator–QC |
+| Người nhận QC              | Mỗi Job có **một Annotator và một QC** được gán; các lượt gửi tới QC của Job |
 | Ghi lỗi QC                 | Theo **Track ID × Frame**, có thể chọn nhiều mã lỗi trên cùng một ô            |
-| Sửa lỗi                    | Khi sửa xong, người dùng cập nhật lại trạng thái tương ứng trong Matrix        |
+| Sửa lỗi                    | Annotator sửa, gửi kiểm tra lại; QC kiểm tra lại và phải có log |
 | Thông báo                  | Realtime khi Annotator gửi công việc hoặc QC gửi phản hồi                      |
-| Nhóm                       | Thành viên tạo/join nhóm, tự tổ chức và lựa chọn role; không cố định PM/Leader |
+| Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; chi tiết membership còn mở |
 | Quản lý version Annotation | **Không thuộc phạm vi MVP**                                                    |
 | Thống kê                   | Để giai đoạn sau                                                               |
 
@@ -48,31 +48,31 @@
 ### Annotator
 
 - Khai báo Track ID/Object và khoảng frame đã hoàn thành.
-- Tạo lần gửi (submission) cho một QC cụ thể.
+- Tạo từng lượt gửi (submission) tới QC được gán cho Job.
 - Theo dõi những phần đã gửi, đang chờ QC và đã được phản hồi.
 - Xem lỗi được ghi trong Matrix; chỉnh sửa Annotation tại công cụ bên ngoài.
-- Cập nhật trạng thái ô sau khi đã xử lý lỗi (quy tắc quyền ghi cụ thể cần chốt khi triển khai).
+- Cập nhật phần đã sửa và gửi QC kiểm tra lại; không tự xác nhận kết quả cuối cùng thay QC.
 
 ### QA/QC
 
 - Nhận thông báo về phần công việc được giao.
 - Mở phần cần kiểm tra và ghi lỗi trực tiếp trong QC Matrix.
-- Đánh dấu kết quả kiểm tra và gửi phản hồi cho Annotator.
+- Đánh dấu kết quả kiểm tra, gửi phản hồi cho Annotator và kiểm tra lại sau khi Annotator sửa.
 
 ### Thành viên nhóm
 
-- Tạo hoặc tham gia nhóm, cùng làm việc theo project.
-- Role **linh hoạt**, không ép nhóm phải có PM/Leader.
-- Quyền quản lý thành viên/cấu hình nhóm chi tiết chưa được chốt; không tự giả định một mô hình phân quyền phức tạp.
+- Đăng nhập với quyền nền ngang nhau; quyền nghiệp vụ gắn với từng nhóm.
+- Nhóm có nhiều Job, mỗi Job có một cặp Annotator–QC. Role gồm người tạo nhóm, Annotator và QC; kiêm role còn cần xác nhận.
+- Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Cơ chế tham gia nhóm, đổi cặp/rời nhóm còn cần chốt; không tự thêm global admin.
 
 ## 4. Khái niệm nghiệp vụ
 
 - **Group:** Không gian cộng tác của một nhóm người.
-- **Project:** Nhóm công việc có cấu hình và danh sách đối tượng cần theo dõi riêng.
-- **Task/Job/Video:** Đơn vị chứa tập frame và các Track ID; tên gọi/cấp phân rã chính xác sẽ chốt khi thiết kế màn hình.
-- **Track ID / Object:** Đối tượng được Annotation, xuất hiện ở một hoặc nhiều frame.
-- **Frame range:** Khoảng frame đã thực hiện hoặc cần QC, ví dụ `20–40` (bao gồm 20 và 40 nếu chọn quy ước khoảng đóng).
-- **Submission:** Thao tác **thông báo/gửi một tập Track ID + frame ranges** đến một QC được chọn; **không phải phiên bản Annotation**.
+- **Job:** Đơn vị công việc trực tiếp trong Group, có một Annotator và một QC/reviewer được gán, chứa các Track và frame cần theo dõi.
+- **Project:** Khái niệm trong bản yêu cầu cũ; chưa triển khai tầng này trong phạm vi Job hiện tại.
+- **Track ID / Object:** Đối tượng trong Job, có thể bắt đầu xuất hiện sau frame 0; nhập range thực tế, không suy ra tồn tại trên toàn Job.
+- **Frame range:** Khoảng đóng hai đầu; `20–40` gồm cả 20 và 40, tổng 21 frame. Đầu range mặc định 0 và nhập lại được.
+- **Submission:** Một lượt gửi tập Track ID + frame ranges trong Job tới QC được gán, kể cả lượt gửi lại sau sửa; **không phải phiên bản Annotation**.
 - **QC Matrix cell:** Ô giao nhau giữa Track ID và Frame, nơi lưu mã lỗi hoặc trạng thái kiểm tra/sửa lỗi.
 - **Notification:** Thông báo về thao tác và chuyển trạng thái liên quan đến người nhận.
 
@@ -81,11 +81,11 @@
 ### Luồng A — Annotator gửi phần đã hoàn thành
 
 1. Annotator thực hiện gán nhãn bằng công cụ bên ngoài.
-2. Trong FrameRelay, chọn Project và Task/Job phù hợp.
-3. Khai báo một hoặc nhiều `Track ID` cùng khoảng frame đã làm xong.
-4. Chọn một thành viên có vai trò QC.
-5. Nhấn **Send to QC**; không cần chờ đạt ngưỡng nhắc.
-6. QC được chọn nhận thông báo **realtime** kèm danh sách phần cần kiểm tra.
+2. Trong FrameRelay, chọn Group và Job được gán.
+3. Khai báo một hoặc nhiều `Track ID` cùng khoảng frame đã làm xong; đầu range mặc định 0 và có thể nhập lại.
+4. Kiểm tra người nhận là QC đã được gán cho Job.
+5. Nhấn **Send to QC** chủ động; server từ chối phần Track/frame trùng với phần đang chờ QC, vẫn cho phép gửi riêng phần mới.
+6. QC của Job nhận thông báo **realtime** kèm danh sách phần cần kiểm tra.
 7. Annotator **tiếp tục làm các Object/frame khác** ngay lập tức.
 
 ### Luồng B — QC kiểm tra và phản hồi
@@ -102,16 +102,18 @@
 1. Annotator xem những ô đang có lỗi.
 2. Sửa Annotation ở công cụ bên ngoài.
 3. Quay lại FrameRelay và cập nhật trạng thái những ô đã sửa.
-4. Việc QC có **bắt buộc kiểm tra lại** hay không chưa được xác nhận; MVP không tự áp thêm quy trình duyệt nhiều cấp.
+4. Gửi phần đã sửa cho QC của Job kiểm tra lại.
+5. QC kiểm tra lại, xác nhận kết quả hoặc tiếp tục phản hồi nếu còn lỗi.
+6. Ghi log các bước gửi, kiểm tra, phản hồi, sửa và kiểm tra lại; không coi Annotator đánh dấu đã sửa là QC đã xác nhận đạt.
 
 ### Ví dụ
 
-- Project A có Task X, Frames 0–999.
+- Group A có Job X, Frames 0–999 trong ví dụ; Job được gán Annotator A và QC B.
 - Annotator hoàn thành Track ID `5` ở Frames `20–40` và Track ID `7` ở Frames `30–50`.
-- Annotator chọn QC B và gửi thông báo.
+- Annotator gửi lượt công việc tới QC B của Job.
 - QC B kiểm tra ngay Track 5 và 7, đồng thời Annotator làm tiếp Track 8.
 - QC B đánh dấu Track 5 / Frame 25 có lỗi `P`, Frame 26 có `ZT`, rồi gửi feedback.
-- Annotator nhận thông báo, sửa đúng những vị trí có lỗi và cập nhật trạng thái tương ứng.
+- Annotator nhận thông báo, sửa đúng những vị trí có lỗi, cập nhật trạng thái và gửi kiểm tra lại. QC B kiểm tra lại; các bước có log.
 
 ## 6. QC Matrix — Giao diện lõi
 
@@ -123,7 +125,7 @@ Thiết kế tham chiếu **sheet Matrix** trong file Excel mẫu:
 - **Cột:** Frame index (`0`, `1`, `2`, …).
 - **Ô:** Mã lỗi/trạng thái QC của Track ID tại Frame tương ứng.
 - **Thao tác:** Click vào ô để mở bộ chọn mã lỗi (**multi-select**) và cập nhật trạng thái.
-- Có bảng **Legend** giải thích mã lỗi; danh mục này nên có thể cấu hình ở cấp project trong tương lai.
+- Có bảng **Legend** giải thích mã lỗi; phạm vi cấu hình danh mục trong tương lai chưa chốt.
 
 Ví dụ minh họa:
 
@@ -164,37 +166,32 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 - `Not reviewed`: Chưa QC.
 - `Reviewed — no issue`: Đã QC và không phát hiện lỗi.
 - `Has issue`: QC đã ghi một hoặc nhiều mã lỗi.
-- `Fixed`: Annotator đã sửa lỗi và cập nhật trạng thái.
+- `Fixed` (tên kỹ thuật đề xuất): Annotator báo đã sửa, còn cần QC kiểm tra lại; phải phân biệt với kết quả QC xác nhận đạt. Tên và chuyển trạng thái chi tiết cần được chốt.
 
 **Lựa chọn thiết kế đề xuất:** Không xóa ngay mã lỗi cũ chỉ để biểu thị "đã sửa"; nên giữ mã lỗi và đổi `resolution status` để sau này có thể thống kê lỗi từng xuất hiện. Chưa cần versioning phức tạp.
 
 ## 7. Quy tắc nghiệp vụ MVP
 
 1. Một lần gửi có thể bao gồm **nhiều Track ID** và **nhiều khoảng frame**.
-2. Người gửi **chủ động Submit**; cấu hình số Object/frame là nhắc việc, không phải điều kiện bắt buộc.
-3. Mỗi lần gửi chọn **một QC** nhận việc (phạm vi của một lần gửi, không cố định QC cho toàn project).
+2. Người gửi **chủ động Submit**; không có lời nhắc theo ngưỡng trong MVP.
+3. Mỗi Job được người tạo nhóm gán **một Annotator và một QC**; các lượt gửi đi theo cặp này. Quy tắc đổi cặp sau khi đã có công việc còn mở.
 4. Hai bên có thể làm song song: QC kiểm tra phần đã nhận trong lúc Annotator làm phần khác.
 5. Một ô Matrix cho phép **nhiều mã lỗi cùng lúc**, ví dụ `ZT`, `DF`, `ZTP`.
 6. Khi sửa lỗi, người dùng có thể cập nhật trạng thái **từng Track ID × Frame**.
-7. Không quản lý phiên bản nội dung Annotation. Nếu cần truy vết thao tác, chỉ lưu **activity log đơn giản** (ai đổi ô nào, lúc nào).
+7. Không quản lý phiên bản nội dung Annotation. **Bắt buộc có activity log** cho vòng gửi/QC/feedback/sửa/kiểm tra lại; mức chi tiết và quyền xem cần xác nhận.
 8. Thông báo realtime chỉ phát sinh theo hành động gửi/phản hồi (không mặc định spam theo từng lần sửa ô).
 9. Không coi ô trống là đã QC xong.
+10. Không gửi lại cùng Track/frame khi còn chờ QC hoặc kiểm tra lại; phần mới vẫn gửi được. Sau feedback, được gửi lại phần đã sửa. Không tự cắt phần overlap trong request; báo validation để người dùng sửa phạm vi.
 
-## 8. Cấu hình
+## 8. Gửi chủ động; hoãn cấu hình nhắc
 
-**Group defaults** (được kế thừa xuống project, project có thể ghi đè):
-
-- Ngưỡng gợi ý gửi QC theo số Objects.
-- Ngưỡng gợi ý gửi QC theo số Frames.
-- Cơ chế bật/tắt lời nhắc.
-
-**Chưa chốt:** Khi đồng thời cấu hình Object và Frame, điều kiện nhắc là `OR` hay `AND`; cách tính số frame khi các Object có frame chồng lặp.
+Người dùng xác nhận ngày 2026-11-09: MVP chỉ cần nút gửi chủ động. Hoãn lời nhắc theo ngưỡng Object/frame và cấu hình Group defaults/Project hoặc Job override. Không tạo UI/schema lời nhắc để phục vụ phạm vi hiện tại; OR/AND và cách đếm frame cho lời nhắc sẽ được bàn khi có nhu cầu sau MVP.
 
 ## 9. Các màn hình chính đề xuất cho MVP
 
-1. **Groups &amp; Projects:** Tạo/đổi nhóm, vào project, quản lý thành viên và cấu hình nhắc.
-2. **Project Workspace:** Danh sách Task/Job và tổng quan phần đã gửi/chờ QC/chờ sửa (chưa cần biểu đồ thống kê).
-3. **Submit to QC:** Nhập Track ID, frame range, chọn QC và gửi thông báo.
+1. **Groups &amp; Jobs:** Tạo/đổi nhóm, vào Job; quản lý thành viên và cấu hình theo quyền được chốt.
+2. **Job Workspace:** Cặp Annotator–QC, Track và các lượt gửi/chờ QC/chờ sửa/chờ kiểm tra lại; có lịch sử hoạt động, chưa cần biểu đồ thống kê.
+3. **Submit to QC:** Nhập Track ID, frame range; gửi tới QC được gán cho Job.
 4. **My Inbox:** Hàng đợi các phần được gửi đến mình, lọc theo trạng thái.
 5. **QC Matrix:** Bảng Track ID × Frame, chọn ô, multi-select mã lỗi, cập nhật trạng thái.
 6. **Notifications:** Danh sách thông báo, truy cập nhanh công việc liên quan.
@@ -204,14 +201,14 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 
 | Đối tượng         | Dữ liệu chính                                                                |
 | ----------------- | ---------------------------------------------------------------------------- |
-| `Group`           | ID, tên, cấu hình nhắc mặc định                                              |
+| `Group`           | ID, tên, người tạo nhóm |
 | `Membership`      | User, Group, role(s)                                                         |
-| `Project`         | ID, Group, tên, cấu hình ghi đè                                              |
-| `WorkItem`        | ID, Project, tên Task/Job/Video, thông tin số frame (nếu có)                 |
-| `Track`           | WorkItem, Track ID, Class (nếu dùng)                                         |
+| `Job`             | ID, Group, tên, Annotator, QC, thông tin frame nếu có |
+
+| `Track`           | Job, Track ID, Class và phạm vi xuất hiện nếu dùng |
 | `Submission`      | Người gửi, QC nhận, thời điểm gửi, trạng thái                                |
 | `SubmissionRange` | Submission, Track ID, frame bắt đầu/kết thúc                                 |
-| `QCCell`          | WorkItem, Track ID, frame, trạng thái QC, danh sách mã lỗi, trạng thái xử lý |
+| `QCCell`          | Job, Track ID, frame, trạng thái QC, danh sách mã lỗi, trạng thái xử lý |
 | `Notification`    | Người nhận, loại thông báo, liên kết đến công việc, trạng thái đã đọc        |
 | `Activity`        | Người thao tác, hành động, đối tượng, thời điểm (tối thiểu)                  |
 
@@ -220,16 +217,16 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 
 ## 11. Tiêu chí hoàn thành MVP (Acceptance Criteria)
 
-- Một nhóm có thể tạo project và có ít nhất một Annotator, một QC.
+- Một nhóm có nhiều Job; mỗi Job có một Annotator và một QC được gán.
 - Annotator khai báo Track ID + frame ranges bằng tay.
-- Annotator chọn QC rồi Submit bất cứ lúc nào.
+- Annotator Submit bất cứ lúc nào tới QC của Job.
 - QC nhận thông báo realtime và mở đúng phần được gửi.
 - QC click một ô Track ID × Frame, chọn/bỏ nhiều mã lỗi và lưu được.
 - App phân biệt được **chưa QC** và **đã QC, không có lỗi**.
 - QC gửi phản hồi và Annotator nhận thông báo realtime.
-- Annotator cập nhật được trạng thái phần đã sửa theo từng ô.
+- Annotator cập nhật phần đã sửa theo từng ô và gửi kiểm tra lại; QC kiểm tra lại, toàn bộ vòng xử lý có log.
 - Làm mới trang không làm mất trạng thái đã lưu.
-- Group có cấu hình nhắc mặc định và project có thể ghi đè.
+- Có log theo dõi các lượt gửi, kiểm tra, feedback, sửa và kiểm tra lại; phần Track/frame đang chờ QC không được gửi trùng.
 
 ## 12. Không nằm trong MVP
 
@@ -238,6 +235,7 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 - Quản lý phiên bản Annotation.
 - Dashboard thống kê năng suất, tỷ lệ lỗi hoặc KPI nâng cao.
 - Tự động phân công QC, workflow duyệt nhiều tầng.
+- Lời nhắc theo ngưỡng Object/frame và cấu hình defaults/override liên quan (đã thống nhất hoãn 2026-11-09).
 - Import/export Excel hai chiều (có thể cân nhắc sau; file Excel hiện tại chỉ là mẫu tham khảo).
 
 ## 13. Các quyết định còn mở (không chặn bắt đầu thiết kế UI)

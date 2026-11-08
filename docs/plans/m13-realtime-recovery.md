@@ -1,0 +1,45 @@
+# M13 — SSE và phục hồi thông báo
+
+Trạng thái: Phase 6; chưa bắt đầu. Ngày lập: 2026-11-09.
+
+## Mục tiêu và phụ thuộc
+
+M11–M12 đã có notifications transactional, event ID/cursor và hai hành động gửi thực; không triển khai business rules trong stream.
+
+Đây là kế hoạch triển khai, chưa phải hành vi hiện có. Tham chiếu [kiến trúc hiện tại](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [decision log](../decisions.md) và [hướng dẫn kiểm thử](../engineering/testing.md).
+
+## Điểm tích hợp
+
+Notification DB là nguồn bền vững; pg signal chỉ chứa ID và được kiểm tra quyền trước phát cho client. Giữ HTTP mutations + SSE + LISTEN/NOTIFY; không thêm Redis/WebSocket.
+
+Các đường dẫn feature/route mới bên dưới là vị trí dự kiến; xác nhận tên và contract trước khi viết code. Không thêm dependency, đổi lockfile hoặc cài skill mới mà chưa có phê duyệt tương ứng.
+
+## T1 — Listener và endpoint SSE
+
+**WHAT:** Một kết nối LISTEN chuyên dụng/process, reconnect/resubscribe; SSE Node runtime có session và recipient authorization, heartbeat, AbortSignal/cleanup, giới hạn kết nối/buffer và chính sách client chậm. Xử lý logout/hết hạn session/thay membership.
+
+**WHERE:** src/features/notifications/server/; src/app/api/notifications/; docs/engineering/realtime.md.
+
+**VERIFY:** Không listener riêng cho mỗi tab/request; client không nhận event người khác hoặc nhóm đã rời; đóng tab thu hồi tài nguyên; không log session/payload nhạy cảm.
+
+## T2 — Replay và cập nhật client
+
+**WHAT:** Subscribe/fetch có cơ chế đóng khoảng trống cạnh tranh, cursor không bỏ sót giao dịch commit muộn, event ID/version, dedup và tải bù durable store. Kết nối EventSource ở boundary nhỏ, invalidate Query đúng phạm vi Inbox/notification/Matrix sau Send to QC/feedback.
+
+**WHERE:** src/features/notifications/hooks/; query keys các feature; src/app/.
+
+**VERIFY:** Ngắt mạng lúc gửi rồi reconnect nhận đủ, không nhân đôi; restart listener/app vẫn tải bù. Không dựa vào sequence cấp ID đơn thuần như bảo đảm thứ tự commit.
+
+## T3 — Kiểm thử lỗi và tải
+
+**WHAT:** Đặt mục tiêu độ trễ/tải theo máy và số người dùng dự kiến trước đo; test hai tài khoản, tách nhóm, reconnect, restart, retry, slow client và cleanup lặp lại. Ghi kết quả đo và giới hạn vận hành.
+
+**WHERE:** tests/integration/; tests/e2e/; plan này; docs/engineering/realtime.md; docs/ARCHITECTURE.md.
+
+**VERIFY:** Thông báo tới đúng người trong ngưỡng đã thống nhất; bounded resources được kiểm chứng, không mất event khi fetch/subscribe chồng thời điểm.
+
+## Điều kiện qua mốc
+
+Hai chiều realtime và recovery đều đạt. Chạy lint/typecheck/unit/build/E2E và DB integration; chỉ lúc này cập nhật tài liệu mô tả SSE đã hoạt động.
+
+Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.

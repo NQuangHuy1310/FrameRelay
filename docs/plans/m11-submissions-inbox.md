@@ -1,0 +1,45 @@
+# M11 — Send to QC, Inbox và thông báo lưu bền vững
+
+Trạng thái: Phase 5; chưa bắt đầu. Ngày lập: 2026-11-09.
+
+## Mục tiêu và phụ thuộc
+
+M09–M10; contract M07 về range/overlap/gửi lại, assignment, quyền và trạng thái submission.
+
+Đây là kế hoạch triển khai, chưa phải hành vi hiện có. Tham chiếu [kiến trúc hiện tại](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [decision log](../decisions.md) và [hướng dẫn kiểm thử](../engineering/testing.md).
+
+## Điểm tích hợp
+
+Submissions gọi contract membership/Job công khai. Notifications cung cấp API giao dịch hẹp cho M12; SSE M13 chỉ chuyển tín hiệu. Chưa tạo transport mới hoặc phụ thuộc SSE trong service.
+
+Các đường dẫn feature/route mới bên dưới là vị trí dự kiến; xác nhận tên và contract trước khi viết code. Không thêm dependency, đổi lockfile hoặc cài skill mới mà chưa có phê duyệt tương ứng.
+
+## T1 — Ghi submission nguyên tử
+
+**WHAT:** Form nhiều Track/nhiều ranges, gửi tới QC được gán cho Job và kiểm tra lại cặp Annotator–QC còn đủ quyền tại thời điểm gửi. Zod kiểm tra payload/giới hạn và range đóng hai đầu. Từ chối overlap cùng Job/Track/frame đang chờ QC, cho gửi phần mới và gửi lại sau feedback; kiểm tra này phải an toàn khi hai request đồng thời, không chỉ check rồi insert ngoài cơ chế khóa/constraint thích hợp. Transaction lưu submission/ranges, activity và notification người nhận, phát NOTIFY sau commit qua PostgreSQL.
+
+**WHERE:** src/features/submissions/; src/features/notifications/; thin adapters trong src/app/; drizzle/.
+
+**VERIFY:** Double-click/retry cùng key không tạo trùng; cùng key khác payload bị xử lý rõ; lỗi giữa transaction không để lại dữ liệu dở dang. Kiểm tra lại quyền trong transaction thích hợp; hai request đồng thời khác idempotency key nhưng trùng phạm vi không cùng thành công.
+
+## T2 — Inbox và notifications qua HTTP
+
+**WHAT:** Inbox theo người nhận/trạng thái, danh sách đã gửi cho Annotator, notifications phân trang/đã đọc và deep link tới submission đúng phạm vi. Cho phép reload/refetch để kiểm chứng trước SSE; chưa gắn nhãn realtime.
+
+**WHERE:** src/features/submissions/; src/features/notifications/; src/app/.
+
+**VERIFY:** QC khác/người ngoài nhóm không thấy việc; đánh dấu đọc chỉ cho chủ notification; link mở đúng Track/ranges, refresh giữ dữ liệu.
+
+## T3 — Contract cho feedback và SSE
+
+**WHAT:** Định nghĩa contract ghi notification dùng cùng transaction bên gọi, cursor/event ID ổn định, loại sự kiện có version và query keys theo phạm vi. Notification sở hữu durable store, không phụ thuộc transport.
+
+**WHERE:** src/features/notifications/server/; src/features/notifications/schemas.ts; docs/ARCHITECTURE.md; docs/engineering/realtime.md.
+
+**VERIFY:** Contract không tạo nested transaction ngoài ý muốn; signal chỉ chứa ID; rollback không có event hợp lệ; boundary kiểm tra JSON đầu vào.
+
+## Điều kiện qua mốc
+
+Annotator gửi nhiều Track/ranges; đúng QC thấy trong Inbox sau refetch và mở đúng phần việc. Chạy lint/typecheck/unit/build/E2E hai tài khoản và DB integration về transaction, uniqueness, retry, cursor.
+
+Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, kết quả và vấn đề còn lại. Chỉ đánh dấu hoàn tất khi có bằng chứng; không coi việc viết plan là hoàn thành triển khai.

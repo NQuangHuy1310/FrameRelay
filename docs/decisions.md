@@ -21,12 +21,32 @@
 - Lựa chọn: phân nhóm `product/`, `engineering/`, `agents/`, `plans/`, `archive/`; giữ architecture, roadmap và decision log ở cấp đầu. [Chỉ mục tài liệu](README.md) sở hữu quy tắc tổ chức và điều hướng.
 - Tác động: cập nhật đường dẫn tham chiếu trong repository; hồ sơ setup giữ nguyên ý nghĩa lịch sử, milestone plans giữ trong `plans/`. Không đổi stack hoặc quyết định nghiệp vụ.
 
+## Workflow và phạm vi Job — xác nhận một phần 2026-11-09
+
+- Bối cảnh: người dùng làm rõ workflow và cấu trúc khi rà soát M07; các lựa chọn dưới đây thay phần mô tả cũ tương ứng, chưa có code nghiệp vụ.
+- Đã chốt: Group có nhiều Job; mỗi Job thuộc một Annotator và một QC/reviewer. Tập trung MVP ở Job; không xây thêm tầng Project trong đợt này. Các lượt gửi thuộc Job; thay lựa chọn cũ chọn QC tùy ý ở mỗi submission bằng cặp được gán cho Job.
+- Đã chốt: Annotator gửi theo từng lượt, QC kiểm tra và trả feedback; Annotator sửa rồi gửi kiểm tra lại. QC phải kiểm tra lại sau sửa; Annotator đánh dấu đã sửa không đồng nghĩa QC đã xác nhận đạt.
+- Đã chốt: phải có log cho vòng gửi/kiểm tra/phản hồi/sửa/kiểm tra lại. Đề xuất lưu người thao tác, thời điểm, Job, lượt gửi/ô liên quan, hành động và thay đổi trước/sau; mức chi tiết và quyền xem còn cần xác nhận. Đây là lịch sử cộng tác, không phải version nội dung Annotation.
+- Đã chốt: frame bắt đầu mặc định 0 và nhập được theo từng Track/range; một Track không bắt buộc xuất hiện từ đầu Job. Chưa chốt hai đầu range và cách biểu diễn Track xuất hiện ngắt quãng.
+- Đã chốt: mọi tài khoản có quyền nền như nhau bên ngoài nhóm; quyền nghiệp vụ khác nhau theo membership của từng nhóm, không tự thêm global admin.
+- Đề xuất từ người dùng: role trong nhóm gồm người tạo nhóm, Annotator và QC. Quyền cụ thể của người tạo, khả năng kiêm role và quyền tạo/gán Job còn mở.
+- Tác động: cập nhật yêu cầu, roadmap và các plan M07–M14; giữ nguyên kiến trúc hiện trạng vì chưa triển khai. Cấu hình override ở Project trong yêu cầu cũ cần xác nhận bỏ hoặc chuyển xuống Job, không tự coi đã chốt.
+
+## Lượt gửi, range và quyền người tạo — đã chốt 2026-11-09
+
+- Bối cảnh: người dùng đồng ý các gợi ý sau khi làm rõ workflow Job. Phần này thay trạng thái còn mở tương ứng trong mục xác nhận một phần phía trên.
+- Không gửi trùng cùng Track/frame đang chờ QC, kể cả đang chờ kiểm tra lại; phần mới không chồng vẫn gửi được. Sau khi QC trả lỗi, Annotator được gửi lại phần đã sửa để QC kiểm tra lại. Không tự cắt hoặc âm thầm bỏ phần overlap trong request; cách trình bày validation chi tiết sẽ được xác định khi thiết kế form.
+- Ví dụ: Track 5 / 20–40 đang chờ QC thì lượt mới 30–50 có phần 30–40 bị chồng; có thể gửi riêng 41–50. Track khác có cùng frame không bị coi là trùng chỉ vì chung frame index.
+- Range đóng hai đầu: 20–40 gồm 21 frame. Giá trị bắt đầu mặc định 0, có thể sửa theo Track thực tế.
+- Hoãn toàn bộ lời nhắc theo ngưỡng Object/frame và cấu hình kế thừa/override khỏi MVP. Annotator gửi chủ động; OR/AND và cách đếm frame cho lời nhắc không còn chặn MVP. Quyết định này thay yêu cầu nhắc Group/Project ở bản cũ.
+- Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Không suy rộng thành quyền global admin, quyền xóa dữ liệu hoặc quyền thay kết quả QC. Quyền sửa assignment đã tồn tại, kiêm role và cơ chế thêm thành viên cụ thể còn mở.
+- Tác động: cập nhật yêu cầu, roadmap và milestone plans. Không có thay đổi source, schema hoặc runtime.
+
 ## Chưa chốt — chặn phần nghiệp vụ liên quan
 
-1. Ai sửa mã lỗi/trạng thái? Fixed có cần QC xác nhận lại?
-2. Frame bắt đầu từ đâu, range đóng hai đầu thế nào, xử lý các khoảng không liên tục và range/submission chồng lặp? Khi gửi lại cùng vùng, lần gửi nào là công việc cần xử lý?
-3. Assignment khi thành viên rời nhóm hoặc thay role?
-4. Ngưỡng nhắc dùng OR/AND, đếm frame trùng thế nào?
-5. Tên đối tượng giao diện là Task, Job hay Video?
+1. Chi tiết membership và tài khoản: cách tạo tài khoản/đăng ký, thêm thành viên bằng cách nào, có kiêm role không; đổi người và assignment khi thành viên rời nhóm/thay role. Quyền thêm thành viên/tạo Job/gán cặp ban đầu của người tạo đã chốt, không cần hỏi lại.
+2. Frame/Track: frame end/giới hạn Job, cách khai báo Track xuất hiện ngắt quãng, chuẩn hóa ranges chồng nhau trong cùng request. Range đóng và chính sách không gửi trùng phần chờ QC đã chốt.
+3. Log: người tạo nhóm, cặp Annotator–QC và thành viên khác được xem đến đâu; cần trước/sau từng thay đổi mã lỗi/trạng thái hay chỉ các mốc gửi/feedback? Giữ nguyên yêu cầu bảo toàn lỗi cũ khi đánh dấu đã sửa.
+4. Quy mô Track/frame/người dùng đồng thời, máy đích để đo prototype; nguồn danh mục lỗi ban đầu và dữ liệu thử nghiệm.
 
-Không tự mặc định các câu trả lời này trong schema/service. Scaffold không bị chặn bởi chúng.
+Không tự mặc định các câu trả lời này trong schema/service. M07 đã chốt luồng cốt lõi nhưng chưa hoàn tất toàn bộ contract; prototype độc lập và scaffold không phụ thuộc vẫn có thể tiếp tục. Lời nhắc đã hoãn, không phải câu hỏi đang mở của MVP.

@@ -1,0 +1,43 @@
+# M10 — Job workspace, phân công và Track
+
+Trạng thái: Phase 4; chưa bắt đầu. Ngày lập: 2026-11-09; cập nhật theo làm rõ nghiệp vụ cùng ngày.
+
+## Mục tiêu và phụ thuộc
+
+Sau M09; Người tạo nhóm có quyền tạo Job/gán cặp; M07 còn quy tắc đổi cặp, giới hạn frame và cách thêm thành viên. Phạm vi hiện tại là Group → Job → Track, mỗi Job có một Annotator và một QC; không xây tầng Project.
+
+Đây là kế hoạch, chưa có code nghiệp vụ. Đối chiếu [kiến trúc](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [quyết định](../decisions.md) và [kiểm thử](../engineering/testing.md).
+
+## Điểm tích hợp
+
+Groups công khai contract membership; jobs sở hữu Job, cặp được gán và Track. Các feature khác dùng contract public hoặc app/server orchestration, không import repository riêng tư. Schema CLI thuần; lead cập nhật explicit schema paths, schema runtime và thứ tự migrations khi cần.
+
+Các đường dẫn feature mới là dự kiến; không thêm dependency hoặc thay lockfile khi chưa được phê duyệt.
+
+## T1 — Job và phân công
+
+**WHAT:** Tạo/danh sách/chi tiết Job trực tiếp trong Group, gán một Annotator và một QC theo quyền đã chốt. Xử lý đổi người/rời nhóm theo contract M07, không tự bỏ lịch sử hoặc chuyển assignment.
+
+**WHERE:** src/features/jobs/; src/features/groups/ qua contract hẹp; src/app/; drizzle/.
+
+**VERIFY:** Mỗi Job có đúng cặp hợp lệ; người ngoài nhóm không đọc/ghi được. Hai Job có hai cặp khác nhau không nhận lẫn nhiệm vụ.
+
+## T2 — Track, frame và dữ liệu lỗi
+
+**WHAT:** Khai báo Track trong Job, nhập phạm vi frame thực tế; giá trị bắt đầu mặc định 0 có thể sửa, không buộc mọi Track xuất hiện từ đầu. Lưu bộ mã lỗi khởi đầu thành dữ liệu sau xác nhận, không hard-code logic theo Z/T/P.
+
+**WHERE:** src/features/jobs/; schemas và unit tests theo feature; drizzle/; seed dữ liệu thử nghiệm.
+
+**VERIFY:** Track bắt đầu sau 0 vẫn hợp lệ, uniqueness theo Job, frame/range theo quy ước đã chốt. Không trộn Track giữa Job; dữ liệu giữ sau refresh.
+
+## T3 — Workspace và contract tích hợp
+
+**WHAT:** Nối group → Job, hiển thị cặp được gán và Track thật; công khai contract phạm vi cho submissions/Matrix. Không triển khai lời nhắc hoặc schema/UI defaults/override vì đã thống nhất hoãn.
+
+**WHERE:** src/app/; src/features/jobs/; contract membership từ src/features/groups/; docs/ARCHITECTURE.md.
+
+**VERIFY:** Điều hướng đúng Job; loading/error/empty thực; không có số liệu giả. Người tạo nhóm gán được cặp hợp lệ; lời nhắc không nằm trong mốc này.
+
+## Điều kiện qua mốc
+
+Tạo Group → nhiều Job → cặp Annotator–QC và Track, kiểm tra quyền/phân công thật. Chạy lint/typecheck/unit/build/E2E và DB integration trên DB test riêng. Ghi file thay đổi, checks/kết quả/giới hạn trước khi đánh dấu hoàn tất.

@@ -7,6 +7,10 @@
 
 Tài liệu này mô tả lựa chọn công nghệ và định hướng tích hợp cho MVP. Các phần auth, nghiệp vụ và SSE bên dưới là thiết kế cần triển khai; hiện trạng có bằng chứng từ code nằm trong [kiến trúc](../ARCHITECTURE.md).
 
+## Làm rõ phạm vi nghiệp vụ — 2026-11-09
+
+[Yêu cầu hiện hành](../product/mvp-requirements.md) xác định Group → Job, mỗi Job có một Annotator và một QC; sau sửa bắt buộc QC kiểm tra lại và có log. Các ví dụ project/work item, chọn QC từng submission và project override bên dưới phản ánh định hướng v0.1, cần đối chiếu decision log trước khi triển khai; không dùng chúng để tạo tầng Project hoặc tự chọn QC khác ở mỗi lượt. Lời nhắc và cấu hình defaults/override đã được người dùng đồng ý hoãn khỏi MVP; range đóng hai đầu, không gửi trùng phần đang chờ QC, người tạo nhóm thêm thành viên/tạo Job/gán cặp. Stack và transport giữ nguyên.
+
 ## 1. Mục tiêu và phạm vi
 
 FrameRelay là ứng dụng phối hợp Annotation–QC, quản lý tiến độ, submission, lỗi theo Track ID × Frame và thông báo realtime. Việc Annotation vẫn thực hiện bằng công cụ bên ngoài.
