@@ -105,3 +105,5 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 ## Tạo Job và assignment
 
 [Schema Job](../src/features/jobs/server/schema.ts) thuộc jobs, có bounds frame đóng và FK composite giữ assignment trong cùng group. [Service tạo Job](../src/features/jobs/server/service.ts) dùng [assignment contract](../src/features/groups/server/assignment-contract.ts) để khóa group, kiểm tra owner và role/cặp khác người rồi đặt `hasAssignments` trong cùng transaction. Insert lỗi rollback cả flag. [Schema assignment public](../src/features/groups/assignment-schema.ts) chỉ cung cấp FK; groups không import jobs. Chưa có cập nhật assignment của Job đã tồn tại.
+
+[Job access](../src/features/jobs/server/access.ts) kiểm tra session, membership hiện tại và assignment; owner chỉ có quyền xem nếu không phải người được gán. [Job read service](../src/features/jobs/server/read-service.ts) lọc danh sách theo nhóm/assignment; API chi tiết và danh sách là adapters mỏng trong app. Tên/người của cặp được đọc qua contract groups có membership, không đọc repository riêng tư.

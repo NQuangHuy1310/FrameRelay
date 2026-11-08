@@ -1,0 +1,23 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { requireSession } from "@/features/auth/server/session";
+import { readMembership, type GroupTransaction } from "@/features/groups/server/access";
+import { getDatabase } from "@/shared/server/db";
+import { RequestError } from "@/shared/server/errors";
+import { jobs } from "./schema";
+
+export async function getJobAccess(headers: Headers, input: unknown) {
+  const { user } = await requireSession(headers);
+  return readJobAccess(getDatabase(), user.id, z.uuid().parse(input));
+}
+
+export async function readJobAccess(database: ReturnType<typeof getDatabase> | GroupTransaction, userId: string, jobId: string) {
+  const [job] = await database.select().from(jobs).where(eq(jobs.id, jobId));
+  if (!job) throw new RequestError(404, "Không tìm thấy Job.");
+  const member = await readMembership(database, job.groupId, userId);
+  const isAnnotator = member.id === job.annotatorMembershipId && member.annotator;
+  const isQc = member.id === job.qcMembershipId && member.qc;
+  if (!member.isOwner && !isAnnotator && !isQc) throw new RequestError(404, "Không tìm thấy Job hoặc bạn không được phân công.");
+  return { job, isOwner: member.isOwner, isAnnotator, isQc, userId };
+}

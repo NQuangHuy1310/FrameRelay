@@ -49,7 +49,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Hoàn tất 2026-11-09 |
-| T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Chưa bắt đầu |
+| T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Hoàn tất 2026-11-09 |
 | T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Chưa bắt đầu |
 | T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Chưa bắt đầu |
 | T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |
@@ -58,3 +58,9 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 - Schema/service jobs, schema contract FK groups và `reserveAssignments` dùng cùng transaction/khóa group; migration `0003`. Check DB cho bounds, cặp khác nhau và composite FK theo group/membership.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 tests), `pnpm build` đạt. DB integration đạt 6 tests, gồm owner/role, rollback assignment flag nếu insert Job lỗi, chặn thay role sau tạo Job, DB bounds/pair/FK. Chưa có Job UI/API đọc; không nghiệm thu workspace tại task này.
+
+### Bằng chứng T1.2 — 2026-11-09
+
+- Access/read services Job và API `/api/groups/[groupId]/jobs`, `/api/jobs/[jobId]`. Contract tên/người được gán từ groups kiểm tra membership; jobs không import repository groups.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (10 tests), `pnpm build` đạt; integration 6 tests đạt, mở rộng Job test với hai QC/cặp khác nhau: owner thấy cả hai, mỗi QC chỉ thấy Job của mình và không mở được Job còn lại bằng ID.
+- UI workspace/điều hướng thuộc T3.1; E2E Job chưa chạy vì chưa có UI Job.

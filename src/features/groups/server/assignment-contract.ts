@@ -1,7 +1,9 @@
 import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
+import { getDatabase } from "@/shared/server/db";
+import { authUser } from "@/features/auth/identity-schema";
 import { RequestError } from "@/shared/server/errors";
-import { lockGroup, readMembership, requireOwner, type GroupTransaction } from "./access";
+import { lockGroup, readMembership, requireGroupAccess, requireOwner, type GroupTransaction } from "./access";
 import { memberships } from "./schema";
 
 // Call inside the caller's transaction before inserting the owning Job.
@@ -19,4 +21,11 @@ export async function reserveAssignments(
   if (!annotator || !qc) throw new RequestError(400, "Cặp được gán phải có đúng vai trò và còn thuộc nhóm.");
   await tx.update(memberships).set({ hasAssignments: true }).where(inArray(memberships.id, [annotator.id, qc.id]));
   return { annotatorMembershipId: annotator.id, qcMembershipId: qc.id };
+}
+
+export async function getAssignmentPeople(headers: Headers, groupId: string, memberIds: string[]) {
+  await requireGroupAccess(headers, groupId);
+  return getDatabase().select({ id: memberships.id, userId: authUser.id, name: authUser.name })
+    .from(memberships).innerJoin(authUser, eq(authUser.id, memberships.userId))
+    .where(and(eq(memberships.groupId, groupId), inArray(memberships.id, memberIds)));
 }

@@ -12,6 +12,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
   const { addMember, changeMemberRoles } = await import("../../src/features/groups/server/membership-service");
   const { reserveAssignments } = await import("../../src/features/groups/server/assignment-contract");
   const { groups, memberships } = await import("../../src/features/groups/assignment-schema");
+  const { getJob, listJobs } = await import("../../src/features/jobs/server/read-service");
   const { createJob } = await import("../../src/features/jobs/server/service");
   const { jobs } = await import("../../src/features/jobs/server/schema");
   const { authUser } = await import("../../src/features/auth/identity-schema");
@@ -22,7 +23,8 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     await migrate(db, { migrationsFolder: "./drizzle" });
     const owner = await createTestUser();
     const qc = await createTestUser();
-    users.push(owner.id, qc.id);
+    const otherQc = await createTestUser();
+    users.push(owner.id, qc.id, otherQc.id);
     const group = await createGroup(owner.headers, { name: "Job test" });
     groupIds.push(group.id);
     const [ownerMember] = await db.select().from(memberships).where(eq(memberships.groupId, group.id));
@@ -39,6 +41,14 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     assert.ok(before.every((member) => !member.hasAssignments));
     const job = await createJob(owner.headers, group.id, values);
     assert.equal(job.frameEnd, 99);
+    assert.equal((await getJob(qc.headers, job.id)).isQc, true);
+    await addMember(owner.headers, group.id, { email: otherQc.email, annotator: false, qc: true });
+    assert.deepEqual(await listJobs(otherQc.headers, group.id), []);
+    await assert.rejects(getJob(otherQc.headers, job.id), { status: 404 });
+    const otherJob = await createJob(owner.headers, group.id, { ...values, name: "Other job", qcId: otherQc.id });
+    assert.equal((await listJobs(owner.headers, group.id)).length, 2);
+    assert.deepEqual((await listJobs(qc.headers, group.id)).map((item) => item.id), [job.id]);
+    assert.deepEqual((await listJobs(otherQc.headers, group.id)).map((item) => item.id), [otherJob.id]);
     const after = await db.select().from(memberships).where(eq(memberships.groupId, group.id));
     assert.ok(after.every((member) => member.hasAssignments));
     await assert.rejects(changeMemberRoles(owner.headers, group.id, qcMember.id, { annotator: true, qc: true }), { status: 409 });
