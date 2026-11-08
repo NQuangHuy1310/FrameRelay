@@ -1,0 +1,4 @@
+# Verification mode: containers have only an internal network, with no Internet route.
+networks:
+  default:
+    internal: true

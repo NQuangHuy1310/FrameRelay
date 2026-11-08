@@ -1,0 +1,100 @@
+# FrameRelay
+
+Nền tảng local cho phối hợp Annotation–QC. Đợt setup chỉ có app shell, dependencies, migration hạ tầng và kiểm thử; đăng nhập, nhóm, Matrix, submissions và realtime sẽ triển khai sau.
+
+## Chạy bằng Docker
+
+Yêu cầu Docker Desktop đang chạy, Docker Compose. Cài/build lần đầu cần Internet; sau đó dùng images local.
+
+```sh
+cp .env.example .env
+openssl rand -hex 20  # dùng kết quả cho POSTGRES_PASSWORD
+openssl rand -hex 32  # dùng kết quả cho BETTER_AUTH_SECRET
+```
+
+Điền hai giá trị vào `.env`. Để dùng `pnpm dev`, sửa password trong `DATABASE_URL` cho khớp; nên dùng password hex để không cần URL-encode. Compose tự tạo URL nội bộ với host `db`. `.env` bị Git và Docker build context bỏ qua. Trong workspace đã setup, `.env` local đã được sinh an toàn, không cần ghi đè.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Mở [http://localhost:3000](http://localhost:3000). Compose chạy migration one-shot sau khi DB healthy, sau đó khởi động app production non-root. Hai services thường trực là app và db; migration ở trạng thái exited(0) là bình thường. Healthcheck app hiện kiểm tra HTTP shell; cấu hình server được validate lazy khi dùng DB, chưa xác nhận auth/session. DB không publish ra host. Chỉ app bind `127.0.0.1:3000`.
+
+```sh
+docker compose logs app migrate
+docker compose down
+# Khởi động lại từ images đã build, không tải/build:
+docker compose up -d --no-build --pull never --wait
+# Chạy lại migrations đã có trong image:
+docker compose run --rm migrate
+```
+
+Để kiểm chứng container không cần Internet, sau khi đã build: `docker compose down` rồi `docker compose -f compose.yaml -f compose.offline.yaml up -d --no-build --pull never --wait`. Network internal chặn egress; trên Docker Desktop, cổng host có thể không truy cập được trong chế độ này, kiểm tra HTTP từ trong container. Kết thúc bằng `docker compose down` rồi khởi động Compose mặc định để dùng trình duyệt.
+
+Dữ liệu lưu tại named volume `framerelay_postgres_data`, còn nguyên qua down/up và recreate container. `docker compose down -v` xóa volume và dữ liệu. Sau khi thay schema: generate migration, review SQL rồi build image mới; không sửa migration đã áp dụng.
+
+## Phát triển bằng Node
+
+Toolchain khóa Node 24.21.0 (`.nvmrc`), pnpm 12.4.1. Tất cả dependencies và base images khóa phiên bản cụ thể.
+
+```sh
+nvm use
+npm install --global pnpm@12.4.1
+pnpm install --frozen-lockfile
+# Dừng app Docker để giải phóng cổng 3000 nếu đang chạy:
+docker compose stop app
+# Chỉ mở cổng DB local khi phát triển:
+docker compose -f compose.yaml -f compose.dev.yaml up -d db --wait
+pnpm db:migrate
+pnpm dev
+```
+
+`DATABASE_URL` trong `.env` phải trỏ `127.0.0.1:5432` và có password trùng DB. Font Be Vietnam Pro và Lucide được đóng gói local; không dùng CDN khi vận hành.
+
+## Kiểm tra
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Playwright tự mở dev server nếu chưa có. Với production Docker đang chạy:
+
+```sh
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
+```
+
+DB kiểm thử riêng, dữ liệu tạm trong tmpfs, cổng 5433:
+
+```sh
+docker compose -f compose.test.yaml up -d --wait
+TEST_DATABASE_URL=postgresql://framerelay_test:test_only_password@127.0.0.1:5433/framerelay_test pnpm test:integration
+docker compose -f compose.test.yaml down
+```
+
+## Backup và restore
+
+Backup chứa dữ liệu/credential của ứng dụng: lưu ngoài repo, bảo vệ file. Dừng app trước restore và dùng bản backup từ cùng PostgreSQL major.
+
+```sh
+mkdir -p backups
+docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/framerelay.dump
+docker compose stop app
+docker compose exec -T db sh -c 'pg_restore --clean --if-exists --no-owner --exit-on-error -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/framerelay.dump
+docker compose up -d app --wait
+```
+
+## Cấu trúc và tài liệu
+
+- `src/app`, `src/components`: App Router, providers và app shell.
+- `src/server`: DB và ranh giới auth server-only; `drizzle/`: migrations SQL.
+- `tests/`: unit, PostgreSQL integration, browser smoke.
+- `docs/`: [yêu cầu MVP](docs/MVP-Requirements.md), [stack](docs/Technology-Stack.md), [kế hoạch setup](docs/Development-Setup-Plan.md), [kết quả nghiệm thu](docs/setup-report.md), [quyết định còn mở](docs/decisions.md), [hướng dẫn agents](docs/agents/README.md).
+- `design/`: [mẫu thiết kế tham khảo](design/README.md), giữ nguyên HTML/ảnh/DESIGN.md nguồn.
+- `AGENTS.md`: nguồn yêu cầu, ownership, quy trình kiểm tra và bàn giao.
+
+Nguồn đối chiếu lúc setup: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [shadcn Next.js](https://ui.shadcn.com/docs/installation/next), [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql). Lockfile là nguồn phiên bản triển khai.

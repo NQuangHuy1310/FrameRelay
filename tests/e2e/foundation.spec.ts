@@ -1,0 +1,22 @@
+import { expect, test } from "@playwright/test";
+test("shell works with local assets, keyboard and narrow layouts", async ({ page, baseURL }) => {
+  const errors: string[] = [];
+  const external: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  page.on("request", request => { if (new URL(request.url()).origin !== new URL(baseURL!).origin) external.push(request.url()); });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Cùng làm, cùng tiến." })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.getByRole("link", { name: "Tìm hiểu quy trình" }).click();
+  await expect(page).toHaveURL(/#workflow$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => { document.body.style.zoom = "2"; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByRole("heading", { name: "Cùng làm, cùng tiến." })).toBeVisible();
+  expect(errors).toEqual([]); expect(external).toEqual([]);
+});

@@ -1,0 +1,17 @@
+name: framerelay-test
+services:
+  db-test:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: framerelay_test
+      POSTGRES_PASSWORD: test_only_password
+      POSTGRES_DB: framerelay_test
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U framerelay_test -d framerelay_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

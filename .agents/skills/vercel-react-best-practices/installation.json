@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/vercel-labs/agent-skills",
+  "revision": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+  "sourcePath": "skills/react-best-practices",
+  "destination": ".agents/skills/vercel-react-best-practices",
+  "scope": "project",
+  "smoke": "Read SKILL.md; rules and compiled AGENTS.md present; applied to foundation"
+}
