@@ -53,7 +53,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T3.1 | Durable notifications, activity và contract transaction/version | `features/notifications; features/activity; drizzle` | Rollback, JSON validation; cursor không phụ thuộc transport | Hoàn tất 2026-11-09 |
 | T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Hoàn tất 2026-11-09 |
 | T1.2 | Form gửi nhiều Track/range tới QC của Job | `features/submissions/components; app` | Bounds, thông báo validation; request trực tiếp trái quyền | Hoàn tất 2026-11-09 |
-| T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Chưa bắt đầu |
+| T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Hoàn tất 2026-11-09 |
 | T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Chưa bắt đầu |
 
 ### Thiết kế T3.1 trước triển khai
@@ -77,3 +77,11 @@ Activity có feature riêng để các workflow ghi log trong transaction mà kh
 - Form chọn Track phân trang, giữ Track đã chọn giữa các trang, nhập nhiều ranges và idempotency key giữ theo payload khi retry; app ghép form với JobPage qua slot, không tạo import submissions từ jobs. Query keys Job có module thuần công khai.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt. Auth E2E đạt 10 tests desktop/narrow (6 prototype skip), gồm form hai Track, lỗi pending overlap, gửi riêng phần mới và API từ QC bị 403. Đã xem ảnh validation narrow.
 - Điều chỉnh skip link dùng focus-visible sau rà ảnh để tránh hiện khi focus bằng chuột/chạm; foundation keyboard E2E chạy lại đạt 2 tests. Chưa có Inbox/read notifications, chưa gọi đây là realtime.
+
+### Bằng chứng T2.1 — 2026-11-09
+
+- Read/access services, Inbox/sent/Job history, notification list/mark-read và protected routes `/inbox`, `/notifications`, `/submissions/[submissionId]`; deep link hiển thị chính xác Track/ranges, không có nút Matrix chưa triển khai.
+- Submission cursor dùng tuple timestamp/UUID lấy trực tiếp từ hàng DB, không serialize timestamp microseconds thành Date làm seek cursor. Notification cursor riêng theo recipient. Response Zod chỉ xuất DTO cần thiết, không xuất request hash.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt; 9 integration tests đạt. Inbox test có ba bản ghi cùng timestamp microseconds, phân trang không mất/trùng; kiểm tra recipient, mark-read idempotent, outsider cùng nhóm không mở được submission.
+- Auth E2E toàn bộ đạt 10 tests (6 prototype skip), mở rộng hành trình hai người sang Inbox → phạm vi hai Track → notifications → mark-read → refresh → deep link. Sau sửa boundary GET, chạy lại riêng submission E2E desktop/narrow đạt.
+- Framework request APIs được đọc ngoài application error boundary, tránh nuốt tín hiệu prerender của Next; không đưa Next navigation runtime vào Node integration tests. Các lượt test lỗi trước sửa đã được chạy lại đạt. Chưa có SSE/feedback.

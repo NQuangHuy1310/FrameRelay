@@ -22,3 +22,19 @@ export const submissionFormSchema = z.object({
   items: z.array(submissionItemSchema.extend({ trackLabel: z.string().max(80) })).min(1).max(50),
 }).refine(({ items }) => items.reduce((count, item) => count + item.ranges.length, 0) <= 200,
   "Mỗi request tối đa 200 ranges.");
+
+export const submissionPageQuerySchema = z.object({
+  after: z.uuid().optional(), limit: z.coerce.number().int().min(1).max(50).default(20),
+  status: submissionStatusSchema.optional(),
+}).strict();
+export const inboxQuerySchema = submissionPageQuerySchema.extend({ mode: z.enum(["inbox", "sent"]).default("inbox") });
+export const submissionSummarySchema = z.object({
+  id: z.uuid(), groupId: z.uuid(), jobId: z.uuid(), jobName: z.string(), annotatorId: z.string(), qcId: z.string(),
+  status: submissionStatusSchema, createdAt: z.iso.datetime(),
+});
+export const submissionPageSchema = z.object({ items: z.array(submissionSummarySchema).max(50), next: z.uuid().nullable() });
+export const submissionDetailSchema = z.object({
+  submission: submissionSummarySchema,
+  items: z.array(submissionItemSchema.extend({ trackLabel: z.string() })).max(50),
+  isAnnotator: z.boolean(), isQc: z.boolean(), isOwner: z.boolean(),
+});

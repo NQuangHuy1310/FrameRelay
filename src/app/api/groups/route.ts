@@ -2,7 +2,8 @@ import { createGroup, listGroups } from "@/features/groups/server/service";
 import { readMutation, respond } from "@/shared/server/http";
 
 export function GET(request: Request) {
-  return respond(() => listGroups(request.headers));
+  const headers = request.headers;
+  return respond(() => listGroups(headers));
 }
 
 export function POST(request: Request) {

@@ -12,3 +12,9 @@ export const notificationSchema = notificationInputSchema.extend({
 });
 export type NotificationPayload = z.infer<typeof notificationPayloadSchema>;
 export type NotificationKind = z.infer<typeof notificationKindSchema>;
+
+export const notificationPageQuerySchema = z.object({
+  before: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+}).strict();
+export const notificationPageSchema = z.object({ items: z.array(notificationSchema).max(50), next: z.number().int().positive().nullable() });

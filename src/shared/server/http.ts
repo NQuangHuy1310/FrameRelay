@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { getServerEnv } from "./env";
 import { RequestError } from "./errors";
 
+// Read request-time framework APIs before entering this application error boundary.
 export async function respond(action: () => Promise<unknown>) {
   try {
     const result = await action();

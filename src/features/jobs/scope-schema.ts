@@ -1,2 +1,2 @@
-// Public, side-effect-free references for feature-owned scope foreign keys.
+// Public, side-effect-free references for scope foreign keys and authorized read joins.
 export { jobs as jobReference, tracks as trackReference } from "./server/schema";

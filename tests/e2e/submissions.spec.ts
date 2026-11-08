@@ -18,6 +18,18 @@ test("multi-Track submission validates overlap and allows new ranges", async ({ 
     await page.getByLabel("Đến frame · Track 5 · range 1", { exact: true }).fill("40");
     await page.getByRole("button", { name: "Send to QC", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Đã gửi phần việc tới QC." })).toBeVisible();
+    await qcPage.goto("/inbox");
+    await qcPage.getByRole("link", { name: "Submission Job · Mở lượt gửi", exact: true }).click();
+    await expect(qcPage.getByRole("heading", { name: "Phạm vi lượt gửi", exact: true })).toBeVisible();
+    await expect(qcPage.getByText("20–40 (21 frame)", { exact: true })).toBeVisible();
+    await expect(qcPage.getByText("30–35 (6 frame)", { exact: true })).toBeVisible();
+    await qcPage.goto("/notifications");
+    await qcPage.getByRole("button", { name: "Đánh dấu đã đọc", exact: true }).click();
+    await expect(qcPage.getByText("Đã đọc ·", { exact: false })).toBeVisible();
+    await qcPage.reload();
+    await expect(qcPage.getByRole("button", { name: "Đánh dấu đã đọc", exact: true })).toHaveCount(0);
+    await qcPage.getByRole("link", { name: "Có phần việc mới cần QC", exact: true }).click();
+    await expect(qcPage.getByText("20–40 (21 frame)", { exact: true })).toBeVisible();
     expect((await qcContext.request.post(`/api/jobs/${jobId}/submissions`, {
       headers: { origin: baseURL! }, data: { idempotencyKey: crypto.randomUUID(), items: [{ trackId, ranges: [{ start: 41, end: 45 }] }] },
     })).status()).toBe(403);

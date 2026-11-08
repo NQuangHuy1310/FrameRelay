@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { requireSession } from "@/features/auth/server/session";
 import { getDatabase } from "@/shared/server/db";
 import { RequestError } from "@/shared/server/errors";
@@ -32,4 +32,9 @@ export async function lockGroup(database: GroupTransaction, groupId: string) {
 
 export function requireOwner(access: { isOwner: boolean }) {
   if (!access.isOwner) throw new RequestError(403, "Chỉ người tạo nhóm được thực hiện thao tác này.");
+}
+
+// SQL scope for services that already obtained the actor from a verified session.
+export function currentMembershipCondition(userId: string, groupColumn: import("drizzle-orm/pg-core").AnyPgColumn) {
+  return sql`exists (select 1 from ${memberships} where ${memberships.userId} = ${userId} and ${memberships.groupId} = ${groupColumn})`;
 }

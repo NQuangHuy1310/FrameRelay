@@ -5,7 +5,8 @@ import { readMutation, respond } from "@/shared/server/http";
 type Context = RouteContext<"/api/groups/[groupId]/jobs">;
 
 export function GET(request: Request, context: Context) {
-  return respond(async () => listJobs(request.headers, (await context.params).groupId));
+  const headers = request.headers;
+  return respond(async () => listJobs(headers, (await context.params).groupId));
 }
 
 export function POST(request: Request, context: Context) {

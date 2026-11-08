@@ -8,6 +8,8 @@ export async function SessionNavigation() {
   if (!session) return <Link href="/login">Đăng nhập / Đăng ký</Link>;
   return <nav className="account-actions" aria-label="Tài khoản và nhóm">
     <Link href="/groups">Nhóm của bạn</Link>
+    <Link href="/inbox">Hàng đợi QC</Link>
+    <Link href="/notifications">Thông báo</Link>
     <Link href="/account">{session.user.name}</Link>
     <LogoutButton />
   </nav>;

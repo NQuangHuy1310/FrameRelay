@@ -13,11 +13,15 @@ import { notifications } from "../../src/features/notifications/server/schema";
 import { activityEntries } from "../../src/features/activity/server/schema";
 import { createTestUser } from "./auth-context";
 
+async function trackedUser(userIds: string[]) {
+  const user = await createTestUser();
+  userIds.push(user.id);
+  return user;
+}
+
 async function createFixture(db: ReturnType<typeof getDatabase>, userIds: string[], groupIds: string[]) {
-  const owner = await createTestUser();
-  userIds.push(owner.id);
-  const qc = await createTestUser();
-  userIds.push(qc.id);
+  const owner = await trackedUser(userIds);
+  const qc = await trackedUser(userIds);
   const group = await createGroup(owner.headers, { name: "Workflow test" });
   groupIds.push(group.id);
   const [member] = await db.select().from(memberships).where(eq(memberships.groupId, group.id));
@@ -25,7 +29,7 @@ async function createFixture(db: ReturnType<typeof getDatabase>, userIds: string
   await addMember(owner.headers, group.id, { email: qc.email, annotator: false, qc: true });
   const job = await createJob(owner.headers, group.id, { name: "Workflow job", frameEnd: 99, annotatorId: owner.id, qcId: qc.id });
   const track = await createTrack(owner.headers, job.id, { trackKey: "5", ranges: [{ start: 20, end: 60 }] });
-  return { db, owner, qc, group, job, track };
+  return { db, owner, qc, group, job, track, newUser: () => trackedUser(userIds) };
 }
 export type WorkflowFixture = Awaited<ReturnType<typeof createFixture>>;
 

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -45,7 +46,7 @@ export function SubmissionForm({ jobId }: { jobId: string }) {
       {form.formState.errors.items ? <p role="alert" className="field-error">Kiểm tra Track và ranges: chọn ít nhất một Track, frame nguyên/tăng dần và tối đa 200 ranges.</p> : null}
       {mutation.error ? <p role="alert" className="field-error">{mutation.error.message}</p> : null}
       <Button type="submit" disabled={mutation.isPending || fields.length === 0}>{mutation.isPending ? "Đang gửi…" : "Send to QC"}</Button>
-      {mutation.isSuccess ? <p role="status">Đã gửi phần việc tới QC.</p> : null}
+      {mutation.isSuccess ? <div><p role="status">Đã gửi phần việc tới QC.</p><Link className="record-link" href={`/submissions/${mutation.data.id}`}>Mở phần vừa gửi</Link></div> : null}
     </form>
   </section>;
 }

@@ -21,4 +21,7 @@ test("HTTP mutation boundary enforces origin, content type, bounded bytes and va
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { error: "Bạn cần đăng nhập để tiếp tục." });
   assert.equal(response.headers.get("cache-control"), "no-store");
+  const failure = await respond(async () => { throw new Error("Internal path and SQL must stay private"); });
+  assert.equal(failure.status, 500);
+  assert.equal((await failure.text()).includes("Internal path"), false);
 });
