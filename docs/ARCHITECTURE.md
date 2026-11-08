@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; chưa có nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; groups đã có schema và truy vấn có membership, chưa có UI nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -87,3 +87,9 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Auth route](../src/app/api/auth/[...all]/route.ts) chuyển GET/POST cho Better Auth; đăng ký email/password local được bật, mật khẩu 12–128 ký tự. Session lưu DB, cookie cache tắt; [session contract](../src/features/auth/server/session.ts) kiểm tra qua API thư viện, không tự giải mã token. [Instrumentation](../src/instrumentation.ts) validate cấu hình trước khi server Node nhận request. Factory/auth/session đều có `server-only`; schema CLI thuần không đọc env. Không có OAuth/email delivery hoặc role global.
 
 [Form tài khoản](../src/features/auth/components/auth-form.tsx) dùng React Hook Form/Zod và Better Auth client, có lỗi theo trường, trạng thái pending và lỗi kết nối. [Trang account](../src/app/account/page.tsx) đọc session sau Suspense và chỉ đưa tên/email vào UI; không truyền session token xuống client. Login/logout xóa TanStack Query cache để tránh giữ dữ liệu tài khoản trước; điều hướng bằng Next router và refresh. [Seed](../scripts/seed-accounts.mts) nhận tài khoản từ env, không in credentials và không ghi đè tài khoản đã có.
+
+## Groups và membership server
+
+[Schema groups](../src/features/groups/server/schema.ts) lưu nhóm/người tạo và membership duy nhất theo nhóm + user. [Identity schema công khai](../src/features/auth/identity-schema.ts) chỉ xuất reference user để features khai báo FK, không xuất credentials hoặc repository.
+
+[Service groups](../src/features/groups/server/service.ts) tạo nhóm cùng membership người tạo trong transaction; danh sách nhóm lọc theo user đã xác thực. [Access contract](../src/features/groups/server/access.ts) đọc session và membership từ DB ở mỗi lần gọi; trả quyền owner theo người tạo, không cấp role global. Thành viên ban đầu của owner chưa tự có vai trò Annotator/QC. Field `hasAssignments` mặc định false, chưa có Job hoặc flow gán Job ghi field này.
