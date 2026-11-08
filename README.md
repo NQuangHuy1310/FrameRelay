@@ -90,8 +90,10 @@ docker compose up -d app --wait
 
 ## Cấu trúc và tài liệu
 
-- `src/app`, `src/components`: App Router, providers và app shell.
-- `src/server`: DB và ranh giới auth server-only; `drizzle/`: migrations SQL.
+- [src/app](src/app/page.tsx): routes/layouts và composition mỏng.
+- [src/features](src/features/overview/components/overview-page.tsx): code theo tính năng; hiện có `overview`.
+- [src/shared](src/shared/server/db/index.ts): UI/layout, Query provider, env và DB infrastructure dùng chung; [drizzle/](drizzle/0000_minor_vampiro.sql) giữ migrations SQL.
+- [Kiến trúc](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [kế hoạch chuyển cấu trúc](docs/plans/m05-feature-based-structure.md).
 - `tests/`: unit, PostgreSQL integration, browser smoke.
 - `docs/`: [yêu cầu MVP](docs/MVP-Requirements.md), [stack](docs/Technology-Stack.md), [kế hoạch setup](docs/Development-Setup-Plan.md), [kết quả nghiệm thu](docs/setup-report.md), [quyết định còn mở](docs/decisions.md), [hướng dẫn agents](docs/agents/README.md).
 - `design/`: [mẫu thiết kế tham khảo](design/README.md), giữ nguyên HTML/ảnh/DESIGN.md nguồn.

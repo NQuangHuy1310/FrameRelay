@@ -212,3 +212,7 @@ Sau M4 mới giao sprint tính năng đầu tiên. Ưu tiên prototype Matrix b�
 - [UI UX Pro Max — nguồn cài](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
 - [Frontend Design — Anthropic](https://skills.sh/anthropics/skills/frontend-design).
 - [shadcn skill — nguồn chính thức](https://skills.sh/shadcn-ui/ui/shadcn).
+
+## Cập nhật sau setup
+
+Kế hoạch này là hồ sơ setup đã hoàn tất. Cấu trúc hiện tại sau chuyển sang feature-based được mô tả tại [ARCHITECTURE.md](ARCHITECTURE.md); tiến độ thay đổi tại [ROADMAP.md](ROADMAP.md). Cây thư mục dự kiến trong các phần setup phía trên phản ánh thời điểm lập kế hoạch.

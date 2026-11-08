@@ -1,7 +1,7 @@
 import "server-only";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { getServerEnv } from "@/server/env";
+import { getServerEnv } from "@/shared/server/env";
 import * as schema from "./schema";
 let database: ReturnType<typeof createDatabase> | undefined;
 function createDatabase() {

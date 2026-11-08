@@ -10,6 +10,11 @@
 - Schema hiện chỉ có `infrastructure_checks`, migration Drizzle versioned. Auth dependency được cài, chưa có route/session giả. Auth/Postgres skills cài khi bắt đầu nghiệp vụ tương ứng.
 - Migration chạy one-shot service và hoàn tất trước app; chỉ app publish localhost mặc định. DB test dùng project Compose, database và storage riêng.
 
+## Tổ chức mã nguồn sau setup
+
+- Dùng feature-based với chiều phụ thuộc app → features → shared. Bản đồ hiện tại và ranh giới tại [ARCHITECTURE.md](ARCHITECTURE.md); tiến độ tại [ROADMAP.md](ROADMAP.md).
+- Auth, domain schemas/services/repositories thuộc feature sở hữu; shared chỉ chứa hạ tầng và UI dùng chung. Không tạo trước features rỗng.
+
 ## Chưa chốt — chặn phần nghiệp vụ liên quan
 
 1. Ai sửa mã lỗi/trạng thái? Fixed có cần QC xác nhận lại?

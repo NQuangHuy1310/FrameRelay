@@ -1,0 +1,66 @@
+# Kiến trúc FrameRelay
+
+## Tổng quan
+
+FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+
+## Bản đồ module hiện tại
+
+```text
+src/
+  app/                           # Routes, layout, global CSS và route boundaries
+  features/
+    overview/components/
+      overview-page.tsx          # Màn hình tổng quan và các section riêng của nó
+  shared/
+    components/
+      layout/app-shell.tsx      # Khung điều hướng dùng chung
+      ui/button.tsx             # shadcn Button
+    providers/query-provider.tsx
+    config/env-schema.ts        # Zod schema thuần, dùng được trong unit tests
+    lib/utils.ts                # cn helper
+    server/
+      env.ts                    # Đọc/validate server env
+      db/index.ts               # Lazy pg pool và Drizzle client
+      db/schema.ts              # Bảng kiểm chứng hạ tầng
+```
+
+Schema path được khai báo trong [drizzle.config.ts](../drizzle.config.ts). [components.json](../components.json) chỉ shadcn tới aliases shared. [Vitest config](../vitest.config.mts) phát hiện unit tests foundation cùng `*.test.ts` dưới features/shared. [Playwright config](../playwright.config.ts) quản lý browser journeys ở tests/e2e.
+
+## Luồng render và truy cập dữ liệu
+
+```mermaid
+flowchart TD
+  Layout[app/layout.tsx] --> Provider[shared/providers/query-provider.tsx]
+  Layout --> Shell[shared/components/layout/app-shell.tsx]
+  Shell --> Route[app/page.tsx]
+  Route --> Overview[features/overview/components/overview-page.tsx]
+  Overview --> UI[shared/components/ui/button.tsx]
+  DB[shared/server/db/index.ts] --> Env[shared/server/env.ts]
+  Env --> Schema[shared/config/env-schema.ts]
+  DB --> Tables[shared/server/db/schema.ts]
+  DB --> PG[(PostgreSQL)]
+```
+
+[Root layout](../src/app/layout.tsx) ghép providers và app shell. [Route tổng quan](../src/app/page.tsx) render [OverviewPage](../src/features/overview/components/overview-page.tsx). Màn hình này không gọi database. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+
+[getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; không kiểm tra cấu hình ở startup của shell tĩnh. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
+
+## Ranh giới module
+
+Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) import UI shared bằng module cụ thể; không có barrel trộn server/client.
+
+[DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); styling hiện chưa tách theo feature.
+
+## Contracts và invariants đang thực thi
+
+- Route `/` là màn hình foundation, không đăng nhập hoặc truy vấn nghiệp vụ. Empty state là nội dung tĩnh, không phải kết quả truy vấn danh sách nhóm.
+- Bảng [infrastructure_checks](../src/shared/server/db/schema.ts) có key primary key và created_at mặc định now(). [Migration đầu tiên](../drizzle/0000_minor_vampiro.sql) tạo bảng này; [migration script](../scripts/migrate.mjs) dùng SQL đã quản lý trong Git.
+- Browser không import runtime DB/env. Font được import từ package local trong [layout](../src/app/layout.tsx).
+- Unit tests env không đọc .env hoặc kết nối DB. [Integration test](../tests/integration/database.test.ts) yêu cầu URL database test riêng và từ chối URL trùng database dev.
+
+## Cấu hình vận hành
+
+[Compose](../compose.yaml) gồm app, PostgreSQL và tác vụ migrate một lần. App phụ thuộc migrate thành công; DB dùng named volume. Cổng public mặc định của app bind localhost; DB không public theo cấu hình mặc định. [Dev override](../compose.dev.yaml) và [test Compose](../compose.test.yaml) cung cấp cấu hình phục vụ phát triển/kiểm thử riêng.
+
+Biến môi trường khai báo trong [.env.example](../.env.example); validation ứng dụng được định nghĩa tại [env schema](../src/shared/config/env-schema.ts). Không lưu giá trị secret trong tài liệu.

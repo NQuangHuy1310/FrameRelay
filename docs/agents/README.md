@@ -1,19 +1,19 @@
 # Điều phối agents FrameRelay
 
-Đọc [AGENTS.md](../../AGENTS.md), [MVP](../MVP-Requirements.md) và [stack](../Technology-Stack.md) trước khi nhận việc. Đợt setup chỉ xây nền tảng; chưa triển khai nghiệp vụ chưa được chốt trong decision log.
+Đọc [AGENTS.md](../../AGENTS.md), [MVP](../MVP-Requirements.md) và [stack](../Technology-Stack.md) trước khi nhận việc. Setup đã hoàn tất. Đọc thêm [kiến trúc](../ARCHITECTURE.md) và [roadmap](../ROADMAP.md); không triển khai nghiệp vụ chưa chốt trong decision log.
 
 | Vai trò | Trách nhiệm | Phạm vi được giao |
 | --- | --- | --- |
 | Lead / Integrator | Chốt contract, chia task, quản lý dependency, tích hợp và nghiệm thu | Manifest, lockfile, cấu hình chung, quyết định, thứ tự migrations |
-| Frontend / Matrix | Tokens, app shell, shadcn/ui, form, TanStack Query, AG Grid Community | UI trong `src/components` và `src/features` |
-| Backend / Data | Drizzle/pg, Better Auth, validation, quyền, transactions, SSE | `src/server` và server entry points chỉ định |
-| QA / Reviewer | Review độc lập, kiểm thử phù hợp, hồi quy và báo cáo bằng chứng | `tests` và báo cáo; chỉ sửa implementation khi được giao |
+| Frontend / Matrix | Tokens, app shell, shadcn/ui, form, TanStack Query, AG Grid Community | UI trong feature được giao; primitives/layout trong shared chỉ khi được giao rõ |
+| Backend / Data | Drizzle/pg, Better Auth, validation, quyền, transactions, SSE | `src/features/<feature>/server`, schema/validation của feature; shared DB/env và route adapters chỉ định |
+| QA / Reviewer | Review độc lập, kiểm thử phù hợp, hồi quy và báo cáo bằng chứng | Unit tests cạnh feature/shared, integration/E2E trong tests và báo cáo; chỉ sửa implementation khi được giao |
 
 ## Runtime và giới hạn
 
 Runtime phiên làm việc này cung cấp các công cụ native `collaboration.spawn_agent`, `send_message`, `followup_task`, `list_agents`, `wait_agent` và `interrupt_agent`. Markdown trong thư mục này mô tả công việc, không tự đăng ký hoặc khởi chạy agent. Khả năng này phụ thuộc công cụ đang dùng; kiểm tra lại ở phiên/runtime khác.
 
-Có 4 slot đồng thời, tính cả Lead. Mặc định chỉ chạy tối đa 2 implementers độc lập; slot còn lại dành cho QA khi cần. Không cần worker chạy thường trực. Dùng cùng workspace thì thay đổi file xuất hiện ngay: một file chỉ có một writer tại một thời điểm. Lead giữ manifest, lockfile và migration chain.
+Kiểm tra số slot và khả năng delegation trong runtime đang dùng; không giả định giới hạn của phiên setup áp dụng cho mọi phiên. Chỉ khởi chạy sub-agents khi có yêu cầu hoặc chỉ dẫn áp dụng cho phép. Không cần worker chạy thường trực. Dùng cùng workspace thì thay đổi file xuất hiện ngay: một file chỉ có một writer tại một thời điểm. Lead giữ manifest, lockfile và migration chain.
 
 ## Quy trình giao việc
 
@@ -22,6 +22,8 @@ Có 4 slot đồng thời, tính cả Lead. Mặc định chỉ chạy tối đa
 3. Trao đổi bằng `send_message`; dùng `followup_task` khi giao tiếp việc cho agent đã xong. Theo dõi bằng `list_agents` và chờ bằng `wait_agent` thay vì poll liên tục.
 4. Agent báo thay đổi, checks thực sự đã chạy, kết quả và vấn đề còn lại. QA review theo bằng chứng; Lead tích hợp tuần tự rồi chạy checks phù hợp trên kết quả đã gộp.
 5. Nếu dùng checkout riêng, không giả định checks của từng checkout thay thế checks sau tích hợp. Không cho nhiều agents đồng thời sửa lockfile hay migrations.
+
+Ưu tiên giao ownership theo feature, tránh hai agents frontend/backend cùng sửa một file. Mỗi task phải chỉ rõ feature, public contract và shared files cần Lead xử lý.
 
 Frontend có thể dùng fixture theo contract khi backend đang làm; bỏ fixture khỏi đường chạy thật lúc tích hợp. Mọi thay đổi transport, cloud service, quyền nghiệp vụ hoặc phạm vi phải quay về nguồn yêu cầu và decision log.
 
