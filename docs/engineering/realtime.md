@@ -1,6 +1,6 @@
 # Realtime contract cho giai đoạn nghiệp vụ
 
-Chưa có endpoint SSE trong foundation. Giữ SSE + HTTP mutations + PostgreSQL LISTEN/NOTIFY theo Technology-Stack.md.
+Chưa có endpoint SSE trong foundation. Đây là contract cần đáp ứng khi triển khai, theo lựa chọn SSE + HTTP mutations + PostgreSQL LISTEN/NOTIFY trong [stack](technology-stack.md).
 
 - Lưu notification trong cùng transaction nghiệp vụ; NOTIFY được giao sau commit. DB là nguồn tải bù, payload signal chỉ chứa ID.
 - Một listener chuyên dụng/process, reconnect/resubscribe; không listener riêng/browser.

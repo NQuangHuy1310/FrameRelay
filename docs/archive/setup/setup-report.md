@@ -1,5 +1,7 @@
 # Báo cáo Development Setup
 
+> Hồ sơ nghiệm thu lịch sử: kết quả kiểm tra và trạng thái dịch vụ bên dưới được ghi nhận tại thời điểm setup, không xác nhận dịch vụ đang chạy ở phiên hiện tại. Vị trí tài liệu mới nằm trong [chỉ mục](../../README.md); hiện trạng hệ thống được mô tả tại [kiến trúc](../../ARCHITECTURE.md).
+
 Ngày thực hiện: 09/11/2026. Phạm vi: nền tảng local theo Development-Setup-Plan.md, chưa triển khai toàn bộ MVP.
 
 ## Kết quả các mốc

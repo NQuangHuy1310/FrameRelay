@@ -9,4 +9,4 @@
 
 ## Vị trí tests
 
-Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shared có thể đặt cạnh module dưới `src/shared/`. Vitest nhận các file `*.test.ts` tại hai cây này cùng tests foundation trong `tests/`. Các file test TSX chỉ thêm khi cần và có môi trường React phù hợp. Integration tests liên quan DB giữ trong [tests/integration](../tests/integration/database.test.ts); browser tests trong [tests/e2e](../tests/e2e/foundation.spec.ts).
+Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shared có thể đặt cạnh module dưới `src/shared/`. Vitest nhận các file `*.test.ts` tại hai cây này cùng tests foundation trong `tests/`. Các file test TSX chỉ thêm khi cần và có môi trường React phù hợp. Integration tests liên quan DB giữ trong [tests/integration](../../tests/integration/database.test.ts); browser tests trong [tests/e2e](../../tests/e2e/foundation.spec.ts).

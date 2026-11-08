@@ -10,7 +10,7 @@ Foundation đã hoàn tất. Chuyển cấu trúc theo tầng kỹ thuật sang 
 - Màn hình tổng quan chuyển tới [overview-page.tsx](../../src/features/overview/components/overview-page.tsx).
 - UI, layout, helpers và hạ tầng không thuộc riêng feature chuyển vào `src/shared/`.
 - Cập nhật aliases trong [components.json](../../components.json), schema path trong [drizzle.config.ts](../../drizzle.config.ts), imports và cấu hình test discovery.
-- Hướng dẫn auth chưa có implementation được lưu trong [backend.md](../backend.md), không giữ README trong thư mục source rỗng.
+- Hướng dẫn auth chưa có implementation được lưu trong [backend.md](../engineering/backend.md), không giữ README trong thư mục source rỗng.
 - Không tạo trước các features chưa triển khai hoặc thay đổi migrations đã áp dụng.
 
 ## T1 — Chuyển source và cấu hình

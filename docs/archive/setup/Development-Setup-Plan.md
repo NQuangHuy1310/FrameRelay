@@ -1,6 +1,8 @@
 # FrameRelay — Kế hoạch thiết lập môi trường phát triển
 
-Ngày: 09/11/2026. Trạng thái: đã thực thi setup; xem [báo cáo nghiệm thu](./setup-report.md). Các mục hiện trạng bên dưới là baseline trước triển khai.
+> Hồ sơ lịch sử: cây thư mục, đường dẫn dạng văn bản và giả định bên dưới phản ánh thời điểm setup. Tra cứu vị trí tài liệu hiện hành tại [chỉ mục](../../README.md), hệ thống đang có tại [kiến trúc](../../ARCHITECTURE.md).
+
+Ngày: 09/11/2026. Trạng thái: đã thực thi setup; xem [báo cáo nghiệm thu](setup-report.md). Các mục hiện trạng bên dưới là baseline trước triển khai.
 
 ## Mục tiêu
 
@@ -201,8 +203,8 @@ Sau M4 mới giao sprint tính năng đầu tiên. Ưu tiên prototype Matrix b�
 
 ## Nguồn kiểm tra
 
-- Yêu cầu nội bộ: [MVP-Requirements.md](./MVP-Requirements.md).
-- Stack nội bộ: [Technology-Stack.md](./Technology-Stack.md).
+- Yêu cầu nội bộ: [MVP-Requirements.md](../../product/mvp-requirements.md).
+- Stack nội bộ: [Technology-Stack.md](../../engineering/technology-stack.md).
 - [Vercel React Best Practices — nội dung chính thức](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices).
 - [Web Design Guidelines — danh mục và lệnh cài](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines).
 - [Vercel agent-skills repository](https://github.com/vercel-labs/agent-skills).
@@ -215,4 +217,4 @@ Sau M4 mới giao sprint tính năng đầu tiên. Ưu tiên prototype Matrix b�
 
 ## Cập nhật sau setup
 
-Kế hoạch này là hồ sơ setup đã hoàn tất. Cấu trúc hiện tại sau chuyển sang feature-based được mô tả tại [ARCHITECTURE.md](ARCHITECTURE.md); tiến độ thay đổi tại [ROADMAP.md](ROADMAP.md). Cây thư mục dự kiến trong các phần setup phía trên phản ánh thời điểm lập kế hoạch.
+Kế hoạch này là hồ sơ setup đã hoàn tất. Cấu trúc hiện tại sau chuyển sang feature-based được mô tả tại [ARCHITECTURE.md](../../ARCHITECTURE.md); tiến độ thay đổi tại [ROADMAP.md](../../ROADMAP.md). Cây thư mục dự kiến trong các phần setup phía trên phản ánh thời điểm lập kế hoạch.

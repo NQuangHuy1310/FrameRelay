@@ -95,7 +95,7 @@ docker compose up -d app --wait
 - [src/shared](src/shared/server/db/index.ts): UI/layout, Query provider, env và DB infrastructure dùng chung; [drizzle/](drizzle/0000_minor_vampiro.sql) giữ migrations SQL.
 - [Kiến trúc](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [kế hoạch chuyển cấu trúc](docs/plans/m05-feature-based-structure.md).
 - `tests/`: unit, PostgreSQL integration, browser smoke.
-- `docs/`: [yêu cầu MVP](docs/MVP-Requirements.md), [stack](docs/Technology-Stack.md), [kế hoạch setup](docs/Development-Setup-Plan.md), [kết quả nghiệm thu](docs/setup-report.md), [quyết định còn mở](docs/decisions.md), [hướng dẫn agents](docs/agents/README.md).
+- `docs/`: bắt đầu tại [chỉ mục và quy tắc tài liệu](docs/README.md), có thứ tự đọc theo công việc và nguồn cập nhật cho từng loại thông tin.
 - `design/`: [mẫu thiết kế tham khảo](design/README.md), giữ nguyên HTML/ảnh/DESIGN.md nguồn.
 - `AGENTS.md`: nguồn yêu cầu, ownership, quy trình kiểm tra và bàn giao.
 

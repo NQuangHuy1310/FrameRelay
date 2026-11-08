@@ -9,4 +9,4 @@ Mẫu Stitch được giữ nguyên nội dung, chỉ đổi cấu trúc/tên th
 | `qc-matrix/` | `qc_matrix_track_id_frame_inspection` | QC Matrix Track × Frame |
 | `workspace-guidelines/` | `precision_collaborative_workspace` | DESIGN.md tham khảo |
 
-Các mẫu là tham khảo tùy chọn. Design system đang dùng: [docs/design-system.md](../docs/design-system.md). HTML tham khảo có thể tải CDN; không phục vụ trực tiếp chúng từ ứng dụng.
+Các mẫu là tham khảo tùy chọn. Design system đang dùng: [docs/engineering/design-system.md](../docs/engineering/design-system.md). HTML tham khảo có thể tải CDN; không phục vụ trực tiếp chúng từ ứng dụng.

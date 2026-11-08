@@ -6,7 +6,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 - [x] **M01–M04 — Development setup (Hoàn tất 2026-11-09):**
 
-  > Hoàn tất repository, agent workflow, skills cần thiết, Next.js và Docker/PostgreSQL foundation. Bằng chứng tại [setup report](setup-report.md); kế hoạch lịch sử tại [setup plan](Development-Setup-Plan.md).
+  > Hoàn tất repository, agent workflow, skills cần thiết, Next.js và Docker/PostgreSQL foundation. Bằng chứng tại [setup report](archive/setup/setup-report.md); kế hoạch lịch sử tại [setup plan](archive/setup/Development-Setup-Plan.md).
 
   - **Kết quả**: foundation local đã được nghiệm thu; chưa triển khai auth hoặc nghiệp vụ MVP.
 
@@ -21,6 +21,15 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
   - [x] **T3 — Hồi quy:** chạy unit tests và browser smoke trên source sau refactor. Giữ nguyên giao diện, routes và schema.
 
   - **Kết quả**: cấu trúc feature-based và quy tắc để các agents mở rộng nhất quán.
+
+- [x] **M06 — Tổ chức hệ thống tài liệu (Hoàn tất 2026-11-09):**
+
+  > **Kế hoạch**: [m06-documentation-structure.md](plans/m06-documentation-structure.md).
+
+  - [x] **T1 — Phân loại:** **WHAT** gom tài liệu theo mục đích, cập nhật liên kết; **WHERE** `docs/product/`, `docs/engineering/`, `docs/agents/`, `docs/archive/setup/`; **VERIFY** kiểm tra liên kết nội bộ và đường dẫn cũ ngoài hồ sơ lịch sử.
+  - [x] **T2 — Quy tắc và điều hướng:** **WHAT** thêm chỉ mục, nguồn chịu trách nhiệm và quy trình bảo trì; **WHERE** `docs/README.md`, README root, AGENTS.md và tài liệu tham chiếu; **VERIFY** độ phủ chỉ mục, chiều liên kết architecture và `git diff --check`.
+
+  - **Kết quả**: tài liệu có điểm bắt đầu và quy tắc bảo trì thống nhất; liên kết nội bộ, anchor và độ phủ chỉ mục đã kiểm chứng. Không thay đổi source ứng dụng.
 
 ## Phase 2 — MVP
 

@@ -13,7 +13,7 @@
 
 ## Sử dụng
 
-Skill khả dụng để được nạp từ lượt tiếp theo. Gọi bằng tên `ui-ux-pro-max` khi thiết kế hoặc review UI. Chỉ áp dụng cho công việc giao diện; stack tham chiếu là Next.js, React, Tailwind và shadcn/ui theo Technology-Stack.md.
+Gọi bằng tên `ui-ux-pro-max` khi thiết kế hoặc review UI. Chỉ áp dụng cho công việc giao diện; stack tham chiếu là Next.js, React, Tailwind và shadcn/ui theo [stack](../engineering/technology-stack.md).
 
 Từ root dự án, có thể kiểm tra trực tiếp:
 
@@ -42,7 +42,7 @@ Bỏ khỏi đợt setup: `frontend-design`, `web-design-guidelines` vì trùng 
 
 Chưa viết các skills `framerelay-*`; dùng AGENTS.md và tài liệu design/backend/realtime/testing để giữ một nguồn quy tắc. Các tài liệu này được viết theo tiến độ triển khai.
 
-Xem giai đoạn 3 trong Development-Setup-Plan.md để biết đánh giá chi tiết. Đợt setup đã bổ sung React skill theo mốc Next.js. Khi cập nhật bản đã cài, chọn revision cụ thể, giữ điều chỉnh đường dẫn và chạy lại các smoke checks phía trên.
+Xem giai đoạn 3 trong [kế hoạch setup lịch sử](../archive/setup/Development-Setup-Plan.md) để biết đánh giá chi tiết. Đợt setup đã bổ sung React skill theo mốc Next.js. Khi cập nhật bản đã cài, chọn revision cụ thể, giữ điều chỉnh đường dẫn và chạy lại các smoke checks phía trên.
 
 ## React skill — đã cài trong setup
 

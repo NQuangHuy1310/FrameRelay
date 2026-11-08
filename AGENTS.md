@@ -18,9 +18,9 @@ Keep handwritten functions/components within 50 non-empty lines where practical.
 
 ## Read before work
 
-Read [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) before substantial changes. Read the relevant [MVP requirements](docs/MVP-Requirements.md), [technology stack](docs/Technology-Stack.md), and [decisions](docs/decisions.md) before feature work. Setup is complete; the [setup plan](docs/Development-Setup-Plan.md) and [setup report](docs/setup-report.md) are historical records, not an instruction to repeat setup.
+Read [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) before substantial changes. Read the relevant [MVP requirements](docs/product/mvp-requirements.md), [technology stack](docs/engineering/technology-stack.md), and [decisions](docs/decisions.md) before feature work. Setup is complete; the [setup plan](docs/archive/setup/Development-Setup-Plan.md) and [setup report](docs/archive/setup/setup-report.md) are historical records, not an instruction to repeat setup.
 
-Use the corresponding [design system](docs/design-system.md), [backend guide](docs/backend.md), [realtime contract](docs/realtime.md), and [testing guide](docs/testing.md). Assets in design/ are optional references. Check the actual code when a document and implementation disagree; report and resolve the discrepancy rather than inventing behavior.
+Use the corresponding [design system](docs/engineering/design-system.md), [backend guide](docs/engineering/backend.md), [realtime contract](docs/engineering/realtime.md), and [testing guide](docs/engineering/testing.md). Assets in design/ are optional references. Check the actual code when a document and implementation disagree; report and resolve the discrepancy rather than inventing behavior.
 
 ## Stack and dependencies
 
@@ -28,7 +28,7 @@ Next.js App Router, strict TypeScript, React, pnpm, Tailwind/shadcn, AG Grid Com
 
 Use installed dependencies. Ask for explicit approval before adding an external dependency, changing the lockfile for an upgrade, or replacing a stack component, unless that exact change is already authorized. Do not introduce FastAPI, Python application code, NestJS/Express, Redis, WebSocket/Socket.IO, cloud services, or another ORM as a side effect of a feature.
 
-Load only relevant installed skills listed in [skill registry](docs/skills.md). Skill examples never override this project's TanStack Query, PostgreSQL local, migration, or deployment choices.
+Load only relevant installed skills listed in [skill registry](docs/agents/skills.md). Skill examples never override this project's TanStack Query, PostgreSQL local, migration, or deployment choices.
 
 ## Feature-based architecture
 
@@ -64,11 +64,12 @@ Catch unknown errors at boundaries, narrow their types, and either handle them m
 
 ## Documentation responsibilities
 
+- [Documentation index and policy](docs/README.md): canonical document placement, naming, reading paths, and maintenance workflow. Update its navigation when adding or moving documents.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): implemented module map, flows, boundaries, contracts, and invariants. Every behavioral claim must be grounded in code. Update on boundary/flow/schema changes; do not put milestones or to-do lists here.
 - [ROADMAP.md](docs/ROADMAP.md): built, active, next, and intentionally deferred milestones. Use atomic T1/T2 tasks with WHAT, WHERE, and VERIFY; link to the plan for details. Mark completion with its date only after verification.
 - docs/plans/mXX-slug.md: HOW for a non-trivial milestone, written before implementation. Include integration points and verification. Keep completed plans as design history.
 - Architecture does not link back to roadmap/plans. Roadmap links to plans; plans link to architecture. Avoid duplicating source-of-truth content across these files.
-- Use Markdown links for code citations. From docs/plans/, root-relative navigation starts ../../ and other docs start ../. The existing setup plan retains its historical name.
+- Use relative Markdown links for document and code citations. Resolve paths from the containing file: docs/plans/ and docs/engineering/ use ../../ for repository files; docs/archive/setup/ uses ../../../. The existing setup plan retains its historical name.
 
 ## Ownership and delegation
 

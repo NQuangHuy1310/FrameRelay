@@ -2,8 +2,10 @@
 
 > **Phiên bản tài liệu:** v0.1  
 > **Ngày cập nhật:** 08/11/2026  
-> **Trạng thái:** Nền tảng đã thiết lập; xem [báo cáo setup](./setup-report.md). Các tính năng MVP chưa triển khai.  
-> **Tài liệu yêu cầu:** [MVP-Requirements.md](./MVP-Requirements.md)
+> **Trạng thái:** Nền tảng đã thiết lập; xem [báo cáo setup](../archive/setup/setup-report.md). Các tính năng MVP chưa triển khai.
+> **Tài liệu yêu cầu:** [Yêu cầu MVP](../product/mvp-requirements.md)
+
+Tài liệu này mô tả lựa chọn công nghệ và định hướng tích hợp cho MVP. Các phần auth, nghiệp vụ và SSE bên dưới là thiết kế cần triển khai; hiện trạng có bằng chứng từ code nằm trong [kiến trúc](../ARCHITECTURE.md).
 
 ## 1. Mục tiêu và phạm vi
 

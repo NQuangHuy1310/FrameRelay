@@ -1,6 +1,6 @@
 # Điều phối agents FrameRelay
 
-Đọc [AGENTS.md](../../AGENTS.md), [MVP](../MVP-Requirements.md) và [stack](../Technology-Stack.md) trước khi nhận việc. Setup đã hoàn tất. Đọc thêm [kiến trúc](../ARCHITECTURE.md) và [roadmap](../ROADMAP.md); không triển khai nghiệp vụ chưa chốt trong decision log.
+Đọc [AGENTS.md](../../AGENTS.md), [MVP](../product/mvp-requirements.md) và [stack](../engineering/technology-stack.md) trước khi nhận việc. Setup đã hoàn tất. Đọc thêm [kiến trúc](../ARCHITECTURE.md) và [roadmap](../ROADMAP.md); không triển khai nghiệp vụ chưa chốt trong decision log.
 
 | Vai trò | Trách nhiệm | Phạm vi được giao |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Kiểm tra số slot và khả năng delegation trong runtime đang dùng; khôn
 
 ## Quy trình giao việc
 
-1. Lead chốt đầu vào/contract và điền [mẫu task](./task-template.md), ghi rõ file được sửa, file chỉ được đọc và phụ thuộc.
+1. Lead chốt đầu vào/contract và điền [mẫu task](task-template.md), ghi rõ file được sửa, file chỉ được đọc và phụ thuộc.
 2. Gọi `spawn_agent` với tên task, ngữ cảnh nguồn, phạm vi và tiêu chí nghiệm thu. Không giao task phụ thuộc trước khi đầu vào đạt yêu cầu.
 3. Trao đổi bằng `send_message`; dùng `followup_task` khi giao tiếp việc cho agent đã xong. Theo dõi bằng `list_agents` và chờ bằng `wait_agent` thay vì poll liên tục.
 4. Agent báo thay đổi, checks thực sự đã chạy, kết quả và vấn đề còn lại. QA review theo bằng chứng; Lead tích hợp tuần tự rồi chạy checks phù hợp trên kết quả đã gộp.

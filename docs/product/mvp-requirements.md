@@ -242,22 +242,11 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 
 ## 13. Các quyết định còn mở (không chặn bắt đầu thiết kế UI)
 
-1. Đơn vị hiển thị chính dưới project là **Task**, **Job** hay **Video**; cần thống nhất cách đặt tên với dữ liệu thực tế.
-2. **Ai được sửa trạng thái/mã lỗi của ô**: QC riêng, Annotator riêng hay cùng chỉnh sửa có phân quyền?
-3. Sau khi Annotator đánh dấu đã sửa, **QC có cần xác nhận lại** không?
-4. Khi một Track ID/frame được gửi QC nhiều lần, **lần gửi nào đang là công việc cần xử lý** để tránh trùng hàng đợi?
-5. Khi một người rời nhóm hoặc đổi role, các thông báo/công việc đang được giao xử lý thế nào?
-6. Quy ước frame range (ví dụ `20–40` bao gồm cả hai đầu) và cách xử lý nhiều khoảng frame không liên tục.
+Danh sách cần chốt được quản lý tại [decision log — các quyết định còn mở](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). Khi có câu trả lời, cập nhật decision log và các yêu cầu liên quan trong tài liệu này; không tự mặc định quyền hoặc quy ước range khi triển khai.
 
 ## 14. Hướng triển khai tiếp theo
 
-**Ưu tiên thiết kế trải nghiệm trước, chọn stack sau:**
-
-1. Vẽ **User Flow** cho Annotator và QC.
-2. Thiết kế wireframe **Submit to QC**, **My Inbox**, **QC Matrix**.
-3. Chốt trạng thái và quyền chỉnh sửa từng ô.
-4. Thiết kế schema/API tối thiểu, triển khai luồng realtime.
-5. Chạy thử MVP với một nhóm thực tế, sau đó mới cân nhắc thống kê.
+Thứ tự triển khai và trạng thái từng mốc được quản lý tại [lộ trình](../ROADMAP.md). Lựa chọn công nghệ nằm trong [stack](../engineering/technology-stack.md); hiện trạng đã triển khai nằm trong [kiến trúc](../ARCHITECTURE.md).
 
 ---
 
