@@ -24,10 +24,18 @@ Auth/groups sở hữu schema/service riêng; shared chỉ chứa hạ tầng. S
 
 Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migrate lặp lại. Các file DB tests chạy tuần tự tránh tranh migrate. Cách chạy unit/integration/E2E tại [testing](testing.md); không đưa network hoặc credentials thật vào unit tests.
 
-Các workflow submission, revision và notifications giao dịch/SSE chưa triển khai. Khi thêm workflow, ghi domain data + activity + notification trong cùng transaction; transport không sở hữu quy tắc nghiệp vụ.
+Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Revision ô, feedback/kiểm tra lại và SSE chưa triển khai; transport không sở hữu quy tắc nghiệp vụ.
 
 ## Job và Track
 
 Owner tạo Job với bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. Không có sửa/xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
 
 Scope contract jobs kiểm tra membership/assignment và phạm vi Track trong transaction của workflow gọi; không xuất repository riêng tư. Khi thêm submission, caller lấy actor từ session đã xác minh, không dùng user ID do client cung cấp.
+
+## Submission và thông báo HTTP
+
+Gửi QC khóa Job, kiểm tra quyền/Track/ranges trong transaction và từ chối overlap pending; không tự cắt phần bị trùng. Idempotency key theo Job/Annotator, payload chuẩn hóa cùng key trả lại bản cũ; payload khác trả 409. Domain write, activity và notification cùng commit/rollback.
+
+Inbox/sent/Job history phân trang, chỉ xuất DTO cần thiết. Seek cursor dùng timestamp/UUID ở DB gốc để giữ microsecond precision. Notification list/mark-read/replay kiểm tra recipient và role/assignment hiện tại, không cấp quyền cho owner đọc thông báo riêng của người khác. SQL permission predicates chỉ nhận actor từ session đã xác minh.
+
+GET adapters đọc request headers trước error boundary để framework tự xử lý request-time/prerender; boundary nghiệp vụ chỉ làm sạch lỗi ứng dụng. Không import Next navigation vào domain helpers hoặc Node DB tests.

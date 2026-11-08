@@ -1,6 +1,6 @@
 # M11 — Send to QC, Inbox và thông báo lưu bền vững
 
-Trạng thái: Phase 5; đang triển khai. Ngày lập: 2026-11-09.
+Trạng thái: Phase 5; hoàn tất 2026-11-09. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
@@ -54,7 +54,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Hoàn tất 2026-11-09 |
 | T1.2 | Form gửi nhiều Track/range tới QC của Job | `features/submissions/components; app` | Bounds, thông báo validation; request trực tiếp trái quyền | Hoàn tất 2026-11-09 |
 | T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Hoàn tất 2026-11-09 |
-| T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Chưa bắt đầu |
+| T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Hoàn tất 2026-11-09 |
 
 ### Thiết kế T3.1 trước triển khai
 
@@ -85,3 +85,11 @@ Activity có feature riêng để các workflow ghi log trong transaction mà kh
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt; 9 integration tests đạt. Inbox test có ba bản ghi cùng timestamp microseconds, phân trang không mất/trùng; kiểm tra recipient, mark-read idempotent, outsider cùng nhóm không mở được submission.
 - Auth E2E toàn bộ đạt 10 tests (6 prototype skip), mở rộng hành trình hai người sang Inbox → phạm vi hai Track → notifications → mark-read → refresh → deep link. Sau sửa boundary GET, chạy lại riêng submission E2E desktop/narrow đạt.
 - Framework request APIs được đọc ngoài application error boundary, tránh nuốt tín hiệu prerender của Next; không đưa Next navigation runtime vào Node integration tests. Các lượt test lỗi trước sửa đã được chạy lại đạt. Chưa có SSE/feedback.
+
+### Bằng chứng T3.2 và nghiệm thu M11 — 2026-11-09
+
+- Replay contract có high watermark theo recipient, seek tối đa 50 event, version 1 và query keys công khai. SQL permission contracts groups/jobs giúp Inbox/notification/mark-read/replay kiểm tra lại role/assignment bằng DB, không dựa vào quyền cache. Không triển khai SSE hoặc business rules feedback trong contract này.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt trên source cuối. Integration 9 tests đạt, bổ sung replay trang 1/các trang tiếp, cursor tương lai, giả lập thu hồi role không còn đọc/mark-read/replay, double-click cùng key đồng thời trả cùng ID và không nhân log/event.
+- Auth E2E toàn bộ source hiện tại đạt 10 tests desktop/narrow, 6 prototype tests skip đúng cấu hình. Hai người hoàn thành gửi nhiều Track → QC Inbox → đúng phạm vi → đọc thông báo → refresh/deep link; phần pending bị chặn gửi trùng, phần mới gửi được.
+- Chưa migrate DB dev, rebuild/deploy Docker hiện có, nghiệm thu backup/restore hoặc realtime. Không thêm dependencies/đổi lockfile/push. Activity đã ghi giao dịch; UI đọc log và kết quả Matrix thuộc M12.
+- M12 chờ xác nhận chuyển trạng thái/thời điểm feedback trong decision log; M13 còn chờ mục tiêu tải. Mọi task M11 đã có kiểm chứng và commit riêng, không đánh dấu M12–M14 hoàn tất.

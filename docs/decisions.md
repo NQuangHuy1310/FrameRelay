@@ -44,12 +44,10 @@
 
 ## Chưa chốt — chặn phần nghiệp vụ liên quan
 
-1. Chi tiết membership và tài khoản: cách tạo tài khoản/đăng ký, thêm thành viên bằng cách nào, có kiêm role không; đổi người và assignment khi thành viên rời nhóm/thay role. Quyền thêm thành viên/tạo Job/gán cặp ban đầu của người tạo đã chốt, không cần hỏi lại.
-2. Frame/Track: frame end/giới hạn Job, cách khai báo Track xuất hiện ngắt quãng, chuẩn hóa ranges chồng nhau trong cùng request. Range đóng và chính sách không gửi trùng phần chờ QC đã chốt.
-3. Log: người tạo nhóm, cặp Annotator–QC và thành viên khác được xem đến đâu; cần trước/sau từng thay đổi mã lỗi/trạng thái hay chỉ các mốc gửi/feedback? Giữ nguyên yêu cầu bảo toàn lỗi cũ khi đánh dấu đã sửa.
-4. Quy mô Track/frame/người dùng đồng thời, máy đích để đo prototype; nguồn danh mục lỗi ban đầu và dữ liệu thử nghiệm.
+1. **M12 — quyền ô và thời điểm feedback:** đang xin xác nhận phương án QC được gán sửa kết quả trong phần pending; chỉ gửi feedback khi đã QC toàn bộ lượt; không lỗi thì chấp nhận, có lỗi thì yêu cầu sửa. Annotator báo đã sửa sau feedback, giữ mã lỗi cũ và gửi lại phần đã sửa; owner chỉ xem nếu không thuộc cặp. Lựa chọn thay thế đã gửi là cho feedback khi còn ô chưa QC. Chưa có câu trả lời cho lựa chọn này, chưa triển khai chuyển trạng thái.
+2. **M13 — mục tiêu tải realtime:** đang xin xác nhận 10 người dùng × 2 tab trên máy local, thông báo bình thường trong 2 giây và tải bù sau offline/restart; lựa chọn nhỏ hơn là 2 người × 2 tab. Chưa đo hoặc coi ngưỡng là đã chốt.
 
-Không tự mặc định các câu trả lời này trong schema/service. M07 đã chốt luồng cốt lõi nhưng chưa hoàn tất toàn bộ contract; prototype độc lập và scaffold không phụ thuộc vẫn có thể tiếp tục. Lời nhắc đã hoãn, không phải câu hỏi đang mở của MVP.
+Các câu hỏi cũ về tài khoản/membership, bounds/ranges và quyền/mức chi tiết log đã được thay bằng xác nhận phía dưới. Không tự mặc định các quyết định còn mở; tiếp tục phần kỹ thuật độc lập khi không phụ thuộc chúng.
 
 ## Tài khoản, membership và dữ liệu Job — đã chốt 2026-11-09
 

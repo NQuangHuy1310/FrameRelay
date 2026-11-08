@@ -55,3 +55,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T2.1 | Replay an toàn trước commit muộn và subscribe/fetch race | `features/notifications/server; tests/integration` | Không mất event; dedup; durable recovery | Chưa bắt đầu |
 | T2.2 | EventSource và invalidate Query theo phạm vi | `features/notifications/hooks; app` | Hai chiều, offline/reconnect và restart | Chưa bắt đầu |
 | T3.1 | Đặt ngưỡng, đo tải và thử sự cố | `tests; docs/engineering/realtime.md` | Độ trễ, tải, cleanup/restart/slow client; ghi giới hạn | Chưa bắt đầu |
+
+## Chuẩn bị trước triển khai — 2026-11-09
+
+M11 đã có durable store và [contract replay](../../src/features/notifications/server/replay-contract.ts), chưa có SSE/listener/EventSource. Chờ M12 và xác nhận mục tiêu tải tại [decision log](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan); phương án 10 người/20 tab/2 giây mới là đề xuất, chưa đo hoặc nghiệm thu.

@@ -3,7 +3,7 @@ import { and, desc, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { requireSession } from "@/features/auth/server/session";
 import { currentMembershipCondition } from "@/features/groups/server/access";
-import { getJobAccess } from "@/features/jobs/server/access";
+import { getJobAccess, jobAssignmentCondition } from "@/features/jobs/server/access";
 import { jobReference, trackReference } from "@/features/jobs/scope-schema";
 import { getDatabase } from "@/shared/server/db";
 import { RequestError } from "@/shared/server/errors";
@@ -34,7 +34,7 @@ export async function listInbox(headers: Headers, input: unknown) {
   const { user } = await requireSession(headers);
   const query = inboxQuerySchema.parse(input);
   return readPage(and(eq(query.mode === "inbox" ? submissions.qcId : submissions.annotatorId, user.id),
-    currentMembershipCondition(user.id, submissions.groupId)), query);
+    jobAssignmentCondition(user.id, submissions.jobId, query.mode === "inbox" ? "qc" : "annotator")), query);
 }
 
 export async function listJobSubmissions(headers: Headers, jobId: unknown, input: unknown) {

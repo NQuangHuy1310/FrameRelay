@@ -38,7 +38,7 @@
 | Ghi lỗi QC                 | Theo **Track ID × Frame**, có thể chọn nhiều mã lỗi trên cùng một ô            |
 | Sửa lỗi                    | Annotator sửa, gửi kiểm tra lại; QC kiểm tra lại và phải có log |
 | Thông báo                  | Realtime khi Annotator gửi công việc hoặc QC gửi phản hồi                      |
-| Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; chi tiết membership còn mở |
+| Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; membership được owner quản lý theo email, được kiêm role |
 | Quản lý version Annotation | **Không thuộc phạm vi MVP**                                                    |
 | Thống kê                   | Để giai đoạn sau                                                               |
 
@@ -62,15 +62,15 @@
 ### Thành viên nhóm
 
 - Đăng nhập với quyền nền ngang nhau; quyền nghiệp vụ gắn với từng nhóm.
-- Nhóm có nhiều Job, mỗi Job có một cặp Annotator–QC. Role gồm người tạo nhóm, Annotator và QC; kiêm role còn cần xác nhận.
-- Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Cơ chế tham gia nhóm, đổi cặp/rời nhóm còn cần chốt; không tự thêm global admin.
+- Nhóm có nhiều Job, mỗi Job có một cặp Annotator–QC. Role gồm người tạo nhóm, Annotator và QC; có thể kiêm Annotator/QC, nhưng hai người của cùng Job phải khác nhau.
+- Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Tài khoản tự đăng ký local; owner thêm tài khoản đã có bằng email. Chưa cho rời nhóm/đổi role/đổi cặp khi đã có Job liên quan; không thêm global admin.
 
 ## 4. Khái niệm nghiệp vụ
 
 - **Group:** Không gian cộng tác của một nhóm người.
 - **Job:** Đơn vị công việc trực tiếp trong Group, có một Annotator và một QC/reviewer được gán, chứa các Track và frame cần theo dõi.
 - **Project:** Khái niệm trong bản yêu cầu cũ; chưa triển khai tầng này trong phạm vi Job hiện tại.
-- **Track ID / Object:** Đối tượng trong Job, có thể bắt đầu xuất hiện sau frame 0; nhập range thực tế, không suy ra tồn tại trên toàn Job.
+- **Track ID / Object:** Đối tượng trong Job có thể có nhiều ranges rời nhau, bắt đầu sau frame 0. Gộp ranges trùng/liền nhau, không lấp khoảng trống hoặc suy ra tồn tại trên toàn Job. Job có frame đầu/cuối bắt buộc, đầu mặc định 0.
 - **Frame range:** Khoảng đóng hai đầu; `20–40` gồm cả 20 và 40, tổng 21 frame. Đầu range mặc định 0 và nhập lại được.
 - **Submission:** Một lượt gửi tập Track ID + frame ranges trong Job tới QC được gán, kể cả lượt gửi lại sau sửa; **không phải phiên bản Annotation**.
 - **QC Matrix cell:** Ô giao nhau giữa Track ID và Frame, nơi lưu mã lỗi hoặc trạng thái kiểm tra/sửa lỗi.
@@ -174,11 +174,11 @@ Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi*
 
 1. Một lần gửi có thể bao gồm **nhiều Track ID** và **nhiều khoảng frame**.
 2. Người gửi **chủ động Submit**; không có lời nhắc theo ngưỡng trong MVP.
-3. Mỗi Job được người tạo nhóm gán **một Annotator và một QC**; các lượt gửi đi theo cặp này. Quy tắc đổi cặp sau khi đã có công việc còn mở.
+3. Mỗi Job được người tạo nhóm gán **một Annotator và một QC**; các lượt gửi đi theo cặp này. MVP giữ nguyên cặp sau khi đã có Job liên quan.
 4. Hai bên có thể làm song song: QC kiểm tra phần đã nhận trong lúc Annotator làm phần khác.
 5. Một ô Matrix cho phép **nhiều mã lỗi cùng lúc**, ví dụ `ZT`, `DF`, `ZTP`.
 6. Khi sửa lỗi, người dùng có thể cập nhật trạng thái **từng Track ID × Frame**.
-7. Không quản lý phiên bản nội dung Annotation. **Bắt buộc có activity log** cho vòng gửi/QC/feedback/sửa/kiểm tra lại; mức chi tiết và quyền xem cần xác nhận.
+7. Không quản lý phiên bản nội dung Annotation. **Bắt buộc có activity log** cho vòng gửi/QC/feedback/sửa/kiểm tra lại; lưu người/thời điểm/hành động và trước–sau mã lỗi/trạng thái; owner xem mọi Job, cặp chỉ xem Job được gán.
 8. Thông báo realtime chỉ phát sinh theo hành động gửi/phản hồi (không mặc định spam theo từng lần sửa ô).
 9. Không coi ô trống là đã QC xong.
 10. Không gửi lại cùng Track/frame khi còn chờ QC hoặc kiểm tra lại; phần mới vẫn gửi được. Sau feedback, được gửi lại phần đã sửa. Không tự cắt phần overlap trong request; báo validation để người dùng sửa phạm vi.

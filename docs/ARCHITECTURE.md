@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay có Next.js App Router, tài khoản/session Better Auth, nhóm/membership PostgreSQL và UI quản lý nhóm theo quyền server. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; groups có UI, API và truy vấn theo membership. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay có Next.js App Router, tài khoản/session Better Auth, nhóm/membership, Job/Track và submission gửi QC lưu PostgreSQL. Inbox, thông báo đã đọc và deep link hoạt động qua HTTP/refetch với quyền server. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -42,14 +42,20 @@ Schema path được khai báo trong [drizzle.config.ts](../drizzle.config.ts). 
 
 ```mermaid
 flowchart TD
-  Layout[app/layout.tsx] --> Provider[shared/providers/query-provider.tsx]
-  Layout --> Shell[shared/components/layout/app-shell.tsx]
-  Shell --> Route[app/page.tsx]
-  Route --> Overview[features/overview/components/overview-page.tsx]
-  Overview --> UI[shared/components/ui/button.tsx]
-  DB[shared/server/db/index.ts] --> Env[shared/server/env.ts]
-  Env --> Schema[shared/config/env-schema.ts]
-  DB --> Tables[shared/server/db/schema.ts]
+  Layout[app/layout] --> Provider[Query provider]
+  Layout --> Nav[app/session-navigation]
+  Nav --> Auth[auth/session]
+  Layout --> Shell[shared AppShell với account slot]
+  Shell --> Route[app/page]
+  Route --> Auth
+  Route --> Overview[Overview vô danh]
+  Route --> Groups[UI nhóm khi có session]
+  Groups --> API[app/api groups/jobs]
+  API --> Services[Feature services và quyền]
+  Inbox[Inbox/notifications UI] --> ReadAPI[app/api submissions/notifications]
+  ReadAPI --> Services
+  Services --> DB[shared DB infrastructure]
+  DB --> Env[validated server env]
   DB --> PG[(PostgreSQL)]
 ```
 
@@ -98,7 +104,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 
 [Schema groups](../src/features/groups/server/schema.ts) lưu nhóm/người tạo và membership duy nhất theo nhóm + user. [Identity schema công khai](../src/features/auth/identity-schema.ts) chỉ xuất reference user để features khai báo FK, không xuất credentials hoặc repository.
 
-[Service groups](../src/features/groups/server/service.ts) tạo nhóm cùng membership người tạo trong transaction; danh sách nhóm lọc theo user đã xác thực. [Access contract](../src/features/groups/server/access.ts) đọc session và membership từ DB ở mỗi lần gọi; trả quyền owner theo người tạo, không cấp role global. Thành viên ban đầu của owner chưa tự có vai trò Annotator/QC. Field `hasAssignments` mặc định false, chưa có Job hoặc flow gán Job ghi field này.
+[Service groups](../src/features/groups/server/service.ts) tạo nhóm cùng membership người tạo trong transaction; danh sách nhóm lọc theo user đã xác thực. [Access contract](../src/features/groups/server/access.ts) đọc session và membership từ DB ở mỗi lần gọi; trả quyền owner theo người tạo, không cấp role global. Thành viên ban đầu của owner chưa tự có vai trò Annotator/QC. Field `hasAssignments` mặc định false và được service tạo Job đặt trong cùng transaction; đã có assignment thì không đổi role/rời nhóm.
 
 [Membership service](../src/features/groups/server/membership-service.ts) cho owner thêm tài khoản đã có bằng email và đổi role; thành viên được tự rời hoặc owner loại thành viên trước assignment. Owner không rời nhóm. Các mutations khóa hàng group trong transaction rồi đọc lại quyền. Membership có `hasAssignments` không đổi role/rời nhóm; việc đánh dấu khi tạo Job cần dùng cùng khóa group.
 
@@ -124,16 +130,20 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 
 [Notification writer](../src/features/notifications/server/write-contract.ts) nhận transaction của workflow, validate payload version 1 và recipient membership, khóa/cộng [counter theo recipient](../src/features/notifications/server/schema.ts) rồi ghi event và gọi pg_notify bằng ID. PostgreSQL giao signal sau commit; rollback không tạo event/cursor bền vững. Khóa counter tới commit bảo đảm thứ tự cursor của từng recipient khớp commit, không dùng sequence làm giả định commit order.
 
-[Activity writer](../src/features/activity/server/write-contract.ts) kiểm tra actor Job access và ghi snapshot trước/sau đã validate, tối đa 16 KiB, trong transaction caller. [Job FK reference](../src/features/jobs/scope-schema.ts) cho phép schema hai feature ràng buộc group/Job mà không đọc repository private. Chưa có HTTP notification/activity, submission hoặc SSE endpoint.
+[Activity writer](../src/features/activity/server/write-contract.ts) kiểm tra actor Job access và ghi snapshot trước/sau đã validate, tối đa 16 KiB, trong transaction caller. [Job FK reference](../src/features/jobs/scope-schema.ts) cho phép schema hai feature ràng buộc group/Job mà không đọc repository private. Activity chưa có màn hình đọc; notification/submission có HTTP riêng. Chưa có SSE endpoint.
 
 ## Gửi submission
 
 [Service submission](../src/features/submissions/server/service.ts) xác thực Annotator, khóa Job rồi đọc lại assignment và Track scope trong transaction. Ranges đóng được chuẩn hóa, phải nằm trong ranges tồn tại của Track; overlap cùng Track/frame của submission pending bị từ chối. Job lock làm check/insert an toàn giữa các request cạnh tranh.
 
-[Schema submission](../src/features/submissions/server/schema.ts) có composite FK phạm vi, idempotency uniqueness theo Job/Annotator/key và indexes Inbox/overlap. Payload chuẩn hóa được hash để retry cùng key trả lại bản cũ, khác payload trả conflict. Cùng transaction ghi submission/ranges, activity và notification tới QC của Job; signal chỉ giao sau commit. [POST adapter](../src/app/api/jobs/[jobId]/submissions/route.ts) áp dụng HTTP JSON/origin/size boundary. Chưa có Inbox hoặc feedback workflow.
+[Schema submission](../src/features/submissions/server/schema.ts) có composite FK phạm vi, idempotency uniqueness theo Job/Annotator/key và indexes Inbox/overlap. Payload chuẩn hóa được hash để retry cùng key trả lại bản cũ, khác payload trả conflict. Cùng transaction ghi submission/ranges, activity và notification tới QC của Job; signal chỉ giao sau commit. [POST adapter](../src/app/api/jobs/[jobId]/submissions/route.ts) áp dụng HTTP JSON/origin/size boundary. Inbox và deep link đọc được qua HTTP; feedback workflow chưa triển khai.
 
 [Submission form](../src/features/submissions/components/submission-form.tsx) chọn Track theo trang hữu hạn, giữ selections/ranges giữa các trang và cho sửa ranges trước gửi. Payload không đổi dùng lại key sau lỗi kết nối; thay payload sinh key mới. App ghép form qua slot JobPage, jobs không import submissions. Response/schema và query keys dùng module công khai; không tải mọi Track mặc định.
 
 [Inbox/read services](../src/features/submissions/server/read-service.ts) giới hạn page tối đa 50, lọc recipient/sender và membership hiện tại. Chi tiết/Job history kiểm tra Job access; Track labels lấy qua public scope reference chỉ phục vụ authorized read join. Cursor dùng tuple timestamp/UUID từ hàng DB gốc để giữ microsecond precision. DTO loại request hash/key khỏi read responses.
 
-[Notification HTTP service](../src/features/notifications/server/service.ts) lọc recipient + membership, phân trang cursor và mark-read idempotent; owner không đọc/đánh dấu thông báo của người khác. UI `/inbox`, `/notifications` và `/submissions/[submissionId]` dùng Query/Zod, có tải lại và deep link đúng phạm vi. Chưa có realtime hoặc feedback. GET adapters đọc request headers trước application error boundary để Next điều khiển prerender, không bắt nhầm tín hiệu framework thành lỗi ứng dụng.
+[Notification HTTP service](../src/features/notifications/server/service.ts) lọc recipient + membership/role/assignment hiện tại, phân trang cursor và mark-read idempotent; owner không đọc/đánh dấu thông báo của người khác. UI `/inbox`, `/notifications` và `/submissions/[submissionId]` dùng Query/Zod, có tải lại và deep link đúng phạm vi. Chưa có realtime hoặc feedback. GET adapters đọc request headers trước application error boundary để Next điều khiển prerender, không bắt nhầm tín hiệu framework thành lỗi ứng dụng.
+
+[Replay contract](../src/features/notifications/server/replay-contract.ts) đọc tối đa 50 event từ cursor, chụp high watermark đã commit theo recipient rồi seek tăng dần tới watermark. Khi còn dữ liệu dùng cursor event cuối; khi hết trang tiến tới watermark, kể cả event không còn quyền xem. Event version 1 chỉ có ID/cursor/kind và scope group/Job/submission. Cursor vượt store trả conflict để caller tải lại từ đầu. Đây là contract đọc, không phải SSE.
+
+Role SQL predicates do groups/jobs công khai chỉ được gọi với actor lấy từ session; Inbox, HTTP notifications/mark-read và replay cùng kiểm tra assignment/role mới nhất ở DB. Query keys riêng của jobs/submissions/notifications là module thuần; chưa có EventSource hoặc invalidate theo stream.

@@ -1,16 +1,24 @@
-# Realtime contract cho giai đoạn nghiệp vụ
+# Contract thông báo và realtime
 
-Chưa có endpoint SSE trong foundation. Đây là contract cần đáp ứng khi triển khai, theo lựa chọn SSE + HTTP mutations + PostgreSQL LISTEN/NOTIFY trong [stack](technology-stack.md).
+Hiện có durable notifications, HTTP list/mark-read và contract replay. Chưa có endpoint SSE, listener thường trực hoặc EventSource. Lựa chọn transport vẫn là HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY theo [stack](technology-stack.md).
 
-- Lưu notification trong cùng transaction nghiệp vụ; NOTIFY được giao sau commit. DB là nguồn tải bù, payload signal chỉ chứa ID.
-- Một listener chuyên dụng/process, reconnect/resubscribe; không listener riêng/browser.
-- Xác thực stream và người nhận ở server; xử lý session hết hạn/logout/membership đổi.
-- Event ID, payload version, dedup, replay reconnect và khoảng trống fetch/subscribe.
-- Heartbeat, AbortSignal, cleanup, buffer/connection limits và client chậm.
-- Invalidate TanStack Query theo phạm vi Send to QC/Send feedback; không thông báo từng lần sửa ô mặc định.
-- Service/database kiểm soát revision và idempotency.
-- Test hai tài khoản/tách nhóm; mất mạng/reconnect; restart app/listener; retry; conflict; client chậm/đóng tab. Chọn mục tiêu tải từ nhu cầu rồi đo.
+## Store và transaction hiện có
 
-## Durable store đã triển khai
+- Submission lưu notification và activity trong cùng transaction. `pg_notify` chỉ chứa ID, PostgreSQL giao sau commit; rollback không để lại event/log/cursor bền vững.
+- Counter riêng theo recipient được update dưới row lock tới commit. Các event cùng recipient vì vậy có cursor theo commit order; không dùng sequence toàn cục làm bảo đảm commit. ID UUID của event giữ ổn định, payload store/event công khai có version 1.
+- HTTP list/mark-read và replay xác thực session, recipient, membership và role/assignment mới nhất. Role bị thu hồi không tiếp tục đọc được qua cache quyền server. Mark-read lặp lại giữ thời điểm lần đầu.
+- Query keys jobs/submissions/notifications là modules thuần; chưa có invalidate theo stream. Không gửi notification mỗi lần sửa ô theo mặc định.
 
-Notifications hiện có schema và writer dùng transaction của bên gọi. Counter theo recipient được update dưới row lock giữ tới commit; event của cùng recipient vì vậy có thứ tự cursor theo commit. Rollback không để lại event và không tăng cursor bền vững. Signal pg_notify chỉ chứa ID, không chứa payload hoặc session. Activity writer độc lập với transport. Chưa có HTTP read/SSE/listener hoặc client realtime; các yêu cầu phía trên vẫn cần được triển khai ở các task tương ứng.
+## Contract replay hiện có
+
+[readNotificationsAfter](../../src/features/notifications/server/replay-contract.ts) nhận headers session và `{after, limit}`, tối đa 50 event/lần. Nó chụp watermark đã commit theo recipient rồi đọc `after < cursor <= watermark` tăng dần, có kiểm tra quyền trong query.
+
+Kết quả gồm `events`, `cursor`, `hasMore`. Nếu còn trang thì cursor là event cuối; nếu hết trang thì cursor tiến tới watermark, kể cả các event đã mất quyền đọc. Cursor vượt watermark trả 409 để caller tải lại từ đầu. Event version 1 gồm ID/cursor/kind/groupId/jobId/submissionId, không chứa session hoặc nội dung log. Contract này chưa tự đóng race fetch/subscribe; transport phải đăng ký trước, drain store và xử lý tín hiệu/reconnect thích hợp.
+
+## Yêu cầu cho transport chưa triển khai
+
+- Một listener chuyên dụng/process, reconnect/resubscribe; không tạo listener riêng cho browser/request.
+- SSE xác thực session/recipient, kiểm tra lại logout/hết hạn/role và membership; bounded connections/buffers, heartbeat, cancellation và cleanup cho client chậm/đóng tab.
+- Subscribe/fetch phải khép khoảng trống cạnh tranh; cursor tải bù, dedup, reconnect và restart không làm mất event hợp lệ. DB là nguồn bền vững, NOTIFY không thay thế store.
+- EventSource nhỏ ở client, invalidate TanStack Query theo scope; business rules vẫn ở feature service.
+- Đo tải/độ trễ trên máy và mục tiêu đã thống nhất; test hai chiều, tách nhóm, offline/reconnect, restart, retry, slow client và cleanup. Mức 10 người/20 tab, 2 giây đang được đề xuất, chưa được người dùng xác nhận.

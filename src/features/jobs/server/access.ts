@@ -1,8 +1,8 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { requireSession } from "@/features/auth/server/session";
-import { readMembership, type GroupTransaction } from "@/features/groups/server/access";
+import { currentRoleCondition, readMembership, type GroupTransaction } from "@/features/groups/server/access";
 import { getDatabase } from "@/shared/server/db";
 import { RequestError } from "@/shared/server/errors";
 import { jobs } from "./schema";
@@ -26,4 +26,12 @@ export async function lockJob(tx: GroupTransaction, userId: string, jobId: strin
   await readJobAccess(tx, userId, jobId);
   await tx.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, jobId)).for("update");
   return readJobAccess(tx, userId, jobId);
+}
+
+export function jobAssignmentCondition(
+  userId: string, jobColumn: import("drizzle-orm/pg-core").AnyPgColumn, role: "annotator" | "qc",
+) {
+  const memberColumn = role === "qc" ? jobs.qcMembershipId : jobs.annotatorMembershipId;
+  return sql`exists (select 1 from ${jobs} where ${jobs.id} = ${jobColumn}
+    and ${currentRoleCondition(userId, jobs.groupId, memberColumn, role)})`;
 }

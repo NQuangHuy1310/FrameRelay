@@ -29,7 +29,10 @@ test("submission retry, pending overlap and concurrent writes are atomic", async
   await withWorkflowFixture(async (f) => {
     const input = { idempotencyKey: crypto.randomUUID(), items: [{ trackId: f.track.id, ranges: [{ start: 20, end: 40 }] }] };
     await verifyAtomicFailure(f, input);
-    const first = await createSubmission(f.owner.headers, f.job.id, input);
+    const [first, duplicate] = await Promise.all([
+      createSubmission(f.owner.headers, f.job.id, input), createSubmission(f.owner.headers, f.job.id, input),
+    ]);
+    assert.equal(first.id, duplicate.id);
     const retry = await createSubmission(f.owner.headers, f.job.id, {
       ...input, items: [{ trackId: f.track.id, ranges: [{ start: 26, end: 40 }, { start: 20, end: 25 }] }],
     });
@@ -53,6 +56,7 @@ test("submission retry, pending overlap and concurrent writes are atomic", async
     const events = await f.db.select().from(notifications).where(eq(notifications.jobId, f.job.id));
     assert.equal(records.length, 3);
     assert.equal(events.length, 3);
+    assert.equal((await f.db.select().from(activityEntries).where(eq(activityEntries.jobId, f.job.id))).length, 3);
     assert.ok(events.every((event) => event.recipientId === f.qc.id && event.kind === "submission.ready"));
     await assert.rejects(createSubmission(f.owner.headers, f.job.id, {
       idempotencyKey: crypto.randomUUID(), items: [{ trackId: f.track.id, ranges: [{ start: 61, end: 62 }] }],

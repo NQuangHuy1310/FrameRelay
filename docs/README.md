@@ -42,7 +42,7 @@ docs/
       setup-report.md            # Bằng chứng nghiệm thu setup
 ```
 
-Các kế hoạch đã hoàn tất: [M10 — Job và Track](plans/m10-project-workspace.md), [M09 — auth và nhóm](plans/m09-auth-groups.md), [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md), [M08 — prototype kỹ thuật Matrix](plans/m08-matrix-prototype.md). Trạng thái và thứ tự thực hiện xem tại [lộ trình](ROADMAP.md).
+Các kế hoạch đã hoàn tất: [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md), [M08 — prototype Matrix](plans/m08-matrix-prototype.md), [M09 — auth và nhóm](plans/m09-auth-groups.md), [M10 — Job và Track](plans/m10-project-workspace.md), [M11 — gửi QC và Inbox HTTP](plans/m11-submissions-inbox.md). Trạng thái và bước tiếp theo xem tại [lộ trình](ROADMAP.md).
 
 
 Contract kỹ thuật Matrix: [đọc vùng và ô thưa](engineering/matrix-region-contract.md).

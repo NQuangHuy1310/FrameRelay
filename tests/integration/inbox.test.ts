@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { eq } from "drizzle-orm";
+import { memberships } from "../../src/features/groups/assignment-schema";
+import { readNotificationsAfter } from "../../src/features/notifications/server/replay-contract";
 import { configureTestEnvironment } from "./auth-context";
 import { withWorkflowFixture, type WorkflowFixture } from "./workflow-fixture";
 import { createSubmission } from "../../src/features/submissions/server/service";
@@ -27,6 +30,21 @@ async function verifyRecipient(f: WorkflowFixture) {
   assert.deepEqual((await listInbox(outsider.headers, {})).items, []);
   assert.deepEqual((await listNotifications(outsider.headers, {})).items, []);
   await assert.rejects(getSubmission(outsider.headers, notifications.items[0].payload.submissionId), { status: 404 });
+  const replay = await readNotificationsAfter(f.qc.headers, { after: 0, limit: 1 });
+  assert.equal(replay.events.length, 1);
+  assert.equal(replay.events[0].version, 1);
+  assert.equal(replay.hasMore, true);
+  const rest = await readNotificationsAfter(f.qc.headers, { after: replay.cursor });
+  assert.equal(rest.events.length, 2);
+  assert.equal(rest.cursor, 3);
+  assert.deepEqual((await readNotificationsAfter(f.owner.headers, { after: 0 })).events, []);
+  await assert.rejects(readNotificationsAfter(f.qc.headers, { after: 4 }), { status: 409 });
+  await f.db.update(memberships).set({ qc: false }).where(eq(memberships.userId, f.qc.id));
+  assert.deepEqual((await listInbox(f.qc.headers, {})).items, []);
+  assert.deepEqual((await listNotifications(f.qc.headers, {})).items, []);
+  assert.deepEqual((await readNotificationsAfter(f.qc.headers, { after: 0 })).events, []);
+  await assert.rejects(markNotificationRead(f.qc.headers, id), { status: 404 });
+  await f.db.update(memberships).set({ qc: true }).where(eq(memberships.userId, f.qc.id));
 }
 
 test("Inbox, exact scope and cursors respect recipients and current membership", async () => {

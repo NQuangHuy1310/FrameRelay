@@ -38,3 +38,11 @@ export function requireOwner(access: { isOwner: boolean }) {
 export function currentMembershipCondition(userId: string, groupColumn: import("drizzle-orm/pg-core").AnyPgColumn) {
   return sql`exists (select 1 from ${memberships} where ${memberships.userId} = ${userId} and ${memberships.groupId} = ${groupColumn})`;
 }
+
+export function currentRoleCondition(
+  userId: string, groupColumn: import("drizzle-orm/pg-core").AnyPgColumn,
+  memberColumn: import("drizzle-orm/pg-core").AnyPgColumn, role: "annotator" | "qc",
+) {
+  return sql`exists (select 1 from ${memberships} where ${memberships.userId} = ${userId}
+    and ${memberships.groupId} = ${groupColumn} and ${memberships.id} = ${memberColumn} and ${memberships[role]} = true)`;
+}

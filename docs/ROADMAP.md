@@ -1,6 +1,6 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M10 hoàn tất tài khoản, nhóm và Job/Track workspace; mốc tiếp theo là M11 submission/Inbox. M11 đang triển khai durable store; M12–M14 chưa bắt đầu.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M11 hoàn tất tài khoản, nhóm, Job/Track và gửi QC/Inbox HTTP. M12–M14 chưa bắt đầu; bước tiếp theo chờ xác nhận thời điểm feedback M12, mục tiêu tải M13 còn mở.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@ Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 �
 | 2 | Contract nghiệp vụ và prototype Matrix | M07–M08 | M08 hoàn tất; đang làm rõ M07 |
 | 3 | Auth và groups/membership | M09 | Hoàn tất 2026-11-09 |
 | 4 | Job workspace, phân công và Track | M10 | Hoàn tất 2026-11-09 |
-| 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | Chưa bắt đầu |
+| 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | M11 hoàn tất; M12 chờ chốt chuyển trạng thái |
 | 6 | Thông báo realtime và recovery | M13 | Chưa bắt đầu |
 | 7 | Nghiệm thu và bàn giao local | M14 | Chưa bắt đầu |
 
@@ -89,11 +89,13 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Hoàn thành gửi → QC → feedback → sửa → gửi kiểm tra lại → QC xác nhận, có log, lưu DB và kiểm chứng bằng HTTP/refetch.
 
-- [ ] **M11 — Send to QC, Inbox và thông báo lưu bền vững — đang triển khai.** [Kế hoạch](plans/m11-submissions-inbox.md).
+- [x] **M11 — Send to QC, Inbox và thông báo lưu bền vững — hoàn tất 2026-11-09.** [Kế hoạch](plans/m11-submissions-inbox.md).
 
-  - [ ] **T1:** **WHAT** Gửi submission nguyên tử; **WHERE** src/features/submissions/; notifications; drizzle/; **VERIFY** range hợp lệ, retry không trùng, rollback toàn bộ.
-  - [ ] **T2:** **WHAT** Inbox và thông báo qua HTTP; **WHERE** submissions; notifications; src/app/; **VERIFY** đúng người nhận, đọc/phân trang và deep link.
-  - [ ] **T3:** **WHAT** Contract notification giao dịch; **WHERE** src/features/notifications/; **VERIFY** cursor/version rõ, service không phụ thuộc SSE.
+  - [x] **T1:** **WHAT** Gửi submission nguyên tử; **WHERE** src/features/submissions/; notifications; drizzle/; **VERIFY** range hợp lệ, retry không trùng, rollback toàn bộ.
+  - [x] **T2:** **WHAT** Inbox và thông báo qua HTTP; **WHERE** submissions; notifications; src/app/; **VERIFY** đúng người nhận, đọc/phân trang và deep link.
+  - [x] **T3:** **WHAT** Contract notification giao dịch; **WHERE** src/features/notifications/; **VERIFY** cursor/version rõ, service không phụ thuộc SSE.
+
+  - **Kết quả**: gửi QC nhiều Track/ranges nguyên tử, idempotency và pending overlap an toàn khi đồng thời; Inbox/đã gửi/notifications/deep link HTTP, cursor/version/replay contract. 13 unit, 9 integration và 10 E2E tests đạt cùng lint/typecheck/build. Chưa có feedback/Matrix DB hoặc SSE.
 
 - [ ] **M12 — Matrix thật, feedback và cập nhật đã sửa — chưa bắt đầu.** [Kế hoạch](plans/m12-qc-feedback.md).
 
@@ -125,7 +127,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 M07 → M08 → M09 → M10 → M11 → M12 → M13 → M14 là thứ tự ưu tiên. Khảo sát kỹ thuật M08 và phần auth độc lập của M09 có thể tiến hành trong khi chờ quyết định không liên quan; không triển khai schema/hành vi phụ thuộc trước khi người dùng xác nhận. Không mặc định phân công song song cho agents.
 
-Các câu hỏi còn mở chỉ được cập nhật tại [decision log](decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). M07 thu thập câu trả lời; M09 cần quyền/tài khoản/membership; M10 còn chi tiết Job/frame/đổi cặp; M11 cần triển khai đúng quy tắc overlap/gửi lại đã chốt; M12 cần quyền ô và Fixed/kiểm tra lại. M08 phải đạt trước khi xây Matrix thật.
+Các câu hỏi còn mở chỉ được cập nhật tại [decision log](decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). Các quyết định tài khoản/membership, bounds/ranges và quyền/mức chi tiết log đã được bổ sung, triển khai tại M09–M11. M12 còn chờ thời điểm feedback/chuyển trạng thái; M13 còn chờ mục tiêu tải realtime. M08 đã đạt gate kỹ thuật Matrix.
 
 Chưa ấn định lịch theo tuần khi chưa chốt quy mô dữ liệu, máy đích và nguồn lực. Ước lượng lại sau M07–M08, dựa trên kết quả prototype và phạm vi đã xác nhận.
 
@@ -149,11 +151,3 @@ Mỗi milestone có kết quả dùng/kiểm chứng được, không chia riên
 ## Chủ động hoãn sau MVP
 
 Lời nhắc theo ngưỡng và cấu hình defaults/override, annotation editor, đồng bộ CVAT, annotation versioning, dashboard KPI, tự phân công QC, duyệt nhiều tầng, import/export Excel hai chiều, UI tùy biến danh mục lỗi và triển khai cloud/LAN chưa nằm trong đợt này. Khả năng tùy biến mã lỗi chỉ chuẩn bị bằng dữ liệu có cấu trúc. Không bổ sung Redis, WebSocket, ORM hoặc backend riêng; xem [phạm vi MVP](product/mvp-requirements.md) và [stack](engineering/technology-stack.md).
-
-## Cập nhật nghiệp vụ — 2026-11-09
-
-Người dùng xác nhận Group → nhiều Job, mỗi Job một Annotator và một QC; các lượt gửi theo cặp này. Sau sửa phải gửi QC kiểm tra lại và có log. Đầu frame mặc định 0 nhưng nhập được theo Track/range. Không triển khai tầng Project; role người tạo nhóm mới là đề xuất cần chốt quyền. M07 còn mở overlap khi đang QC, ma trận quyền, chi tiết range, phạm vi log và giữ/bỏ lời nhắc Group/Job. Bảng nghiệm thu phía trên có mục lời nhắc chưa được xác nhận lại; không coi phạm vi cũ đã tự chuyển sang Job.
-
-## Xác nhận bổ sung — 2026-11-09
-
-Người dùng đã đồng ý range đóng hai đầu (20–40 = 21 frame), hoãn lời nhắc khỏi MVP, quyền thêm thành viên/tạo Job/gán cặp thuộc người tạo nhóm. Không gửi trùng Track/frame đang chờ QC; được gửi phần mới và gửi lại sau sửa. Ghi chú này thay các mục còn mở tương ứng trong cập nhật trước. M07 vẫn còn chi tiết membership/đổi người, phạm vi Track và quyền xem/mức chi tiết log; M08 có thể bắt đầu khảo sát kỹ thuật độc lập.

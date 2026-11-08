@@ -29,3 +29,11 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 ## Job workspace
 
 Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra group → Job/cặp → Track nhiều ranges → refresh → QC xem; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.
+
+## Submission, Inbox và durable notification
+
+Auth E2E còn kiểm tra gửi nhiều Track/ranges, lỗi pending overlap, gửi phần mới, QC mở Inbox/deep link đúng phạm vi và mark-read giữ sau refresh. Chưa kiểm tra feedback/Matrix nghiệp vụ/SSE vì chưa có các tính năng đó.
+
+DB integration kiểm tra rollback khi notification insert lỗi, retry/double-click cùng key, hai request khác key trùng phạm vi, cursor timestamp microseconds, recipient/role checks và replay contract. Các thay đổi/constraint giả lập lỗi chỉ áp dụng DB test và được gỡ trong finally. Không chạy auth E2E và integration đồng thời trên cùng DB test vì bài LISTEN nhận tín hiệu toàn channel.
+
+Lượt nghiệm thu M11: 13 unit tests, 9 integration tests và 10 E2E tests đạt; 6 prototype tests skip có chủ đích. Log `Request failed { errorType: 'Error' }` trong integration HTTP là lỗi giả lập để kiểm tra sanitized 500, không phải check thất bại.

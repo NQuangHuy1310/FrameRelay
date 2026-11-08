@@ -8,9 +8,11 @@ import { jobs } from "./schema";
 
 export async function listJobs(headers: Headers, groupId: unknown) {
   const access = await requireGroupAccess(headers, groupId);
+  if (!access.isOwner && !access.annotator && !access.qc) return [];
   return getDatabase().select({ id: jobs.id, name: jobs.name, frameStart: jobs.frameStart, frameEnd: jobs.frameEnd })
     .from(jobs).where(and(eq(jobs.groupId, access.groupId), access.isOwner ? undefined : or(
-      eq(jobs.annotatorMembershipId, access.id), eq(jobs.qcMembershipId, access.id),
+      access.annotator ? eq(jobs.annotatorMembershipId, access.id) : undefined,
+      access.qc ? eq(jobs.qcMembershipId, access.id) : undefined,
     ))).orderBy(jobs.createdAt, jobs.id);
 }
 

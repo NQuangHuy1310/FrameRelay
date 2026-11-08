@@ -55,3 +55,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T2.1 | Lưu kết quả QC có revision và activity | `features/qc-matrix/server` | Concurrent tạo/sửa; mã lỗi hợp lệ; rollback | Chưa bắt đầu |
 | T2.2 | Annotator báo đã sửa, bảo toàn lỗi và log | `features/qc-matrix; tests/integration` | Đúng người/quyền, giữ lỗi cũ, chưa xác nhận đạt | Chưa bắt đầu |
 | T3.1 | Feedback idempotent và gửi kiểm tra lại | `features/qc-matrix; submissions; notifications` | Vòng hai người hoàn chỉnh; retry; checks DB/E2E | Chưa bắt đầu |
+
+## Điểm chờ trước triển khai — 2026-11-09
+
+M09–M11 đã hoàn tất. Chờ người dùng xác nhận thời điểm gửi feedback/chuyển trạng thái tại [decision log](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). Phương án đã gửi: QC kiểm tra hết phần gửi mới feedback; không lỗi chấp nhận, có lỗi yêu cầu sửa; Annotator báo Fixed giữ lỗi rồi gửi kiểm tra lại. Chưa ghi nhận đây là quyết định đã chốt; chưa có code hoặc migration Matrix nghiệp vụ.

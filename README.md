@@ -1,6 +1,6 @@
 # FrameRelay
 
-Nền tảng local cho phối hợp Annotation–QC. Đợt setup chỉ có app shell, dependencies, migration hạ tầng và kiểm thử; đăng nhập, nhóm, Matrix, submissions và realtime sẽ triển khai sau.
+Ứng dụng local phối hợp Annotation–QC: tài khoản, nhóm, Job/Track, gửi QC, Inbox và thông báo qua HTTP đã có. Matrix nghiệp vụ, feedback/kiểm tra lại và SSE chưa triển khai; xem [roadmap](docs/ROADMAP.md).
 
 ## Chạy bằng Docker
 
@@ -18,7 +18,7 @@ openssl rand -hex 32  # dùng kết quả cho BETTER_AUTH_SECRET
 docker compose up -d --build --wait
 ```
 
-Mở [http://localhost:3000](http://localhost:3000). Compose chạy migration one-shot sau khi DB healthy, sau đó khởi động app production non-root. Hai services thường trực là app và db; migration ở trạng thái exited(0) là bình thường. Healthcheck app hiện kiểm tra HTTP shell; cấu hình server được validate lazy khi dùng DB, chưa xác nhận auth/session. DB không publish ra host. Chỉ app bind `127.0.0.1:3000`.
+Mở [http://localhost:3000](http://localhost:3000). Compose chạy migration one-shot sau khi DB healthy, sau đó khởi động app production non-root. Hai services thường trực là app và db; migration ở trạng thái exited(0) là bình thường. Healthcheck app hiện kiểm tra HTTP shell; cấu hình server được validate trước khi Node server nhận request; healthcheck chưa diễn tập toàn workflow auth/DB. DB không publish ra host. Chỉ app bind `127.0.0.1:3000`.
 
 ```sh
 docker compose logs app migrate
@@ -62,7 +62,7 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Playwright tự mở dev server nếu chưa có. Với production Docker đang chạy:
+Playwright mở server source mới cổng 3109 và không dùng lại server khác. Mặc định chỉ chạy foundation; xem [testing](docs/engineering/testing.md) để bật auth/workflow E2E với DB test riêng. Với production Docker đang chạy:
 
 ```sh
 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e
@@ -91,7 +91,7 @@ docker compose up -d app --wait
 ## Cấu trúc và tài liệu
 
 - [src/app](src/app/page.tsx): routes/layouts và composition mỏng.
-- [src/features](src/features/overview/components/overview-page.tsx): code theo tính năng; hiện có `overview`.
+- [src/features](src/features/overview/components/overview-page.tsx): code theo tính năng; module map hiện tại ở tài liệu kiến trúc.
 - [src/shared](src/shared/server/db/index.ts): UI/layout, Query provider, env và DB infrastructure dùng chung; [drizzle/](drizzle/0000_minor_vampiro.sql) giữ migrations SQL.
 - [Kiến trúc](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [kế hoạch chuyển cấu trúc](docs/plans/m05-feature-based-structure.md).
 - `tests/`: unit, PostgreSQL integration, browser smoke.
@@ -103,4 +103,4 @@ Nguồn đối chiếu lúc setup: [Next.js installation](https://nextjs.org/doc
 
 ## Tài khoản và nhóm
 
-Mở `/login` để đăng ký hoặc đăng nhập local; `/groups` hiển thị nhóm đã tham gia và form tạo nhóm. Người tạo nhóm thêm email tài khoản đã có và gán Annotator/QC (có thể kiêm role). Xem [hướng dẫn backend](docs/engineering/backend.md) cho seed an toàn, [kiểm thử](docs/engineering/testing.md) cho auth/groups E2E với DB riêng. Trong nhóm, owner tạo Job/gán cặp; Annotator khai báo Track/ranges và QC xem dữ liệu đã lưu. Chưa có submission hoặc workflow QC thực tế.
+Mở `/login` để đăng ký hoặc đăng nhập local; `/groups` hiển thị nhóm đã tham gia và form tạo nhóm. Người tạo nhóm thêm email tài khoản đã có và gán Annotator/QC (có thể kiêm role). Xem [hướng dẫn backend](docs/engineering/backend.md) cho seed an toàn, [kiểm thử](docs/engineering/testing.md) cho auth/groups E2E với DB riêng. Trong nhóm, owner tạo Job/gán cặp; Annotator khai báo Track/ranges và QC xem dữ liệu đã lưu. Annotator gửi phần việc tới QC; `/inbox` và `/notifications` hiển thị dữ liệu thật sau tải lại, deep link mở đúng Track/ranges. Chưa có Matrix nghiệp vụ, feedback hoặc realtime.
