@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL và session server; chưa có form hoặc nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; chưa có nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -85,3 +85,5 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Schema auth](../src/features/auth/server/schema.ts) sở hữu users/accounts/sessions/verifications, FK cascade và indexes; [Drizzle config](../drizzle.config.ts) liệt kê schema feature độc lập với runtime shared. Shared DB không import feature; [factory auth](../src/features/auth/server/create-auth.ts) truyền schema trực tiếp cho adapter trong transaction.
 
 [Auth route](../src/app/api/auth/[...all]/route.ts) chuyển GET/POST cho Better Auth; đăng ký email/password local được bật, mật khẩu 12–128 ký tự. Session lưu DB, cookie cache tắt; [session contract](../src/features/auth/server/session.ts) kiểm tra qua API thư viện, không tự giải mã token. [Instrumentation](../src/instrumentation.ts) validate cấu hình trước khi server Node nhận request. Factory/auth/session đều có `server-only`; schema CLI thuần không đọc env. Không có OAuth/email delivery hoặc role global.
+
+[Form tài khoản](../src/features/auth/components/auth-form.tsx) dùng React Hook Form/Zod và Better Auth client, có lỗi theo trường, trạng thái pending và lỗi kết nối. [Trang account](../src/app/account/page.tsx) đọc session sau Suspense và chỉ đưa tên/email vào UI; không truyền session token xuống client. Login/logout xóa TanStack Query cache để tránh giữ dữ liệu tài khoản trước; điều hướng bằng Next router và refresh. [Seed](../scripts/seed-accounts.mts) nhận tài khoản từ env, không in credentials và không ghi đè tài khoản đã có.

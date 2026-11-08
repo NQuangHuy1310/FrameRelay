@@ -19,3 +19,9 @@ Better Auth và Drizzle adapter đã cài nhưng chưa có auth route, seed ho�
 Phần mô tả chưa tích hợp auth phía trên là baseline foundation, được thay bởi [auth server trong architecture](../ARCHITECTURE.md#auth-server). Better Auth hiện có schema, route và session; form, seed và nhóm được triển khai riêng. Cấu hình bắt buộc được validate tại startup Node bằng instrumentation; không cần kết nối DB để build trang tĩnh. Chỉ dùng dependencies đã cài; chưa cài thêm skill Better Auth.
 
 Integration auth dùng `tsx --conditions=react-server` để giữ server-only guard hoạt động đúng điều kiện Node test; không đưa runtime DB vào unit tests/browser.
+
+## Tạo tài khoản local
+
+Người dùng có thể đăng ký tại `/login`; mật khẩu 12–128 ký tự. Không có xác minh email/reset qua email trong MVP local. `/account` kiểm tra session server và chuyển tới `/login` nếu vô danh; logout gọi Better Auth rồi xóa Query cache phía client.
+
+Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migration. Cấp `SEED_ACCOUNTS_JSON` qua môi trường với mảng các object `{name,email,password}`; lấy giá trị từ nguồn local an toàn, không ghi vào Git hoặc lệnh shell được lưu lịch sử. Script dùng DB/auth env đã validate và API hash mật khẩu của Better Auth; tài khoản có email đã tồn tại được giữ nguyên, không reset mật khẩu. Script chỉ in trạng thái chung. Tạo tài khoản không tự cấp role hoặc membership.

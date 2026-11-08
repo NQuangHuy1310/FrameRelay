@@ -18,3 +18,10 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 - `pnpm test:e2e` thông thường chỉ dùng route sản phẩm; bộ prototype được skip có lý do khi không bật biến. Sau đo production phải chạy lại `pnpm build` để output cuối không chứa route thử. `pnpm typecheck` sinh lại route types sau khi adapter đã gỡ.
 - Muốn xem thủ công: `pnpm exec tsx scripts/matrix-prototype.mts`, mở `http://127.0.0.1:3108/matrix-prototype`, Ctrl+C để gỡ route và type output của lần dev thử (Next.js sinh lại ở lần chạy sau). Nếu tiến trình bị SIGKILL/mất điện, kiểm tra file adapter do harness tạo trước khi gỡ; harness cố ý không tự ghi đè file có sẵn.
 - Unit tests [contract](../../src/features/qc-matrix/region-contract.test.ts) kiểm tra giới hạn trust boundary, bốn trạng thái dữ liệu thưa, pagination/biên và dữ liệu không tăng theo tổng quy mô giả lập. Không kết nối DB; đây chưa phải kiểm thử API nghiệp vụ.
+
+## Auth thật và DB test
+
+- `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e`: migrate DB test, tạo server source mới cổng 3109 với secret ngẫu nhiên mỗi lần chạy, không dùng `.env` để kết nối DB dev. Hai contexts kiểm tra đăng ký, login sai/đúng, refresh và logout trên desktop/narrow. Tài khoản kiểm thử được dọn theo ID/email của test.
+- `pnpm test:e2e` mặc định chỉ chạy foundation; auth E2E được skip khi chưa bật cờ và chưa cung cấp DB test. Không coi lượt mặc định là kiểm chứng auth.
+- Integration vẫn dùng `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration`; bao gồm auth API thật, expiry, revoke và origin checks.
+- Cổng mặc định E2E đổi thành 3109 và `reuseExistingServer: false`; production URL chỉ được cung cấp khi người chạy xác minh đó là build nguồn hiện tại. Không chạy build đồng thời với server test trong cùng repository.

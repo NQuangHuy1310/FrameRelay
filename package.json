@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:integration": "tsx --conditions=react-server --test tests/integration/*.test.ts",
+    "db:seed-accounts": "tsx --conditions=react-server scripts/seed-accounts.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs"
   },
