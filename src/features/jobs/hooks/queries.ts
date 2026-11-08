@@ -4,11 +4,9 @@ import { z } from "zod";
 import { requestJson } from "@/shared/lib/http-client";
 import { errorCatalogSchema, jobDetailsSchema, jobSummarySchema, trackPageSchema } from "../schemas";
 
-export const jobKeys = {
-  group: (id: string) => ["jobs", "group", id] as const,
-  detail: (id: string) => ["jobs", id] as const,
-  tracks: (id: string) => ["jobs", id, "tracks"] as const,
-};
+import { jobKeys } from "../query-keys";
+export { jobKeys } from "../query-keys";
+
 export function useJobs(groupId: string) {
   return useQuery({ queryKey: jobKeys.group(groupId), queryFn: () => requestJson(`/api/groups/${groupId}/jobs`, z.array(jobSummarySchema)) });
 }

@@ -5,7 +5,7 @@ import { useJob, useErrorCatalog } from "../hooks/queries";
 import { CreateTrackForm } from "./create-track-form";
 import { TrackList } from "./track-list";
 
-export function JobPage({ jobId }: { jobId: string }) {
+export function JobPage({ jobId, children }: { jobId: string; children?: React.ReactNode }) {
   const query = useJob(jobId);
   const catalog = useErrorCatalog(query.data?.job.groupId);
   if (query.isPending) return <p role="status">Đang tải Job…</p>;
@@ -21,6 +21,7 @@ export function JobPage({ jobId }: { jobId: string }) {
       <p>Frame {job.frameStart}–{job.frameEnd} · {job.frameEnd - job.frameStart + 1} frame</p>
       <p className="intro">Annotator: {name(job.annotatorMembershipId)} · QC: {name(job.qcMembershipId)}</p>
     </div></div>
+    {children}
     <div className="content-columns workspace-section">
       <TrackList jobId={job.id} />
       {query.data.isAnnotator ? <CreateTrackForm job={job} /> : null}

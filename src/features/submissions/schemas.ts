@@ -2,11 +2,12 @@ import { z } from "zod";
 import { frameRangeSchema, normalizeRanges } from "@/features/jobs/ranges";
 
 export const submissionStatusSchema = z.enum(["pending", "changes_requested", "accepted"]);
+export const submissionItemSchema = z.object({
+  trackId: z.uuid().toLowerCase(), ranges: z.array(frameRangeSchema).min(1).max(200),
+}).strict();
 export const submissionInputSchema = z.object({
   idempotencyKey: z.uuid().toLowerCase(),
-  items: z.array(z.object({
-    trackId: z.uuid().toLowerCase(), ranges: z.array(frameRangeSchema).min(1).max(200),
-  }).strict()).min(1).max(50),
+  items: z.array(submissionItemSchema).min(1).max(50),
 }).strict().refine(({ items }) => new Set(items.map((item) => item.trackId)).size === items.length,
   "Mỗi Track chỉ xuất hiện một lần trong request.")
   .refine(({ items }) => items.reduce((count, item) => count + item.ranges.length, 0) <= 200,
@@ -16,3 +17,8 @@ export function normalizeItems(items: z.infer<typeof submissionInputSchema>["ite
   return items.map((item) => ({ trackId: item.trackId, ranges: normalizeRanges(item.ranges) }))
     .sort((a, b) => a.trackId.localeCompare(b.trackId));
 }
+
+export const submissionFormSchema = z.object({
+  items: z.array(submissionItemSchema.extend({ trackLabel: z.string().max(80) })).min(1).max(50),
+}).refine(({ items }) => items.reduce((count, item) => count + item.ranges.length, 0) <= 200,
+  "Mỗi request tối đa 200 ranges.");
