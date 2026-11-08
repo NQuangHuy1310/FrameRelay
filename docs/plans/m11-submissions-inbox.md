@@ -51,7 +51,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
 | T3.1 | Durable notifications, activity và contract transaction/version | `features/notifications; features/activity; drizzle` | Rollback, JSON validation; cursor không phụ thuộc transport | Hoàn tất 2026-11-09 |
-| T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Chưa bắt đầu |
+| T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Hoàn tất 2026-11-09 |
 | T1.2 | Form gửi nhiều Track/range tới QC của Job | `features/submissions/components; app` | Bounds, thông báo validation; request trực tiếp trái quyền | Chưa bắt đầu |
 | T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Chưa bắt đầu |
 | T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Chưa bắt đầu |
@@ -65,3 +65,9 @@ Activity có feature riêng để các workflow ghi log trong transaction mà kh
 - Notifications/activity schemas và writer contracts, public Job FK references, DB transaction type và migration `0006`. Writer dùng transaction caller; khóa counter theo recipient tới commit và signal ID-only. Activity snapshot giới hạn 16 KiB; notification payload validate version 1 bằng Zod.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (12 tests), `pnpm build` đạt; integration 7 tests đạt, gồm rollback cả log/notification/counter, NOWAIT xác nhận khóa counter và NOTIFY chỉ phát ID hai event commit.
 - Bổ sung alias `@/` trong Vitest sau khi phát hiện unit test không resolve cross-feature import; đã chạy lại đạt. Chưa có submission, notification HTTP hoặc SSE.
+
+### Bằng chứng T1.1 — 2026-11-09
+
+- Schema/range constraints và migration `0007`, submission service/validation và POST API theo Job. Service khóa Job, kiểm tra lại session actor/assignment/Track scope, chuẩn hóa ranges, so hash payload cho retry rồi kiểm tra overlap pending trong transaction. Tối đa 50 Track/200 ranges tổng mỗi request; không giới hạn tổng Job.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt; integration 8 tests đạt. Test mới kiểm tra retry dạng range chuẩn hóa, key khác payload, quyền QC, từ chối overlap/ngoài Track, gửi phần mới, hai request đồng thời trùng phần chỉ một thành công; lỗi notification giả lập bằng constraint test được gỡ trong finally làm rollback submission/ranges/activity.
+- Chưa có form gửi hoặc Inbox/read notifications. Chưa chuyển trạng thái feedback; trạng thái ban đầu chỉ pending.

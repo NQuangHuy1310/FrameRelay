@@ -29,3 +29,13 @@ export async function getAssignmentPeople(headers: Headers, groupId: string, mem
     .from(memberships).innerJoin(authUser, eq(authUser.id, memberships.userId))
     .where(and(eq(memberships.groupId, groupId), inArray(memberships.id, memberIds)));
 }
+
+export async function readAssignedRecipient(
+  tx: GroupTransaction, actorId: string, groupId: string, memberId: string, role: "annotator" | "qc",
+) {
+  await readMembership(tx, groupId, actorId);
+  const [member] = await tx.select().from(memberships)
+    .where(and(eq(memberships.groupId, groupId), eq(memberships.id, memberId)));
+  if (!member?.[role]) throw new RequestError(400, "Người được gán không còn có vai trò hợp lệ.");
+  return member.userId;
+}

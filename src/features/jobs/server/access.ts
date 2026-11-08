@@ -21,3 +21,9 @@ export async function readJobAccess(database: ReturnType<typeof getDatabase> | G
   if (!member.isOwner && !isAnnotator && !isQc) throw new RequestError(404, "Không tìm thấy Job hoặc bạn không được phân công.");
   return { job, isOwner: member.isOwner, isAnnotator, isQc, userId };
 }
+
+export async function lockJob(tx: GroupTransaction, userId: string, jobId: string) {
+  await readJobAccess(tx, userId, jobId);
+  await tx.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, jobId)).for("update");
+  return readJobAccess(tx, userId, jobId);
+}

@@ -8,6 +8,7 @@ import { groups, memberships } from "../../src/features/groups/assignment-schema
 import { createJob } from "../../src/features/jobs/server/service";
 import { createTrack } from "../../src/features/jobs/server/track-service";
 import { jobs, tracks } from "../../src/features/jobs/server/schema";
+import { submissions } from "../../src/features/submissions/server/schema";
 import { notifications } from "../../src/features/notifications/server/schema";
 import { activityEntries } from "../../src/features/activity/server/schema";
 import { createTestUser } from "./auth-context";
@@ -39,6 +40,7 @@ export async function withWorkflowFixture(run: (fixture: WorkflowFixture) => Pro
     if (groupIds.length) {
       await db.delete(notifications).where(inArray(notifications.groupId, groupIds));
       await db.delete(activityEntries).where(inArray(activityEntries.groupId, groupIds));
+      await db.delete(submissions).where(inArray(submissions.groupId, groupIds));
       await db.delete(tracks).where(inArray(tracks.jobId, db.select({ id: jobs.id }).from(jobs).where(inArray(jobs.groupId, groupIds))));
       await db.delete(jobs).where(inArray(jobs.groupId, groupIds));
       await db.delete(groups).where(inArray(groups.id, groupIds));
