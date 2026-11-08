@@ -25,3 +25,7 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 - `pnpm test:e2e` mặc định chỉ chạy foundation; auth E2E được skip khi chưa bật cờ và chưa cung cấp DB test. Không coi lượt mặc định là kiểm chứng auth.
 - Integration vẫn dùng `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration`; bao gồm auth API thật, expiry, revoke và origin checks.
 - Cổng mặc định E2E đổi thành 3109 và `reuseExistingServer: false`; production URL chỉ được cung cấp khi người chạy xác minh đó là build nguồn hiện tại. Không chạy build đồng thời với server test trong cùng repository.
+
+## Job workspace
+
+Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra group → Job/cặp → Track nhiều ranges → refresh → QC xem; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.

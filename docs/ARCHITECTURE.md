@@ -11,7 +11,8 @@ src/
   app/                           # Routes, layout, auth/groups adapters và session composition
   features/
     auth/                       # Identity schema, session, auth client và forms
-    groups/                     # Membership, quyền, API services và UI nhóm
+    groups/                     # Membership, quyền, catalog lỗi, API services và UI nhóm
+    jobs/                       # Job/assignment, Track/ranges, API và workspace
     qc-matrix/
       region-contract.ts        # Zod query/response đọc vùng hữu hạn
       matrix-types.ts           # Kiểu dữ liệu hiển thị
@@ -111,3 +112,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Track service](../src/features/jobs/server/track-service.ts) cho Annotator của Job khai báo Track trong transaction khóa Job, kiểm tra bounds và chuẩn hóa ranges qua [range utilities](../src/features/jobs/ranges.ts). [Schema Track/ranges](../src/features/jobs/server/schema.ts) có uniqueness theo Job/Track key; không tạo tích Descartes Track × frame. API đọc theo cursor UUID, tối đa 50 Track/lần và tối đa 200 ranges đã khai báo/Track. Query/mutation đọc lại Job access; QC/owner không được ghi Track nếu không phải Annotator được gán. Chưa có sửa/xóa Track hoặc thay bounds Job.
 
 [Catalog lỗi](../src/features/groups/server/error-catalog.ts) là dữ liệu sở hữu bởi groups, keyed theo group/code, được đọc sau membership check. [Dữ liệu ban đầu](../src/features/groups/default-error-codes.ts) seed khi tạo nhóm trong cùng transaction; migration seed các nhóm đã có. UI/Matrix phải lấy catalog qua contract hoặc API; không dùng hằng số seed làm nguồn logic ứng dụng.
+
+[Workspace nhóm](../src/app/groups/[groupId]/workspace.tsx) ghép GroupPage và GroupJobs trong app, dùng cùng Query cache để danh sách thành viên/role cập nhật vào form Job; groups không import jobs. [Workspace Job](../src/features/jobs/components/job-page.tsx) hiển thị cặp, bounds, Track/ranges phân trang và catalog DB thật. Form Track chỉ dành cho Annotator; HTTP vẫn kiểm tra quyền riêng.
+
+[Scope contract](../src/features/jobs/server/scope-contract.ts) cho workflow sau đọc Job/Track/ranges trong transaction của bên gọi, kiểm tra lại actor membership/assignment và Track thuộc Job; không xuất repository/schema riêng tư. Actor phải lấy từ session đã xác minh tại service boundary. Track chưa có mutation sửa/xóa nên ranges đã lưu được giữ nguyên.

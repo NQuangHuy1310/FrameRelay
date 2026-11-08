@@ -14,7 +14,7 @@ Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migr
 
 Service groups xác minh session, kiểm tra membership với query DB và không tin role/user ID từ client. Tạo nhóm và membership owner là một transaction. Thêm tài khoản theo email, đổi role hoặc loại thành viên chỉ dành cho owner; thành viên có thể tự rời trước khi có assignment. Owner không rời nhóm. Role Annotator và QC có thể cùng tồn tại.
 
-Mutations membership khóa hàng group rồi đọc lại quyền. `hasAssignments` chặn đổi role/rời nhóm; Job phải cập nhật flag trong cùng transaction/khóa khi tích hợp. Không thêm global admin hoặc cho phép tự join bằng ID nhóm.
+Mutations membership khóa hàng group rồi đọc lại quyền. `hasAssignments` chặn đổi role/rời nhóm; Service tạo Job cập nhật flag trong cùng transaction/khóa group; insert Job lỗi rollback flag. Không thêm global admin hoặc cho phép tự join bằng ID nhóm.
 
 JSON mutations nghiệp vụ kiểm tra origin trùng `BETTER_AUTH_URL`, content type và giới hạn 32 KiB. HTTP errors được làm sạch, có no-store; không trả SQL, stack hoặc credentials. Authorization không phụ thuộc ẩn controls.
 
@@ -25,3 +25,9 @@ Auth/groups sở hữu schema/service riêng; shared chỉ chứa hạ tầng. S
 Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migrate lặp lại. Các file DB tests chạy tuần tự tránh tranh migrate. Cách chạy unit/integration/E2E tại [testing](testing.md); không đưa network hoặc credentials thật vào unit tests.
 
 Các workflow submission, revision và notifications giao dịch/SSE chưa triển khai. Khi thêm workflow, ghi domain data + activity + notification trong cùng transaction; transport không sở hữu quy tắc nghiệp vụ.
+
+## Job và Track
+
+Owner tạo Job với bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. Không có sửa/xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
+
+Scope contract jobs kiểm tra membership/assignment và phạm vi Track trong transaction của workflow gọi; không xuất repository riêng tư. Khi thêm submission, caller lấy actor từ session đã xác minh, không dùng user ID do client cung cấp.

@@ -103,4 +103,4 @@ Nguồn đối chiếu lúc setup: [Next.js installation](https://nextjs.org/doc
 
 ## Tài khoản và nhóm
 
-Mở `/login` để đăng ký hoặc đăng nhập local; `/groups` hiển thị nhóm đã tham gia và form tạo nhóm. Người tạo nhóm thêm email tài khoản đã có và gán Annotator/QC (có thể kiêm role). Xem [hướng dẫn backend](docs/engineering/backend.md) cho seed an toàn, [kiểm thử](docs/engineering/testing.md) cho auth/groups E2E với DB riêng. Chưa có Job hoặc workflow QC thực tế.
+Mở `/login` để đăng ký hoặc đăng nhập local; `/groups` hiển thị nhóm đã tham gia và form tạo nhóm. Người tạo nhóm thêm email tài khoản đã có và gán Annotator/QC (có thể kiêm role). Xem [hướng dẫn backend](docs/engineering/backend.md) cho seed an toàn, [kiểm thử](docs/engineering/testing.md) cho auth/groups E2E với DB riêng. Trong nhóm, owner tạo Job/gán cặp; Annotator khai báo Track/ranges và QC xem dữ liệu đã lưu. Chưa có submission hoặc workflow QC thực tế.

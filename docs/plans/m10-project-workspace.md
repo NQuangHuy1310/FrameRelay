@@ -1,6 +1,6 @@
 # M10 — Job workspace, phân công và Track
 
-Trạng thái: Phase 4; đang triển khai. Ngày lập: 2026-11-09; cập nhật theo làm rõ nghiệp vụ cùng ngày.
+Trạng thái: Phase 4; hoàn tất 2026-11-09. Ngày lập: 2026-11-09; cập nhật theo làm rõ nghiệp vụ cùng ngày.
 
 ## Mục tiêu và phụ thuộc
 
@@ -52,7 +52,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Hoàn tất 2026-11-09 |
 | T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Hoàn tất 2026-11-09 |
 | T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Hoàn tất 2026-11-09 |
-| T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |
+| T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Hoàn tất 2026-11-09 |
 
 ### Bằng chứng T1.1 — 2026-11-09
 
@@ -75,3 +75,10 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 - Groups sở hữu `group_error_codes`, bộ dữ liệu ban đầu, service đọc catalog và API nhóm; migration `0005` thêm bảng và seed nhóm đã có bằng INSERT/ON CONFLICT. Tạo nhóm mới seed cùng transaction với nhóm/membership. Không có UI tùy biến danh mục hoặc logic theo riêng mã Z/T/P.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (11 tests), `pnpm build` và 6 integration tests đạt. Group test kiểm tra đúng 11 bản ghi và outsider không đọc được; migrations chạy lại an toàn.
+
+### Bằng chứng T3.1 và nghiệm thu M10 — 2026-11-09
+
+- UI Job/Track/catalog trong `src/features/jobs/components/`, query hooks/response schemas; app ghép groups/jobs tại workspace, route `/jobs/[jobId]` và scope contract cho workflow trong cùng transaction. Không có import jobs từ groups hoặc shared.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (11 tests), `pnpm build` và 6 integration tests đạt. Scope contract có test từ chối Track của Job khác.
+- Auth E2E với DB riêng đạt 8 tests desktop/narrow; 6 prototype tests skip đúng cấu hình. Hành trình Job tạo nhóm → role → cặp → Job 0–99 → Track ba ranges → chuẩn hóa 20–40 + 50–55 → refresh → QC xem cùng dữ liệu; API ghi Track bằng QC trả 403; assignment khóa hai membership.
+- Đã xem ảnh narrow workspace; kiểm tra zoom 200% không tràn ngang. Ảnh/test output không đưa Git. Chưa có submission, Matrix DB, feedback hoặc SSE. Không đổi dependency/lockfile, migrate DB dev hoặc push.

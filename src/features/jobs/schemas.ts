@@ -16,3 +16,15 @@ export const createTrackSchema = z.object({
 export const trackPageQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(50), after: z.uuid().optional(),
 }).strict();
+
+export const jobSummarySchema = z.object({ id: z.uuid(), name: z.string(), frameStart: frameSchema, frameEnd: frameSchema });
+export const jobDetailsSchema = z.object({
+  job: jobSummarySchema.extend({ groupId: z.uuid(), annotatorMembershipId: z.uuid(), qcMembershipId: z.uuid() }),
+  isOwner: z.boolean(), isAnnotator: z.boolean(), isQc: z.boolean(), userId: z.string(),
+  people: z.array(z.object({ id: z.uuid(), userId: z.string(), name: z.string() })),
+});
+export const trackPageSchema = z.object({
+  tracks: z.array(createTrackSchema.extend({ id: z.uuid(), jobId: z.uuid() })).max(50), next: z.uuid().nullable(),
+});
+export const errorCatalogSchema = z.array(z.object({ code: z.string().max(80), label: z.string().max(240) }));
+export type JobDetails = z.infer<typeof jobDetailsSchema>;

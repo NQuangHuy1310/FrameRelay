@@ -49,7 +49,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     assert.equal((await listJobs(owner.headers, group.id)).length, 2);
     assert.deepEqual((await listJobs(qc.headers, group.id)).map((item) => item.id), [job.id]);
     assert.deepEqual((await listJobs(otherQc.headers, group.id)).map((item) => item.id), [otherJob.id]);
-    await verifyTracks(db, owner.headers, qc.headers, otherQc.headers, job.id, otherJob.id);
+    await verifyTracks(db, owner.headers, qc.headers, otherQc.headers, job.id, otherJob.id, owner.id);
     const after = await db.select().from(memberships).where(eq(memberships.groupId, group.id));
     assert.ok(after.every((member) => member.hasAssignments));
     await assert.rejects(changeMemberRoles(owner.headers, group.id, qcMember.id, { annotator: true, qc: true }), { status: 409 });
@@ -70,9 +70,10 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
 
 async function verifyTracks(
   db: ReturnType<typeof import("../../src/shared/server/db").getDatabase>,
-  ownerHeaders: Headers, qcHeaders: Headers, otherQcHeaders: Headers, jobId: string, otherJobId: string,
+  ownerHeaders: Headers, qcHeaders: Headers, otherQcHeaders: Headers, jobId: string, otherJobId: string, ownerId: string,
 ) {
   const { createTrack, getTrackPage } = await import("../../src/features/jobs/server/track-service");
+  const { readJobScope } = await import("../../src/features/jobs/server/scope-contract");
   const { trackRanges } = await import("../../src/features/jobs/server/schema");
   const trackInput = { trackKey: "5", className: "Car", ranges: [{ start: 30, end: 40 }, { start: 20, end: 29 }, { start: 50, end: 55 }] };
   const track = await createTrack(ownerHeaders, jobId, trackInput);
@@ -81,7 +82,10 @@ async function verifyTracks(
   await assert.rejects(createTrack(qcHeaders, jobId, { ...trackInput, trackKey: "6" }), { status: 403 });
   await assert.rejects(createTrack(ownerHeaders, jobId, { ...trackInput, trackKey: "6", ranges: [{ start: 90, end: 100 }] }), { status: 400 });
   await createTrack(ownerHeaders, jobId, { ...trackInput, trackKey: "6" });
-  await createTrack(ownerHeaders, otherJobId, trackInput);
+  const otherTrack = await createTrack(ownerHeaders, otherJobId, trackInput);
+  const scope = await db.transaction((tx) => readJobScope(tx, ownerId, jobId, [track.id]));
+  assert.deepEqual(scope.tracks[0].ranges, track.ranges);
+  await assert.rejects(db.transaction((tx) => readJobScope(tx, ownerId, jobId, [otherTrack.id])), { status: 400 });
   const page = await getTrackPage(qcHeaders, jobId, { limit: 1 });
   assert.equal(page.tracks.length, 1);
   assert.ok(page.next);

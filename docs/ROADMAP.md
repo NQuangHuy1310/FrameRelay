@@ -1,13 +1,13 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09 hoàn tất auth/groups; mốc tiếp theo là M10 Job workspace. M10 đang triển khai; M11–M14 chưa bắt đầu.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M10 hoàn tất tài khoản, nhóm và Job/Track workspace; mốc tiếp theo là M11 submission/Inbox. M11–M14 chưa bắt đầu.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
 | 1 | Foundation và tổ chức repository | M01–M06 | Hoàn tất |
 | 2 | Contract nghiệp vụ và prototype Matrix | M07–M08 | M08 hoàn tất; đang làm rõ M07 |
 | 3 | Auth và groups/membership | M09 | Hoàn tất 2026-11-09 |
-| 4 | Job workspace, phân công và Track | M10 | Chưa bắt đầu |
+| 4 | Job workspace, phân công và Track | M10 | Hoàn tất 2026-11-09 |
 | 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | Chưa bắt đầu |
 | 6 | Thông báo realtime và recovery | M13 | Chưa bắt đầu |
 | 7 | Nghiệm thu và bàn giao local | M14 | Chưa bắt đầu |
@@ -77,11 +77,13 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Tạo được Job/cặp Annotator–QC/Track; người tạo nhóm có quyền tạo và gán Job.
 
-- [ ] **M10 — Job workspace, phân công và Track — đang triển khai.** [Kế hoạch](plans/m10-project-workspace.md).
+- [x] **M10 — Job workspace, phân công và Track — hoàn tất 2026-11-09.** [Kế hoạch](plans/m10-project-workspace.md).
 
-  - [ ] **T1:** **WHAT** Tạo Job/cặp Annotator–QC/Track; **WHERE** src/features/jobs/; **VERIFY** FK, uniqueness, bounds và phạm vi nhóm.
-  - [ ] **T2:** **WHAT** Track và bộ mã lỗi; **WHERE** groups; jobs; seed/schema sở hữu; **VERIFY** frame/Track hợp lệ, bộ mã từ dữ liệu; không xây lời nhắc.
-  - [ ] **T3:** **WHAT** Nối workspace và contract; **WHERE** src/app/; jobs; **VERIFY** dữ liệu thật giữ sau refresh, imports không tạo vòng.
+  - [x] **T1:** **WHAT** Tạo Job/cặp Annotator–QC/Track; **WHERE** src/features/jobs/; **VERIFY** FK, uniqueness, bounds và phạm vi nhóm.
+  - [x] **T2:** **WHAT** Track và bộ mã lỗi; **WHERE** groups; jobs; seed/schema sở hữu; **VERIFY** frame/Track hợp lệ, bộ mã từ dữ liệu; không xây lời nhắc.
+  - [x] **T3:** **WHAT** Nối workspace và contract; **WHERE** src/app/; jobs; **VERIFY** dữ liệu thật giữ sau refresh, imports không tạo vòng.
+
+  - **Kết quả**: Job/cặp/Track/ranges/catalog DB thật; owner/cặp có phạm vi xem riêng, chỉ Annotator khai báo Track. 11 unit, 6 integration và 8 E2E tests đạt cùng lint/typecheck/build; chưa có submission/Matrix nghiệp vụ.
 
 ## Phase 5 — Vòng phối hợp Annotation–QC
 
