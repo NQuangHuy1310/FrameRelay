@@ -4,7 +4,8 @@ import { authUser } from "@/features/auth/identity-schema";
 import { requireSession } from "@/features/auth/server/session";
 import { getDatabase } from "@/shared/server/db";
 import { createGroupSchema } from "../schemas";
-import { groups, memberships } from "./schema";
+import { DEFAULT_ERROR_CODES } from "../default-error-codes";
+import { groups, memberships, groupErrorCodes } from "./schema";
 import { requireGroupAccess } from "./access";
 
 export async function createGroup(headers: Headers, input: unknown) {
@@ -13,6 +14,7 @@ export async function createGroup(headers: Headers, input: unknown) {
   return getDatabase().transaction(async (tx) => {
     const [group] = await tx.insert(groups).values({ name, ownerId: user.id }).returning();
     await tx.insert(memberships).values({ groupId: group.id, userId: user.id });
+    await tx.insert(groupErrorCodes).values(DEFAULT_ERROR_CODES.map((entry) => ({ ...entry, groupId: group.id })));
     return group;
   });
 }

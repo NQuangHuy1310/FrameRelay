@@ -9,6 +9,7 @@ configureTestEnvironment();
 test("group creation is atomic; access and lists are scoped to current membership", async () => {
   const { getDatabase } = await import("../../src/shared/server/db");
   const { createGroup, listGroups, getGroup } = await import("../../src/features/groups/server/service");
+  const { getErrorCatalog } = await import("../../src/features/groups/server/error-catalog");
   const { requireGroupAccess } = await import("../../src/features/groups/server/access");
   const { groups, memberships } = await import("../../src/features/groups/server/schema");
   const { authUser } = await import("../../src/features/auth/identity-schema");
@@ -21,6 +22,8 @@ test("group creation is atomic; access and lists are scoped to current membershi
     users.push(owner.id, outsider.id);
     const group = await createGroup(owner.headers, { name: " Nhóm thử " });
     assert.equal(group.name, "Nhóm thử");
+    assert.equal((await getErrorCatalog(owner.headers, group.id)).length, 11);
+    await assert.rejects(getErrorCatalog(outsider.headers, group.id), { status: 404 });
     assert.equal((await getGroup(owner.headers, group.id)).isOwner, true);
     assert.ok((await listGroups(owner.headers)).some((item) => item.id === group.id));
     assert.deepEqual(await listGroups(outsider.headers), []);

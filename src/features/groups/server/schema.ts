@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { authUser } from "@/features/auth/identity-schema";
 
 export const groups = pgTable("groups", {
@@ -21,3 +21,9 @@ export const memberships = pgTable("group_memberships", {
   unique("memberships_group_id_unique").on(table.groupId, table.id),
   index("memberships_user_idx").on(table.userId),
 ]);
+
+export const groupErrorCodes = pgTable("group_error_codes", {
+  groupId: uuid("group_id").notNull().references(() => groups.id, { onDelete: "cascade" }),
+  code: text("code").notNull(),
+  label: text("label").notNull(),
+}, (table) => [primaryKey({ columns: [table.groupId, table.code] })]);

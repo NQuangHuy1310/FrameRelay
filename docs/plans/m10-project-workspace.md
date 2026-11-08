@@ -51,7 +51,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T1.1 | Schema Job và service tạo/gán cặp | `features/jobs/server; drizzle` | Bounds, FK, hai người khác nhau và quyền owner | Hoàn tất 2026-11-09 |
 | T1.2 | Danh sách/chi tiết Job được phép xem | `features/jobs; app/groups` | Owner thấy tất cả; chỉ cặp được gán thấy Job; outsider bị chặn | Hoàn tất 2026-11-09 |
 | T2.1 | Track với ranges rời nhau và chuẩn hóa | `features/jobs; drizzle` | Gộp overlap/liền nhau; bounds và uniqueness theo Job | Hoàn tất 2026-11-09 |
-| T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Chưa bắt đầu |
+| T2.2 | Danh mục mã lỗi dữ liệu khởi đầu | `features/jobs; drizzle` | Seed idempotent, không logic hard-code mã | Hoàn tất 2026-11-09 |
 | T3.1 | Workspace, form Track và contract phạm vi công khai | `features/jobs; app; docs/ARCHITECTURE.md` | Refresh dữ liệu, điều hướng, checks và integration/E2E | Chưa bắt đầu |
 
 ### Bằng chứng T1.1 — 2026-11-09
@@ -70,3 +70,8 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 - Bảng Track/ranges và migration `0004`; range utilities, schema, service và API `/api/jobs/[jobId]/tracks`. Annotator được gán khai báo Track; query có cursor UUID, tối đa 50 Track/lần, không giới hạn tổng Track của Job từ UI.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (11 tests), `pnpm build` đạt. Integration 6 tests đạt, mở rộng kiểm tra Track bắt đầu frame 20, gộp ranges liền nhau, giữ gap, bounds Job, Track ID trùng theo Job, cùng ID khác Job, phân trang, quyền QC/Job khác và constraint DB.
 - Không có sửa/xóa Track hoặc thay bounds Job đã tạo; UI Track thuộc T3.1.
+
+### Bằng chứng T2.2 — 2026-11-09
+
+- Groups sở hữu `group_error_codes`, bộ dữ liệu ban đầu, service đọc catalog và API nhóm; migration `0005` thêm bảng và seed nhóm đã có bằng INSERT/ON CONFLICT. Tạo nhóm mới seed cùng transaction với nhóm/membership. Không có UI tùy biến danh mục hoặc logic theo riêng mã Z/T/P.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (11 tests), `pnpm build` và 6 integration tests đạt. Group test kiểm tra đúng 11 bản ghi và outsider không đọc được; migrations chạy lại an toàn.
