@@ -1,4 +1,5 @@
 import "server-only";
+import { RequestError } from "@/shared/server/errors";
 import { getAuth } from "./auth";
 
 export async function getSession(headers: Headers) {
@@ -11,9 +12,9 @@ export async function requireSession(headers: Headers) {
   return session;
 }
 
-export class AuthenticationError extends Error {
+export class AuthenticationError extends RequestError {
   constructor() {
-    super("Bạn cần đăng nhập để tiếp tục.");
+    super(401, "Bạn cần đăng nhập để tiếp tục.");
     this.name = "AuthenticationError";
   }
 }

@@ -93,3 +93,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Schema groups](../src/features/groups/server/schema.ts) lưu nhóm/người tạo và membership duy nhất theo nhóm + user. [Identity schema công khai](../src/features/auth/identity-schema.ts) chỉ xuất reference user để features khai báo FK, không xuất credentials hoặc repository.
 
 [Service groups](../src/features/groups/server/service.ts) tạo nhóm cùng membership người tạo trong transaction; danh sách nhóm lọc theo user đã xác thực. [Access contract](../src/features/groups/server/access.ts) đọc session và membership từ DB ở mỗi lần gọi; trả quyền owner theo người tạo, không cấp role global. Thành viên ban đầu của owner chưa tự có vai trò Annotator/QC. Field `hasAssignments` mặc định false, chưa có Job hoặc flow gán Job ghi field này.
+
+[Membership service](../src/features/groups/server/membership-service.ts) cho owner thêm tài khoản đã có bằng email và đổi role; thành viên được tự rời hoặc owner loại thành viên trước assignment. Owner không rời nhóm. Các mutations khóa hàng group trong transaction rồi đọc lại quyền. Membership có `hasAssignments` không đổi role/rời nhóm; việc đánh dấu khi tạo Job cần dùng cùng khóa group.
+
+[HTTP helpers](../src/shared/server/http.ts) giới hạn JSON mutations 32 KiB, yêu cầu origin trùng auth URL và trả lỗi đã làm sạch/no-store. [Routes groups](../src/app/api/groups/route.ts) chỉ chuyển dữ liệu tới feature services; không tin user ID/role do client gửi. Không có invite email hoặc tự join bằng ID nhóm.

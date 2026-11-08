@@ -21,5 +21,5 @@ export async function createTestUser() {
   const cookie = response.headers.get("set-cookie")?.split(";")[0];
   assert.ok(cookie);
   const body = await response.json();
-  return { id: body.user.id as string, headers: new Headers({ cookie }) };
+  return { id: body.user.id as string, email, headers: new Headers({ cookie }) };
 }

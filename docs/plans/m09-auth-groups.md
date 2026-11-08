@@ -53,7 +53,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T1.1 | Schema auth, factory Better Auth, route/session và startup validation | `features/auth/server; app/api/auth; instrumentation; drizzle` | Migration lặp lại; login sai/đúng; logout, hết hạn và request vô danh | Hoàn tất 2026-11-09 |
 | T1.2 | Form đăng ký/đăng nhập, logout và seed local có mật khẩu qua env | `features/auth/components; app/login; scripts` | Hai tài khoản/session độc lập, không lộ credentials | Hoàn tất 2026-11-09 |
 | T2.1 | Schema nhóm/membership, tạo nhóm và contract quyền server | `features/groups/server; drizzle` | Owner/member/outsider; uniqueness; rollback | Hoàn tất 2026-11-09 |
-| T2.2 | Thêm thành viên bằng email, role kép, quản lý membership an toàn | `features/groups; app/groups` | Chỉ owner quản lý; kiểm tra lại quyền; chặn thay đổi khi có Job | Chưa bắt đầu |
+| T2.2 | Thêm thành viên bằng email, role kép, quản lý membership an toàn | `features/groups; app/groups` | Chỉ owner quản lý; kiểm tra lại quyền; chặn thay đổi khi có Job | Hoàn tất 2026-11-09 |
 | T3.1 | Shell, danh sách/chuyển nhóm và hành trình hai người | `app; overview; shared/components/layout; tests/e2e` | Refresh, logout, URL trực tiếp; lint/typecheck/unit/build/E2E/integration | Chưa bắt đầu |
 
 ### Bằng chứng T1.1 — 2026-11-09
@@ -78,3 +78,9 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 - DB integration đạt 3 tests tổng: kiểm tra owner/outsider/member, vô danh, input sai, membership uniqueness, xóa membership mất quyền và transaction lỗi rollback nhóm. Chạy trên DB test riêng. Integration files chạy tuần tự để tránh cạnh tranh migrate trên DB test mới.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (9 tests) và `pnpm build` đạt. UI auth không thay đổi từ E2E T1.2.
 - Chưa có mutation thêm thành viên, đổi role/rời nhóm hoặc UI; không mô tả các phần này là đã hoạt động.
+
+### Bằng chứng T2.2 — 2026-11-09
+
+- Membership service và API groups/members; HTTP helpers kiểm tra origin/JSON/32 KiB, lỗi sanitized/no-store. Auth error dùng contract lỗi shared để trả HTTP 401.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (9 tests), `pnpm build` đạt. DB integration đạt 5 tests gồm role kép, owner-only mutation, email chưa tồn tại/trùng, đổi role mất quyền cũ, rời nhóm, owner không rời và assignment lock. Test lock hiện đặt flag trong fixture; M10 cần kiểm chứng tạo Job đánh dấu flag trong cùng transaction.
+- UI quản lý membership và E2E HTTP trực tiếp thuộc T3.1. Chưa có Job hoặc gán cặp thực tế.
