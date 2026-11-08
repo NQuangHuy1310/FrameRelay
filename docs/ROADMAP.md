@@ -65,7 +65,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Hai tài khoản có session thật, tạo/join nhóm theo contract và được kiểm tra quyền ở server.
 
-- [ ] **M09 — Đăng nhập, nhóm và membership — chưa bắt đầu.** [Kế hoạch](plans/m09-auth-groups.md).
+- [ ] **M09 — Đăng nhập, nhóm và membership — đang triển khai.** [Kế hoạch](plans/m09-auth-groups.md).
 
   - [ ] **T1:** **WHAT** Tích hợp auth/session; **WHERE** src/features/auth/; src/app/; drizzle/; **VERIFY** login/logout/hết hạn session và migration DB test.
   - [ ] **T2:** **WHAT** Tạo/join nhóm và role; **WHERE** src/features/groups/; src/app/; **VERIFY** tách nhóm, kiểm tra quyền trực tiếp và thay membership.

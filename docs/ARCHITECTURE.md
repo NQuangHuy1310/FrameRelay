@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL và session server; chưa có form hoặc nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -79,3 +79,9 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Fixture](../src/features/qc-matrix/prototype/fixture.ts) chỉ tạo Track/ranges/kết quả trong trang và cửa sổ được yêu cầu; [UI thử](../src/features/qc-matrix/prototype/prototype-page.tsx) chuyển vùng, mô phỏng loading/error/empty, giữ chỉnh sửa đã commit bằng Map trong phiên bộ nhớ. Map tăng theo số ô đã sửa, không phải toàn bộ video; refresh xóa mọi thay đổi. Chưa có Fixed, revision hay xử lý quyền nghiệp vụ. Không có import feature này từ route `/` hoặc shared.
 
 [Harness kiểm thử](../scripts/matrix-prototype.mts) chỉ tạo adapter `/matrix-prototype` trong lần chạy được yêu cầu, từ chối ghi đè file đã tồn tại và gỡ adapter khi kết thúc/SIGTERM/SIGINT. Route này không có trong source bàn giao hoặc production build thông thường; [Playwright config](../playwright.config.ts) dùng server riêng cổng 3108, không tái sử dụng server khác cho prototype.
+
+## Auth server
+
+[Schema auth](../src/features/auth/server/schema.ts) sở hữu users/accounts/sessions/verifications, FK cascade và indexes; [Drizzle config](../drizzle.config.ts) liệt kê schema feature độc lập với runtime shared. Shared DB không import feature; [factory auth](../src/features/auth/server/create-auth.ts) truyền schema trực tiếp cho adapter trong transaction.
+
+[Auth route](../src/app/api/auth/[...all]/route.ts) chuyển GET/POST cho Better Auth; đăng ký email/password local được bật, mật khẩu 12–128 ký tự. Session lưu DB, cookie cache tắt; [session contract](../src/features/auth/server/session.ts) kiểm tra qua API thư viện, không tự giải mã token. [Instrumentation](../src/instrumentation.ts) validate cấu hình trước khi server Node nhận request. Factory/auth/session đều có `server-only`; schema CLI thuần không đọc env. Không có OAuth/email delivery hoặc role global.

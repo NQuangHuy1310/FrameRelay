@@ -1,6 +1,6 @@
 # M09 — Đăng nhập, nhóm và membership
 
-Trạng thái: Phase 3; chưa bắt đầu. Ngày lập: 2026-11-09.
+Trạng thái: Phase 3; đang triển khai. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
@@ -50,8 +50,16 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T1.1 | Schema auth, factory Better Auth, route/session và startup validation | `features/auth/server; app/api/auth; instrumentation; drizzle` | Migration lặp lại; login sai/đúng; logout, hết hạn và request vô danh | Chưa bắt đầu |
+| T1.1 | Schema auth, factory Better Auth, route/session và startup validation | `features/auth/server; app/api/auth; instrumentation; drizzle` | Migration lặp lại; login sai/đúng; logout, hết hạn và request vô danh | Hoàn tất 2026-11-09 |
 | T1.2 | Form đăng ký/đăng nhập, logout và seed local có mật khẩu qua env | `features/auth/components; app/login; scripts` | Hai tài khoản/session độc lập, không lộ credentials | Chưa bắt đầu |
 | T2.1 | Schema nhóm/membership, tạo nhóm và contract quyền server | `features/groups/server; drizzle` | Owner/member/outsider; uniqueness; rollback | Chưa bắt đầu |
 | T2.2 | Thêm thành viên bằng email, role kép, quản lý membership an toàn | `features/groups; app/groups` | Chỉ owner quản lý; kiểm tra lại quyền; chặn thay đổi khi có Job | Chưa bắt đầu |
 | T3.1 | Shell, danh sách/chuyển nhóm và hành trình hai người | `app; overview; shared/components/layout; tests/e2e` | Refresh, logout, URL trực tiếp; lint/typecheck/unit/build/E2E/integration | Chưa bắt đầu |
+
+### Bằng chứng T1.1 — 2026-11-09
+
+- Thêm `src/features/auth/server/{schema,create-auth,auth,session}.ts`, auth Route Handler, `src/instrumentation.ts`, migration `0001` và integration auth; cập nhật Drizzle paths, script integration và Playwright server riêng 3109, không tái dùng server.
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` (7 tests), `pnpm build` đạt. `pnpm test:e2e` trên server source mới đạt 2 foundation tests; 6 prototype tests được skip đúng cấu hình.
+- `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration` đạt 2 tests: migration chạy hai lần, đăng ký hai người, login sai/đúng, hash mật khẩu, session độc lập, logout, expiry và chặn origin lạ. DB dùng Compose test riêng; không migrate DB dev.
+- Build đầu phát hiện `runtime` segment config không tương thích Cache Components; đã bỏ cấu hình thừa (Node là mặc định) và build lại đạt.
+- Chưa có form đăng nhập, seed hoặc nhóm; các phần này thuộc task tiếp theo. Không thêm dependency/skill, không đổi lockfile. Tài liệu Better Auth chính thức và API của package đã cài được đối chiếu trước tích hợp.

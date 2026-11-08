@@ -13,3 +13,9 @@ Mọi truy vấn nghiệp vụ phải kiểm tra session và membership ở serv
 Đọc [ARCHITECTURE.md](../ARCHITECTURE.md) trước khi thay đổi ranh giới module. Pool/client và env là hạ tầng shared; schema, repositories, services và validation nghiệp vụ nằm trong feature sở hữu chúng. Không tạo lại thư mục server/services toàn cục.
 
 Better Auth và Drizzle adapter đã cài nhưng chưa có auth route, seed hoặc session implementation. Khi triển khai, feature auth sở hữu server config và schema; routes chỉ làm entry point. Không tạo login giả hoặc mặc định người dùng đã xác thực.
+
+## Auth server — 2026-11-09
+
+Phần mô tả chưa tích hợp auth phía trên là baseline foundation, được thay bởi [auth server trong architecture](../ARCHITECTURE.md#auth-server). Better Auth hiện có schema, route và session; form, seed và nhóm được triển khai riêng. Cấu hình bắt buộc được validate tại startup Node bằng instrumentation; không cần kết nối DB để build trang tĩnh. Chỉ dùng dependencies đã cài; chưa cài thêm skill Better Auth.
+
+Integration auth dùng `tsx --conditions=react-server` để giữ server-only guard hoạt động đúng điều kiện Node test; không đưa runtime DB vào unit tests/browser.
