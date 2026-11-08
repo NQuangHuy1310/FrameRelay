@@ -1,6 +1,6 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M10 hoàn tất tài khoản, nhóm và Job/Track workspace; mốc tiếp theo là M11 submission/Inbox. M11–M14 chưa bắt đầu.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M10 hoàn tất tài khoản, nhóm và Job/Track workspace; mốc tiếp theo là M11 submission/Inbox. M11 đang triển khai durable store; M12–M14 chưa bắt đầu.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Hoàn thành gửi → QC → feedback → sửa → gửi kiểm tra lại → QC xác nhận, có log, lưu DB và kiểm chứng bằng HTTP/refetch.
 
-- [ ] **M11 — Send to QC, Inbox và thông báo lưu bền vững — chưa bắt đầu.** [Kế hoạch](plans/m11-submissions-inbox.md).
+- [ ] **M11 — Send to QC, Inbox và thông báo lưu bền vững — đang triển khai.** [Kế hoạch](plans/m11-submissions-inbox.md).
 
   - [ ] **T1:** **WHAT** Gửi submission nguyên tử; **WHERE** src/features/submissions/; notifications; drizzle/; **VERIFY** range hợp lệ, retry không trùng, rollback toàn bộ.
   - [ ] **T2:** **WHAT** Inbox và thông báo qua HTTP; **WHERE** submissions; notifications; src/app/; **VERIFY** đúng người nhận, đọc/phân trang và deep link.

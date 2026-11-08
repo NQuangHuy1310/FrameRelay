@@ -43,6 +43,13 @@
       "when": 1794171031675,
       "tag": "0005_panoramic_human_fly",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794171474982,
+      "tag": "0006_cynical_santa_claus",
+      "breakpoints": true
     }
   ]
 }

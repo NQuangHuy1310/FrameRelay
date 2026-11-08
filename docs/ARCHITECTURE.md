@@ -13,6 +13,8 @@ src/
     auth/                       # Identity schema, session, auth client và forms
     groups/                     # Membership, quyền, catalog lỗi, API services và UI nhóm
     jobs/                       # Job/assignment, Track/ranges, API và workspace
+    activity/                   # Activity schema và transactional writer
+    notifications/              # Durable notification/counter và transactional writer
     qc-matrix/
       region-contract.ts        # Zod query/response đọc vùng hữu hạn
       matrix-types.ts           # Kiểu dữ liệu hiển thị
@@ -116,3 +118,9 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Workspace nhóm](../src/app/groups/[groupId]/workspace.tsx) ghép GroupPage và GroupJobs trong app, dùng cùng Query cache để danh sách thành viên/role cập nhật vào form Job; groups không import jobs. [Workspace Job](../src/features/jobs/components/job-page.tsx) hiển thị cặp, bounds, Track/ranges phân trang và catalog DB thật. Form Track chỉ dành cho Annotator; HTTP vẫn kiểm tra quyền riêng.
 
 [Scope contract](../src/features/jobs/server/scope-contract.ts) cho workflow sau đọc Job/Track/ranges trong transaction của bên gọi, kiểm tra lại actor membership/assignment và Track thuộc Job; không xuất repository/schema riêng tư. Actor phải lấy từ session đã xác minh tại service boundary. Track chưa có mutation sửa/xóa nên ranges đã lưu được giữ nguyên.
+
+## Durable notifications và activity
+
+[Notification writer](../src/features/notifications/server/write-contract.ts) nhận transaction của workflow, validate payload version 1 và recipient membership, khóa/cộng [counter theo recipient](../src/features/notifications/server/schema.ts) rồi ghi event và gọi pg_notify bằng ID. PostgreSQL giao signal sau commit; rollback không tạo event/cursor bền vững. Khóa counter tới commit bảo đảm thứ tự cursor của từng recipient khớp commit, không dùng sequence làm giả định commit order.
+
+[Activity writer](../src/features/activity/server/write-contract.ts) kiểm tra actor Job access và ghi snapshot trước/sau đã validate, tối đa 16 KiB, trong transaction caller. [Job FK reference](../src/features/jobs/scope-schema.ts) cho phép schema hai feature ràng buộc group/Job mà không đọc repository private. Chưa có HTTP notification/activity, submission hoặc SSE endpoint.

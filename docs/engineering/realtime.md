@@ -10,3 +10,7 @@ Chưa có endpoint SSE trong foundation. Đây là contract cần đáp ứng kh
 - Invalidate TanStack Query theo phạm vi Send to QC/Send feedback; không thông báo từng lần sửa ô mặc định.
 - Service/database kiểm soát revision và idempotency.
 - Test hai tài khoản/tách nhóm; mất mạng/reconnect; restart app/listener; retry; conflict; client chậm/đóng tab. Chọn mục tiêu tải từ nhu cầu rồi đo.
+
+## Durable store đã triển khai
+
+Notifications hiện có schema và writer dùng transaction của bên gọi. Counter theo recipient được update dưới row lock giữ tới commit; event của cùng recipient vì vậy có thứ tự cursor theo commit. Rollback không để lại event và không tăng cursor bền vững. Signal pg_notify chỉ chứa ID, không chứa payload hoặc session. Activity writer độc lập với transport. Chưa có HTTP read/SSE/listener hoặc client realtime; các yêu cầu phía trên vẫn cần được triển khai ở các task tương ứng.

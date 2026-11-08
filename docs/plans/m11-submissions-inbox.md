@@ -1,6 +1,6 @@
 # M11 — Send to QC, Inbox và thông báo lưu bền vững
 
-Trạng thái: Phase 5; chưa bắt đầu. Ngày lập: 2026-11-09.
+Trạng thái: Phase 5; đang triển khai. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
@@ -50,8 +50,18 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T3.1 | Durable notifications, activity và contract transaction/version | `features/notifications; drizzle` | Rollback, JSON validation; cursor không phụ thuộc transport | Chưa bắt đầu |
+| T3.1 | Durable notifications, activity và contract transaction/version | `features/notifications; features/activity; drizzle` | Rollback, JSON validation; cursor không phụ thuộc transport | Hoàn tất 2026-11-09 |
 | T1.1 | Submission/ranges, idempotency và khóa chống overlap đồng thời | `features/submissions/server; drizzle` | Retry cùng/khác payload; concurrent overlap; rollback | Chưa bắt đầu |
 | T1.2 | Form gửi nhiều Track/range tới QC của Job | `features/submissions/components; app` | Bounds, thông báo validation; request trực tiếp trái quyền | Chưa bắt đầu |
 | T2.1 | Inbox/đã gửi, notifications HTTP và đánh dấu đọc | `features/submissions; features/notifications; app` | Phân trang, đúng người nhận, deep link và refresh | Chưa bắt đầu |
 | T3.2 | Nghiệm thu contract cho feedback/SSE | `tests/integration; tests/e2e; docs` | Hai session qua HTTP; đủ static/unit/build/DB/E2E | Chưa bắt đầu |
+
+### Thiết kế T3.1 trước triển khai
+
+Activity có feature riêng để các workflow ghi log trong transaction mà không phụ thuộc transport. Notification dùng counter theo recipient, khóa hàng counter tới commit; cursor được cấp tuần tự theo commit của từng người nhận, không dùng sequence toàn cục làm bảo đảm commit order. Ghi notification phát pg_notify với ID trong cùng transaction. Schema Job reference được công khai hẹp cho FK; không xuất repository.
+
+### Bằng chứng T3.1 — 2026-11-09
+
+- Notifications/activity schemas và writer contracts, public Job FK references, DB transaction type và migration `0006`. Writer dùng transaction caller; khóa counter theo recipient tới commit và signal ID-only. Activity snapshot giới hạn 16 KiB; notification payload validate version 1 bằng Zod.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (12 tests), `pnpm build` đạt; integration 7 tests đạt, gồm rollback cả log/notification/counter, NOWAIT xác nhận khóa counter và NOTIFY chỉ phát ID hai event commit.
+- Bổ sung alias `@/` trong Vitest sau khi phát hiện unit test không resolve cross-feature import; đã chạy lại đạt. Chưa có submission, notification HTTP hoặc SSE.

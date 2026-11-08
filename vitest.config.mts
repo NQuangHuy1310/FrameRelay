@@ -1,2 +1,10 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-export default defineConfig({ test: { include: ["tests/*.test.ts", "src/features/**/*.test.ts", "src/shared/**/*.test.ts"], environment: "node" } });
+
+export default defineConfig({
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+  test: {
+    include: ["tests/*.test.ts", "src/features/**/*.test.ts", "src/shared/**/*.test.ts"],
+    environment: "node",
+  },
+});
