@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/features/auth/server/session";
-import { LogoutButton } from "@/features/auth/components/logout-button";
+import Link from "next/link";
 
 async function Account() {
   const session = await getSession(await headers());
@@ -12,7 +12,7 @@ async function Account() {
     <h1>Tài khoản của bạn</h1>
     <p>{session.user.name}</p>
     <p>{session.user.email}</p>
-    <LogoutButton />
+    <Link className="record-link" href="/groups">Mở nhóm của bạn</Link>
   </section>;
 }
 

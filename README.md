@@ -100,3 +100,7 @@ docker compose up -d app --wait
 - `AGENTS.md`: nguồn yêu cầu, ownership, quy trình kiểm tra và bàn giao.
 
 Nguồn đối chiếu lúc setup: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [shadcn Next.js](https://ui.shadcn.com/docs/installation/next), [Drizzle PostgreSQL](https://orm.drizzle.team/docs/get-started-postgresql). Lockfile là nguồn phiên bản triển khai.
+
+## Tài khoản và nhóm
+
+Mở `/login` để đăng ký hoặc đăng nhập local; `/groups` hiển thị nhóm đã tham gia và form tạo nhóm. Người tạo nhóm thêm email tài khoản đã có và gán Annotator/QC (có thể kiêm role). Xem [hướng dẫn backend](docs/engineering/backend.md) cho seed an toàn, [kiểm thử](docs/engineering/testing.md) cho auth/groups E2E với DB riêng. Chưa có Job hoặc workflow QC thực tế.

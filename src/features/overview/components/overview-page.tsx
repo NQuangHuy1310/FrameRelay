@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDownToLine, MessageSquareText, ScanLine, UsersRound } from "lucide-react";
 import { buttonVariants } from "@/shared/components/ui/button";
 
@@ -10,10 +11,10 @@ export function OverviewPage() {
           <h1>Cùng làm, cùng tiến.</h1>
           <p className="intro">Kết nối tiến độ Annotation với phản hồi QC trong một không gian chung.</p>
         </div>
-        <span className="phase-badge">Thiết lập ban đầu</span>
+        <span className="phase-badge">Không gian local</span>
       </div>
       <WelcomePanel />
-      <EmptyGroupsPanel />
+      <AccountPanel />
       <WorkflowPreview />
     </>
   );
@@ -41,20 +42,21 @@ function WelcomePanel() {
   );
 }
 
-function EmptyGroupsPanel() {
+function AccountPanel() {
   return (
     <section className="empty-panel" aria-labelledby="empty-title">
       <div className="empty-icon"><UsersRound aria-hidden="true" size={26} /></div>
       <div>
-        <h2 id="empty-title">Chưa có nhóm làm việc</h2>
-        <p>Chức năng tạo nhóm và đăng nhập sẽ được triển khai trong giai đoạn tiếp theo.</p>
+        <h2 id="empty-title">Bắt đầu cộng tác</h2>
+        <p>Đăng nhập để tạo nhóm hoặc mở không gian bạn đã tham gia.</p>
+        <Link className="record-link" href="/groups">Mở nhóm của bạn</Link>
       </div>
     </section>
   );
 }
 
 const workflowSteps = [
-  { icon: ArrowDownToLine, title: "Gửi phần việc đến QC", text: "Annotator khai báo Track và khoảng frame, chọn người kiểm tra." },
+  { icon: ArrowDownToLine, title: "Gửi phần việc đến QC", text: "Annotator khai báo Track và khoảng frame, gửi tới QC được gán." },
   { icon: ScanLine, title: "Kiểm tra từng frame", text: "QC ghi nhận nhiều mã lỗi trên từng ô Track ID × Frame." },
   { icon: MessageSquareText, title: "Phản hồi và cập nhật", text: "Gửi feedback, sửa nhãn tại công cụ bên ngoài rồi cập nhật trạng thái." },
 ];

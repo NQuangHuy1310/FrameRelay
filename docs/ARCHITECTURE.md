@@ -2,14 +2,16 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; groups đã có schema và truy vấn có membership, chưa có UI nhóm. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay có Next.js App Router, tài khoản/session Better Auth, nhóm/membership PostgreSQL và UI quản lý nhóm theo quyền server. Auth đã có Route Handler, schema PostgreSQL, session server và form tài khoản; groups có UI, API và truy vấn theo membership. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
 ```text
 src/
-  app/                           # Routes, layout, global CSS và route boundaries
+  app/                           # Routes, layout, auth/groups adapters và session composition
   features/
+    auth/                       # Identity schema, session, auth client và forms
+    groups/                     # Membership, quyền, API services và UI nhóm
     qc-matrix/
       region-contract.ts        # Zod query/response đọc vùng hữu hạn
       matrix-types.ts           # Kiểu dữ liệu hiển thị
@@ -47,9 +49,9 @@ flowchart TD
   DB --> PG[(PostgreSQL)]
 ```
 
-[Root layout](../src/app/layout.tsx) ghép providers và app shell. [Route tổng quan](../src/app/page.tsx) render [OverviewPage](../src/features/overview/components/overview-page.tsx). Màn hình này không gọi database. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền account slot từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) giới thiệu khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
 
-[getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; không kiểm tra cấu hình ở startup của shell tĩnh. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
+[getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; được instrumentation gọi trước khi server Node nhận request. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
 
 ## Ranh giới module
 
@@ -59,7 +61,7 @@ Chiều phụ thuộc là app → features → shared; app cũng có thể dùng
 
 ## Contracts và invariants đang thực thi
 
-- Route `/` là màn hình foundation, không đăng nhập hoặc truy vấn nghiệp vụ. Empty state là nội dung tĩnh, không phải kết quả truy vấn danh sách nhóm.
+- Route `/` chọn nội dung theo session. `/groups`, `/groups/[groupId]` và `/account` kiểm tra session server; services/API kiểm tra lại session và membership. Empty/loading/error nhóm dùng kết quả HTTP thật qua TanStack Query.
 - Bảng [infrastructure_checks](../src/shared/server/db/schema.ts) có key primary key và created_at mặc định now(). [Migration đầu tiên](../drizzle/0000_minor_vampiro.sql) tạo bảng này; [migration script](../scripts/migrate.mjs) dùng SQL đã quản lý trong Git.
 - Browser không import runtime DB/env. Font được import từ package local trong [layout](../src/app/layout.tsx).
 - Unit tests env không đọc .env hoặc kết nối DB. [Integration test](../tests/integration/database.test.ts) yêu cầu URL database test riêng và từ chối URL trùng database dev.
@@ -97,3 +99,5 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Membership service](../src/features/groups/server/membership-service.ts) cho owner thêm tài khoản đã có bằng email và đổi role; thành viên được tự rời hoặc owner loại thành viên trước assignment. Owner không rời nhóm. Các mutations khóa hàng group trong transaction rồi đọc lại quyền. Membership có `hasAssignments` không đổi role/rời nhóm; việc đánh dấu khi tạo Job cần dùng cùng khóa group.
 
 [HTTP helpers](../src/shared/server/http.ts) giới hạn JSON mutations 32 KiB, yêu cầu origin trùng auth URL và trả lỗi đã làm sạch/no-store. [Routes groups](../src/app/api/groups/route.ts) chỉ chuyển dữ liệu tới feature services; không tin user ID/role do client gửi. Không có invite email hoặc tự join bằng ID nhóm.
+
+[UI nhóm](../src/features/groups/components/groups-page.tsx) lấy dữ liệu qua [query hooks](../src/features/groups/hooks/queries.ts), validate response Zod và invalidate cache sau mutation. [Trang nhóm](../src/features/groups/components/group-page.tsx) chỉ hiện quản lý cho owner; API vẫn tự kiểm tra quyền. Draft role tách dữ liệu đã lưu; refresh sau thông báo thành công giữ dữ liệu. Chuyển nhóm dùng URL, không lưu nhóm đang chọn thành quyền trong cookie/client.

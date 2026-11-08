@@ -1,12 +1,12 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; Phase 2 đang làm rõ nghiệp vụ M07; M08 đã hoàn tất prototype kỹ thuật, các tính năng nghiệp vụ Phase 3–7 chưa triển khai. Mốc tiếp theo vẫn là hoàn tất quyết định M07.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09 hoàn tất auth/groups; mốc tiếp theo là M10 Job workspace. Các mốc M10–M14 chưa triển khai.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
 | 1 | Foundation và tổ chức repository | M01–M06 | Hoàn tất |
 | 2 | Contract nghiệp vụ và prototype Matrix | M07–M08 | M08 hoàn tất; đang làm rõ M07 |
-| 3 | Auth và groups/membership | M09 | Chưa bắt đầu |
+| 3 | Auth và groups/membership | M09 | Hoàn tất 2026-11-09 |
 | 4 | Job workspace, phân công và Track | M10 | Chưa bắt đầu |
 | 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | Chưa bắt đầu |
 | 6 | Thông báo realtime và recovery | M13 | Chưa bắt đầu |
@@ -65,11 +65,13 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Hai tài khoản có session thật, tạo/join nhóm theo contract và được kiểm tra quyền ở server.
 
-- [ ] **M09 — Đăng nhập, nhóm và membership — đang triển khai.** [Kế hoạch](plans/m09-auth-groups.md).
+- [x] **M09 — Đăng nhập, nhóm và membership — hoàn tất 2026-11-09.** [Kế hoạch](plans/m09-auth-groups.md).
 
-  - [ ] **T1:** **WHAT** Tích hợp auth/session; **WHERE** src/features/auth/; src/app/; drizzle/; **VERIFY** login/logout/hết hạn session và migration DB test.
-  - [ ] **T2:** **WHAT** Tạo/join nhóm và role; **WHERE** src/features/groups/; src/app/; **VERIFY** tách nhóm, kiểm tra quyền trực tiếp và thay membership.
-  - [ ] **T3:** **WHAT** Nối shell và kiểm tra hành trình; **WHERE** src/app/; overview; shared layout; **VERIFY** hai session độc lập, refresh và logout.
+  - [x] **T1:** **WHAT** Tích hợp auth/session; **WHERE** src/features/auth/; src/app/; drizzle/; **VERIFY** login/logout/hết hạn session và migration DB test.
+  - [x] **T2:** **WHAT** Tạo/join nhóm và role; **WHERE** src/features/groups/; src/app/; **VERIFY** tách nhóm, kiểm tra quyền trực tiếp và thay membership.
+  - [x] **T3:** **WHAT** Nối shell và kiểm tra hành trình; **WHERE** src/app/; overview; shared layout; **VERIFY** hai session độc lập, refresh và logout.
+
+  - **Kết quả**: đăng ký/login/logout/session DB thật; tạo nhóm, thêm thành viên qua email và role kép; kiểm tra quyền server, chặn đổi role/rời khi assignment đã khóa. Static/unit/build, 5 integration và 6 E2E tests đạt; Job sẽ nối assignment lock tại M10.
 
 ## Phase 4 — Job workspace và phân công
 

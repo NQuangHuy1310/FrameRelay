@@ -21,7 +21,7 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 
 ## Auth thật và DB test
 
-- `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e`: migrate DB test, tạo server source mới cổng 3109 với secret ngẫu nhiên mỗi lần chạy, không dùng `.env` để kết nối DB dev. Hai contexts kiểm tra đăng ký, login sai/đúng, refresh và logout trên desktop/narrow. Tài khoản kiểm thử được dọn theo ID/email của test.
+- `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e`: migrate DB test, tạo server source mới cổng 3109 với secret ngẫu nhiên mỗi lần chạy, không dùng `.env` để kết nối DB dev. Các contexts độc lập kiểm tra đăng ký, login sai/đúng, refresh/logout, tạo nhóm, thêm thành viên, đổi role và thu hồi membership trên desktop/narrow. Tài khoản kiểm thử được dọn theo ID/email của test.
 - `pnpm test:e2e` mặc định chỉ chạy foundation; auth E2E được skip khi chưa bật cờ và chưa cung cấp DB test. Không coi lượt mặc định là kiểm chứng auth.
 - Integration vẫn dùng `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration`; bao gồm auth API thật, expiry, revoke và origin checks.
 - Cổng mặc định E2E đổi thành 3109 và `reuseExistingServer: false`; production URL chỉ được cung cấp khi người chạy xác minh đó là build nguồn hiện tại. Không chạy build đồng thời với server test trong cùng repository.

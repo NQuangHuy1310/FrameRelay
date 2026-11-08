@@ -1,6 +1,6 @@
 # M09 — Đăng nhập, nhóm và membership
 
-Trạng thái: Phase 3; đang triển khai. Ngày lập: 2026-11-09.
+Trạng thái: Phase 3; hoàn tất 2026-11-09. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
@@ -54,7 +54,7 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T1.2 | Form đăng ký/đăng nhập, logout và seed local có mật khẩu qua env | `features/auth/components; app/login; scripts` | Hai tài khoản/session độc lập, không lộ credentials | Hoàn tất 2026-11-09 |
 | T2.1 | Schema nhóm/membership, tạo nhóm và contract quyền server | `features/groups/server; drizzle` | Owner/member/outsider; uniqueness; rollback | Hoàn tất 2026-11-09 |
 | T2.2 | Thêm thành viên bằng email, role kép, quản lý membership an toàn | `features/groups; app/groups` | Chỉ owner quản lý; kiểm tra lại quyền; chặn thay đổi khi có Job | Hoàn tất 2026-11-09 |
-| T3.1 | Shell, danh sách/chuyển nhóm và hành trình hai người | `app; overview; shared/components/layout; tests/e2e` | Refresh, logout, URL trực tiếp; lint/typecheck/unit/build/E2E/integration | Chưa bắt đầu |
+| T3.1 | Shell, danh sách/chuyển nhóm và hành trình hai người | `app; overview; shared/components/layout; tests/e2e` | Refresh, logout, URL trực tiếp; lint/typecheck/unit/build/E2E/integration | Hoàn tất 2026-11-09 |
 
 ### Bằng chứng T1.1 — 2026-11-09
 
@@ -84,3 +84,11 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 - Membership service và API groups/members; HTTP helpers kiểm tra origin/JSON/32 KiB, lỗi sanitized/no-store. Auth error dùng contract lỗi shared để trả HTTP 401.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` (9 tests), `pnpm build` đạt. DB integration đạt 5 tests gồm role kép, owner-only mutation, email chưa tồn tại/trùng, đổi role mất quyền cũ, rời nhóm, owner không rời và assignment lock. Test lock hiện đặt flag trong fixture; M10 cần kiểm chứng tạo Job đánh dấu flag trong cùng transaction.
 - UI quản lý membership và E2E HTTP trực tiếp thuộc T3.1. Chưa có Job hoặc gán cặp thực tế.
+
+### Bằng chứng T3.1 và nghiệm thu M09 — 2026-11-09
+
+- UI nhóm trong `src/features/groups/components/`, query hooks/schema responses, shared HTTP client, routes groups và session navigation do app composition truyền vào shared shell. Root chọn danh sách nhóm thật theo session; vô danh thấy giới thiệu/đăng nhập.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (9 tests), `pnpm build` đạt trên source cuối. `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration` đạt 5 tests (lượt cuối khoảng 3,3 giây).
+- `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e` đạt 6 tests: foundation, auth hai contexts, groups ba contexts trên desktop/narrow; 6 prototype tests skip đúng cấu hình. Kiểm tra owner tạo nhóm/thêm người/đổi role, member thấy nhóm, outsider HTTP/UI bị chặn, rời nhóm mất quyền và zoom 200% không tràn ngang.
+- Đã xem screenshot `group-workspace.png` desktop/narrow trong output bỏ qua Git. Phát hiện và sửa luồng phản hồi lưu role bị remount; test chờ xác nhận lưu trước refresh. Các lượt E2E lỗi trước đó không tính là pass.
+- Hoàn tất T1/T2/T3 của milestone. Seed/API/UI có tài khoản thật và quyền server; chưa có Job, Matrix nghiệp vụ hoặc SSE. Không migrate DB dev, thêm package, đổi lockfile hoặc push.

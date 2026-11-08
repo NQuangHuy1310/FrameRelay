@@ -1,27 +1,27 @@
-# Nền tảng backend
+# Backend và tài khoản local
 
-Phạm vi: hạ tầng backend hiện có và quy tắc áp dụng khi triển khai nghiệp vụ. Đối chiếu hiện trạng tại [kiến trúc](../ARCHITECTURE.md); các yêu cầu về session, membership, revision và idempotency bên dưới chưa phải tính năng đang hoạt động.
+Đối chiếu hành vi hiện có tại [kiến trúc](../ARCHITECTURE.md). Hạ tầng dùng Drizzle/pg qua [shared DB](../../src/shared/server/db/index.ts), có `server-only`, khởi tạo lazy và pool tối đa 10 connections/process. [Instrumentation](../../src/instrumentation.ts) validate cấu hình bắt buộc trước khi server Node nhận request; không cần mở kết nối DB để build.
 
-Drizzle/pg chỉ import qua [src/shared/server/db](../../src/shared/server/db/index.ts), có `server-only`; cấu hình server validate bằng Zod trước khi mở pool. CLI migrations dùng script riêng để không đưa server imports vào client. Pool khởi tạo lazy, giới hạn 10 connections/process. Validation cũng chạy lazy ở lần gọi getDatabase() đầu tiên; app shell tĩnh và healthcheck HTTP chưa xác nhận kết nối DB hoặc tính hợp lệ cấu hình auth. Compose chỉ chặn biến secret trống. Khi tích hợp auth/session phải bổ sung startup validation cho các cấu hình bắt buộc của tính năng đó.
+## Auth
 
-Hiện chỉ có bảng kiểm chứng hạ tầng. Better Auth được cài nhưng chưa tích hợp đăng nhập/session/seed vì setup không bao gồm flow MVP. Trước nhiệm vụ auth, cài skill Better Auth đã chọn, chốt schema/migrations và test session cùng nhau.
+Better Auth email/password dùng schema feature và Drizzle adapter có transaction. Route auth chỉ là adapter; session được xác minh bằng API thư viện và DB, cookie cache tắt. Mật khẩu 12–128 ký tự. Không có OAuth, xác minh email hoặc reset qua email trong MVP local.
 
-Mọi truy vấn nghiệp vụ phải kiểm tra session và membership ở server, ghi liên quan nhiều bảng trong transaction, revision update có điều kiện và idempotency key ở layer service/database. Không suy ra quyền từ UI.
+Người dùng đăng ký tại `/login`. `/account` và routes groups kiểm tra session sau Suspense, chuyển tới `/login` nếu vô danh. Logout gọi Better Auth rồi xóa Query cache phía client. Không truyền session token hoặc password hash vào UI.
 
-## Tổ chức theo feature
+Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migration. Cấp `SEED_ACCOUNTS_JSON` qua môi trường với mảng object `{name,email,password}` từ nguồn local an toàn; không ghi credentials vào Git hoặc shell history. Script hash bằng API Better Auth, giữ nguyên tài khoản đã có email, không reset mật khẩu và chỉ in trạng thái chung. Seed không tự cấp membership.
 
-Đọc [ARCHITECTURE.md](../ARCHITECTURE.md) trước khi thay đổi ranh giới module. Pool/client và env là hạ tầng shared; schema, repositories, services và validation nghiệp vụ nằm trong feature sở hữu chúng. Không tạo lại thư mục server/services toàn cục.
+## Nhóm và quyền
 
-Better Auth và Drizzle adapter đã cài nhưng chưa có auth route, seed hoặc session implementation. Khi triển khai, feature auth sở hữu server config và schema; routes chỉ làm entry point. Không tạo login giả hoặc mặc định người dùng đã xác thực.
+Service groups xác minh session, kiểm tra membership với query DB và không tin role/user ID từ client. Tạo nhóm và membership owner là một transaction. Thêm tài khoản theo email, đổi role hoặc loại thành viên chỉ dành cho owner; thành viên có thể tự rời trước khi có assignment. Owner không rời nhóm. Role Annotator và QC có thể cùng tồn tại.
 
-## Auth server — 2026-11-09
+Mutations membership khóa hàng group rồi đọc lại quyền. `hasAssignments` chặn đổi role/rời nhóm; Job phải cập nhật flag trong cùng transaction/khóa khi tích hợp. Không thêm global admin hoặc cho phép tự join bằng ID nhóm.
 
-Phần mô tả chưa tích hợp auth phía trên là baseline foundation, được thay bởi [auth server trong architecture](../ARCHITECTURE.md#auth-server). Better Auth hiện có schema, route và session; form, seed và nhóm được triển khai riêng. Cấu hình bắt buộc được validate tại startup Node bằng instrumentation; không cần kết nối DB để build trang tĩnh. Chỉ dùng dependencies đã cài; chưa cài thêm skill Better Auth.
+JSON mutations nghiệp vụ kiểm tra origin trùng `BETTER_AUTH_URL`, content type và giới hạn 32 KiB. HTTP errors được làm sạch, có no-store; không trả SQL, stack hoặc credentials. Authorization không phụ thuộc ẩn controls.
 
-Integration auth dùng `tsx --conditions=react-server` để giữ server-only guard hoạt động đúng điều kiện Node test; không đưa runtime DB vào unit tests/browser.
+## Schema và kiểm thử
 
-## Tạo tài khoản local
+Auth/groups sở hữu schema/service riêng; shared chỉ chứa hạ tầng. Schema CLI thuần, explicit paths trong Drizzle config, migrations SQL đã áp dụng giữ bất biến. Identity schema public là reference FK hẹp, không có repository auth công khai.
 
-Người dùng có thể đăng ký tại `/login`; mật khẩu 12–128 ký tự. Không có xác minh email/reset qua email trong MVP local. `/account` kiểm tra session server và chuyển tới `/login` nếu vô danh; logout gọi Better Auth rồi xóa Query cache phía client.
+Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migrate lặp lại. Các file DB tests chạy tuần tự tránh tranh migrate. Cách chạy unit/integration/E2E tại [testing](testing.md); không đưa network hoặc credentials thật vào unit tests.
 
-Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migration. Cấp `SEED_ACCOUNTS_JSON` qua môi trường với mảng các object `{name,email,password}`; lấy giá trị từ nguồn local an toàn, không ghi vào Git hoặc lệnh shell được lưu lịch sử. Script dùng DB/auth env đã validate và API hash mật khẩu của Better Auth; tài khoản có email đã tồn tại được giữ nguyên, không reset mật khẩu. Script chỉ in trạng thái chung. Tạo tài khoản không tự cấp role hoặc membership.
+Các workflow submission, revision và notifications giao dịch/SSE chưa triển khai. Khi thêm workflow, ghi domain data + activity + notification trong cùng transaction; transport không sở hữu quy tắc nghiệp vụ.
