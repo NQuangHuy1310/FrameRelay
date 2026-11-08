@@ -10,3 +10,11 @@
 ## Vị trí tests
 
 Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shared có thể đặt cạnh module dưới `src/shared/`. Vitest nhận các file `*.test.ts` tại hai cây này cùng tests foundation trong `tests/`. Các file test TSX chỉ thêm khi cần và có môi trường React phù hợp. Integration tests liên quan DB giữ trong [tests/integration](../../tests/integration/database.test.ts); browser tests trong [tests/e2e](../../tests/e2e/foundation.spec.ts).
+
+## Kiểm chứng kỹ thuật Matrix
+
+- `MATRIX_PROTOTYPE=1 MATRIX_PRODUCTION=1 pnpm test:e2e`: harness tạo adapter thử tạm, build source hiện tại, chạy standalone production server với assets local trên cổng riêng 3108 và gỡ adapter khi kết thúc. Không chạy cùng một Next dev/build khác trong repository. Không tái sử dụng image Docker hoặc server cũ. Bộ E2E gồm cả foundation, keyboard/editor, viewport hẹp/zoom và đo 12 mẫu desktop; bài đo narrow chủ động bỏ qua vì phép đo có viewport cố định.
+- `MATRIX_PROTOTYPE=1 pnpm test:e2e`: cùng harness trên dev để điều tra tương tác; không dùng kết quả dev để nghiệm thu hiệu năng production. Browser measurements lưu trong attachment `matrix-measurements`, ảnh editor/zoom trong `test-results/` (không đưa runtime artifacts vào Git).
+- `pnpm test:e2e` thông thường chỉ dùng route sản phẩm; bộ prototype được skip có lý do khi không bật biến. Sau đo production phải chạy lại `pnpm build` để output cuối không chứa route thử. `pnpm typecheck` sinh lại route types sau khi adapter đã gỡ.
+- Muốn xem thủ công: `pnpm exec tsx scripts/matrix-prototype.mts`, mở `http://127.0.0.1:3108/matrix-prototype`, Ctrl+C để gỡ route và type output của lần dev thử (Next.js sinh lại ở lần chạy sau). Nếu tiến trình bị SIGKILL/mất điện, kiểm tra file adapter do harness tạo trước khi gỡ; harness cố ý không tự ghi đè file có sẵn.
+- Unit tests [contract](../../src/features/qc-matrix/region-contract.test.ts) kiểm tra giới hạn trust boundary, bốn trạng thái dữ liệu thưa, pagination/biên và dữ liệu không tăng theo tổng quy mô giả lập. Không kết nối DB; đây chưa phải kiểm thử API nghiệp vụ.

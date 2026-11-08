@@ -1,11 +1,11 @@
 # Lộ trình FrameRelay
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; Phase 2 đang làm rõ nghiệp vụ M07; các tính năng Phase 2–7 chưa triển khai. Mốc kế tiếp là M07, đồng thời có thể khảo sát kỹ thuật Matrix M08.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; Phase 2 đang làm rõ nghiệp vụ M07; M08 đã hoàn tất prototype kỹ thuật, các tính năng nghiệp vụ Phase 3–7 chưa triển khai. Mốc tiếp theo vẫn là hoàn tất quyết định M07.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
 | 1 | Foundation và tổ chức repository | M01–M06 | Hoàn tất |
-| 2 | Contract nghiệp vụ và prototype Matrix | M07–M08 | Đang làm rõ M07 |
+| 2 | Contract nghiệp vụ và prototype Matrix | M07–M08 | M08 hoàn tất; đang làm rõ M07 |
 | 3 | Auth và groups/membership | M09 | Chưa bắt đầu |
 | 4 | Job workspace, phân công và Track | M10 | Chưa bắt đầu |
 | 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | Chưa bắt đầu |
@@ -53,11 +53,13 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
   - [ ] **T2:** **WHAT** Chốt range và workflow; **WHERE** docs/decisions.md; docs/product/mvp-requirements.md; **VERIFY** áp dụng range đóng, chặn phần chờ QC, gửi lại sau sửa; lời nhắc đã hoãn.
   - [ ] **T3:** **WHAT** Rà contract theo yêu cầu; **WHERE** docs/product/mvp-requirements.md; milestone plans; **VERIFY** đủ tiêu chí hiện hành, gồm kiểm tra lại/log; không có mặc định ngầm.
 
-- [ ] **M08 — Prototype kỹ thuật QC Matrix — chưa bắt đầu.** [Kế hoạch](plans/m08-matrix-prototype.md).
+- [x] **M08 — Prototype kỹ thuật QC Matrix — hoàn tất 2026-11-09.** [Kế hoạch](plans/m08-matrix-prototype.md).
 
-  - [ ] **T1:** **WHAT** Dựng editor Matrix thử nghiệm; **WHERE** src/features/qc-matrix/; entry point thử nghiệm; **VERIFY** multi-select, commit/cancel và focus bằng bàn phím.
-  - [ ] **T2:** **WHAT** Đo tải gần thực tế; **WHERE** src/features/qc-matrix/; tests/e2e/; **VERIFY** có dữ liệu/máy/ngưỡng và kết quả tái lập.
-  - [ ] **T3:** **WHAT** Chốt contract đọc theo vùng; **WHERE** contract qc-matrix; docs/engineering/design-system.md; **VERIFY** payload hữu hạn và phân biệt đúng trạng thái ô.
+  - [x] **T1:** **WHAT** Dựng editor Matrix thử nghiệm; **WHERE** src/features/qc-matrix/; entry point thử nghiệm; **VERIFY** multi-select, commit/cancel và focus bằng bàn phím.
+  - [x] **T2:** **WHAT** Đo tải gần thực tế; **WHERE** src/features/qc-matrix/; tests/e2e/; **VERIFY** có dữ liệu/máy/ngưỡng và kết quả tái lập.
+  - [x] **T3:** **WHAT** Chốt contract đọc theo vùng; **WHERE** contract qc-matrix; docs/engineering/design-system.md; **VERIFY** payload hữu hạn và phân biệt đúng trạng thái ô.
+
+  - **Kết quả**: editor/focus và 36 mẫu production đạt ngưỡng; mặc định 100 frame, tối đa 200 frame × 50 Track/lần tải, không giới hạn tổng quy mô Job từ UI. Contract đọc vùng có validation; route thử đã gỡ, chưa nối DB hoặc quyền nghiệp vụ. Bằng chứng và giới hạn tại kế hoạch M08.
 
 ## Phase 3 — Tài khoản và không gian nhóm
 

@@ -26,6 +26,7 @@ docs/
   engineering/
     technology-stack.md          # Lựa chọn công nghệ và định hướng tích hợp
     design-system.md             # Quy tắc giao diện
+    matrix-region-contract.md    # Contract kỹ thuật đọc vùng Matrix
     backend.md                   # Hướng dẫn backend
     realtime.md                  # Contract realtime cần triển khai
     testing.md                   # Cách kiểm thử và vị trí tests
@@ -41,8 +42,10 @@ docs/
       setup-report.md            # Bằng chứng nghiệm thu setup
 ```
 
-Các kế hoạch đã hoàn tất: [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md). Trạng thái và thứ tự thực hiện xem tại [lộ trình](ROADMAP.md).
+Các kế hoạch đã hoàn tất: [M05 — cấu trúc feature-based](plans/m05-feature-based-structure.md), [M06 — tổ chức tài liệu](plans/m06-documentation-structure.md), [M08 — prototype kỹ thuật Matrix](plans/m08-matrix-prototype.md). Trạng thái và thứ tự thực hiện xem tại [lộ trình](ROADMAP.md).
 
+
+Contract kỹ thuật Matrix: [đọc vùng và ô thưa](engineering/matrix-region-contract.md).
 
 Kế hoạch MVP sau setup:
 

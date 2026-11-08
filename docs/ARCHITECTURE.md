@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -10,6 +10,11 @@ FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Que
 src/
   app/                           # Routes, layout, global CSS và route boundaries
   features/
+    qc-matrix/
+      region-contract.ts        # Zod query/response đọc vùng hữu hạn
+      matrix-types.ts           # Kiểu dữ liệu hiển thị
+      components/               # AG Grid Community và editor nhiều mã
+      prototype/                # Fixture/UI trong bộ nhớ, không nối workflow chính
     overview/components/
       overview-page.tsx          # Màn hình tổng quan và các section riêng của nó
   shared/
@@ -64,3 +69,13 @@ Chiều phụ thuộc là app → features → shared; app cũng có thể dùng
 [Compose](../compose.yaml) gồm app, PostgreSQL và tác vụ migrate một lần. App phụ thuộc migrate thành công; DB dùng named volume. Cổng public mặc định của app bind localhost; DB không public theo cấu hình mặc định. [Dev override](../compose.dev.yaml) và [test Compose](../compose.test.yaml) cung cấp cấu hình phục vụ phát triển/kiểm thử riêng.
 
 Biến môi trường khai báo trong [.env.example](../.env.example); validation ứng dụng được định nghĩa tại [env schema](../src/shared/config/env-schema.ts). Không lưu giá trị secret trong tài liệu.
+
+## QC Matrix kỹ thuật độc lập
+
+[Contract đọc vùng](../src/features/qc-matrix/region-contract.ts) kiểm tra query range đóng, tối đa 200 frame/50 Track, payload JSON 2 MiB, thứ tự Track/cursor, ranges trong cửa sổ và ô thưa hợp lệ. [Mô tả contract](engineering/matrix-region-contract.md) phân biệt phạm vi tồn tại với kết quả kiểm tra. Không có API đọc/lưu Matrix, authorization, migration hoặc kết nối DB cho feature này.
+
+[MatrixGrid](../src/features/qc-matrix/components/matrix-grid.tsx) dùng AG Grid Community, ID Track ổn định và column ID theo frame. [Editor](../src/features/qc-matrix/components/error-code-editor.tsx) nhận danh mục qua props, lựa chọn nháp qua controlled editor API; Enter commit, Escape cancel, Tab/Shift+Tab commit rồi chuyển ô. Keyboard suppression tránh AG Grid xử lý phím trước React popup. CSS cho lần thử nằm trong `prototype/`, chưa là stylesheet của workflow sản phẩm.
+
+[Fixture](../src/features/qc-matrix/prototype/fixture.ts) chỉ tạo Track/ranges/kết quả trong trang và cửa sổ được yêu cầu; [UI thử](../src/features/qc-matrix/prototype/prototype-page.tsx) chuyển vùng, mô phỏng loading/error/empty, giữ chỉnh sửa đã commit bằng Map trong phiên bộ nhớ. Map tăng theo số ô đã sửa, không phải toàn bộ video; refresh xóa mọi thay đổi. Chưa có Fixed, revision hay xử lý quyền nghiệp vụ. Không có import feature này từ route `/` hoặc shared.
+
+[Harness kiểm thử](../scripts/matrix-prototype.mts) chỉ tạo adapter `/matrix-prototype` trong lần chạy được yêu cầu, từ chối ghi đè file đã tồn tại và gỡ adapter khi kết thúc/SIGTERM/SIGINT. Route này không có trong source bàn giao hoặc production build thông thường; [Playwright config](../playwright.config.ts) dùng server riêng cổng 3108, không tái sử dụng server khác cho prototype.
