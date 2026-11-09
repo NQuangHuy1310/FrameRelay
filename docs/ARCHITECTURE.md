@@ -80,6 +80,8 @@ Chiều phụ thuộc là app → features → shared; app cũng có thể dùng
 
 [Compose](../compose.yaml) gồm app, PostgreSQL và tác vụ migrate một lần. App phụ thuộc migrate thành công; DB dùng named volume. Cổng public mặc định của app bind localhost; DB không public theo cấu hình mặc định. [Dev override](../compose.dev.yaml) và [test Compose](../compose.test.yaml) cung cấp cấu hình phục vụ phát triển/kiểm thử riêng.
 
+[Scripts dev](../package.json) ghép `db:up` rồi `dev:next`: `pnpm dev` chờ PostgreSQL Docker healthy trước khi chạy Next.js trên host, bind loopback cổng 3000. Không tự dừng app Docker, sửa env hoặc migrate. `dev:setup` dành cho khởi tạo/cập nhật schema; `dev:next` được Playwright/prototype dùng trực tiếp để tách DB kiểm thử khỏi DB dev. Ctrl+C chỉ dừng Next.js, DB giữ chạy.
+
 Biến môi trường khai báo trong [.env.example](../.env.example); validation ứng dụng được định nghĩa tại [env schema](../src/shared/config/env-schema.ts). Không lưu giá trị secret trong tài liệu.
 
 ## QC Matrix kỹ thuật độc lập

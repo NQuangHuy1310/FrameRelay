@@ -54,3 +54,17 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 | T2.1 | Docker hiện tại, migrate/restart và runtime offline | `Dockerfile; compose; README` | Source hiện tại; assets local; dữ liệu giữ sau restart | Chưa bắt đầu |
 | T2.2 | Hướng dẫn backup/restore và diễn tập DB test | `scripts; docs/engineering/backend.md` | Restore DB test mới; không đè DB dev | Chưa bắt đầu |
 | T3.1 | Tổng hợp checks, cập nhật tài liệu và bàn giao | `docs; README` | Lint/typecheck/test/build/E2E/integration; ghi giới hạn | Chưa bắt đầu |
+
+## Điều chỉnh workflow dev — yêu cầu bổ sung
+
+Task DEV1 (thực hiện độc lập, không đồng nghĩa hoàn tất M14): **WHAT** cho `pnpm dev` tự bật/chờ DB Docker local rồi chạy Next.js trên host; `pnpm dev:setup` áp dụng migrations khi khởi tạo/cập nhật schema; tách Next thuần cho kiểm thử; **WHERE** `package.json`, Playwright/prototype harness và hướng dẫn; **VERIFY** startup thật, chạy lại với DB đang healthy, dừng Ctrl+C, lint/typecheck/unit/build/E2E phù hợp. Không thêm dependency hoặc đổi lockfile/push.
+
+Theo phản hồi của người dùng, workflow cuối dùng script ngắn, giữ nguyên `.env`, không tự dừng app Docker, không migrate mỗi lần dev và không có wrapper quản lý tiến trình. Cổng 3000 chỉ định rõ để báo lỗi nếu bị chiếm, tránh tự đổi cổng làm lệch URL auth.
+
+### Kết quả DEV1 — hoàn tất 2026-11-09
+
+- Thay đổi `package.json`, `playwright.config.ts`, `scripts/matrix-prototype.mts`, `.env.example` và tài liệu vận hành. Không thêm file wrapper, dependency hoặc thay lockfile.
+- Chạy thật `pnpm dev` với DB đang healthy và sau `pnpm db:stop`: Compose chờ DB healthy rồi Next.js host sẵn sàng; `/`, `/login`, `/api/auth/get-session` trả HTTP 200 trong smoke. Ctrl+C dừng Next, cổng 3000 được giải phóng và DB vẫn chạy.
+- `pnpm dev:setup` chạy thành công bằng cấu hình `.env` hiện có. Sau stop/start DB, migration journal vẫn đủ 8 bản ghi; không xóa volume.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (13 tests), `pnpm build` đạt. E2E foundation desktop/narrow đạt 2 tests; prototype keyboard desktop/narrow đạt 2 tests bằng `dev:next`, adapter thử được gỡ sau chạy. Liên kết file Markdown và `git diff --check` đạt. Không chạy lại domain DB integration vì không thay SQL/schema/query nghiệp vụ.
+- Next.js smoke đã dừng sau kiểm tra, PostgreSQL dev còn healthy. Đây là nghiệm thu workflow dev, chưa phải nghiệm thu M14 toàn bộ MVP/Docker/backup/restore.

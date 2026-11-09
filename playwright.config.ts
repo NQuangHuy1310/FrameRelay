@@ -14,7 +14,7 @@ export default defineConfig({
     { name: "narrow", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: prototype ? "pnpm exec tsx scripts/matrix-prototype.mts" : "pnpm dev --hostname 127.0.0.1 --port 3109",
+    command: prototype ? "pnpm exec tsx scripts/matrix-prototype.mts" : "pnpm dev:next --hostname 127.0.0.1 --port 3109",
     url: baseURL,
     env: auth ? { DATABASE_URL: process.env.TEST_DATABASE_URL ?? "", BETTER_AUTH_URL: baseURL, BETTER_AUTH_SECRET: crypto.randomUUID() } : undefined,
     reuseExistingServer: false,

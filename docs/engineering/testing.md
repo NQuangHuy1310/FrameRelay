@@ -37,3 +37,7 @@ Auth E2E còn kiểm tra gửi nhiều Track/ranges, lỗi pending overlap, gử
 DB integration kiểm tra rollback khi notification insert lỗi, retry/double-click cùng key, hai request khác key trùng phạm vi, cursor timestamp microseconds, recipient/role checks và replay contract. Các thay đổi/constraint giả lập lỗi chỉ áp dụng DB test và được gỡ trong finally. Không chạy auth E2E và integration đồng thời trên cùng DB test vì bài LISTEN nhận tín hiệu toàn channel.
 
 Lượt nghiệm thu M11: 13 unit tests, 9 integration tests và 10 E2E tests đạt; 6 prototype tests skip có chủ đích. Log `Request failed { errorType: 'Error' }` trong integration HTTP là lỗi giả lập để kiểm tra sanitized 500, không phải check thất bại.
+
+## Lệnh dev và harness
+
+`pnpm dev` chuẩn bị DB dev Docker rồi chạy Next.js trên host. Playwright và prototype gọi `pnpm dev:next` để chỉ khởi động Next.js với DB/URL/cổng kiểm thử được chỉ định; không dùng `pnpm dev` trong harness. Hướng dẫn chạy hằng ngày và migration riêng tại [README](../../README.md#phát-triển-bằng-node).

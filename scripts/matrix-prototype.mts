@@ -42,7 +42,7 @@ try {
       process.exitCode = await run([".next/standalone/server.js"], process.execPath,
         { ...process.env, HOSTNAME: "127.0.0.1", PORT: "3108" });
     } else {
-      process.exitCode = await run(["dev", "--hostname", "127.0.0.1", "--port", "3108"]);
+      process.exitCode = await run(["dev:next", "--hostname", "127.0.0.1", "--port", "3108"]);
     }
   }
 } finally {

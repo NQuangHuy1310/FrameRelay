@@ -37,19 +37,31 @@ Dữ liệu lưu tại named volume `framerelay_postgres_data`, còn nguyên qua
 
 Toolchain khóa Node 24.21.0 (`.nvmrc`), pnpm 12.4.1. Tất cả dependencies và base images khóa phiên bản cụ thể.
 
+Mở Docker Desktop trước. Nếu vừa clone repo và chưa có dependencies, chạy `pnpm install --frozen-lockfile`. Lần đầu hoặc sau khi có migrations mới:
+
 ```sh
 nvm use
-npm install --global pnpm@12.4.1
-pnpm install --frozen-lockfile
-# Dừng app Docker để giải phóng cổng 3000 nếu đang chạy:
-docker compose stop app
-# Chỉ mở cổng DB local khi phát triển:
-docker compose -f compose.yaml -f compose.dev.yaml up -d db --wait
-pnpm db:migrate
+pnpm dev:setup
+```
+
+Hằng ngày chỉ cần:
+
+```sh
 pnpm dev
 ```
 
-`DATABASE_URL` trong `.env` phải trỏ `127.0.0.1:5432` và có password trùng DB. Font Be Vietnam Pro và Lucide được đóng gói local; không dùng CDN khi vận hành.
+`pnpm dev` bật riêng PostgreSQL bằng Compose dev, chờ healthcheck tối đa 60 giây rồi chạy Next.js trên máy tại [http://localhost:3000](http://localhost:3000). DB đang healthy được dùng lại. Ctrl+C dừng Next.js; DB tiếp tục chạy và giữ dữ liệu.
+
+Script dùng nguyên `.env`: `DATABASE_URL` trỏ `127.0.0.1:5432`, password khớp DB; `BETTER_AUTH_URL=http://localhost:3000`. Không tự ghi đè URL, migrate hoặc dừng app Docker mỗi lần dev. Cổng 3000 được chỉ định rõ; nếu bị chiếm, Next.js báo lỗi thay vì tự đổi cổng. Nếu app Docker đang dùng cổng này, chủ động chạy `docker compose stop app` trước khi dev.
+
+Các lệnh riêng:
+
+- `pnpm db:up`: bật/chờ DB Docker local.
+- `pnpm db:stop`: dừng riêng DB, giữ volume.
+- `pnpm db:migrate`: áp dụng migrations qua URL trong `.env`.
+- `pnpm dev:next`: chỉ chạy Next.js, dành cho DB đã được quản lý sẵn và harness kiểm thử.
+
+Font Be Vietnam Pro và Lucide được đóng gói local; không dùng CDN khi vận hành.
 
 ## Kiểm tra
 

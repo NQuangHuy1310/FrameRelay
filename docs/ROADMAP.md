@@ -151,3 +151,7 @@ Mỗi milestone có kết quả dùng/kiểm chứng được, không chia riên
 ## Chủ động hoãn sau MVP
 
 Lời nhắc theo ngưỡng và cấu hình defaults/override, annotation editor, đồng bộ CVAT, annotation versioning, dashboard KPI, tự phân công QC, duyệt nhiều tầng, import/export Excel hai chiều, UI tùy biến danh mục lỗi và triển khai cloud/LAN chưa nằm trong đợt này. Khả năng tùy biến mã lỗi chỉ chuẩn bị bằng dữ liệu có cấu trúc. Không bổ sung Redis, WebSocket, ORM hoặc backend riêng; xem [phạm vi MVP](product/mvp-requirements.md) và [stack](engineering/technology-stack.md).
+
+## Điều chỉnh workflow phát triển local
+
+DEV1 hoàn tất 2026-11-09: `pnpm dev` chạy Next.js trên host và tự bật/chờ DB Docker; migration là bước `dev:setup` riêng. Phạm vi và bằng chứng ở [DEV1 trong kế hoạch vận hành](plans/m14-mvp-release.md#điều-chỉnh-workflow-dev--yêu-cầu-bổ-sung). Thay đổi này không hoàn tất các gate M12–M14.
