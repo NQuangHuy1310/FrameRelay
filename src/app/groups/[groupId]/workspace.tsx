@@ -5,5 +5,9 @@ import { GroupJobs } from "@/features/jobs/components/group-jobs";
 
 export function GroupWorkspace({ groupId }: { groupId: string }) {
   const query = useGroup(groupId);
-  return <GroupPage groupId={groupId}>{query.data ? <GroupJobs group={query.data} /> : null}</GroupPage>;
+  return (
+    <GroupPage groupId={groupId}>
+      {query.data ? <GroupJobs group={query.data} /> : null}
+    </GroupPage>
+  );
 }

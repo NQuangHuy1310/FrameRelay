@@ -1,3 +1,4 @@
+import { PageLoading } from "@/shared/components/templates/page-loading";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { getSession } from "@/features/auth/server/session";
@@ -10,5 +11,9 @@ async function HomeContent() {
 }
 
 export default function Home() {
-  return <Suspense fallback={<p role="status">Đang tải không gian làm việc…</p>}><HomeContent /></Suspense>;
+  return (
+    <Suspense fallback={<PageLoading label="Đang tải không gian làm việc…" />}>
+      <HomeContent />
+    </Suspense>
+  );
 }

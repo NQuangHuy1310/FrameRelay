@@ -6,5 +6,5 @@ import { createAuth } from "./create-auth";
 let auth: ReturnType<typeof createAuth> | undefined;
 
 export function getAuth() {
-  return auth ??= createAuth(getDatabase(), getServerEnv());
+  return (auth ??= createAuth(getDatabase(), getServerEnv()));
 }

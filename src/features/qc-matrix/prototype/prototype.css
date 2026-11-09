@@ -1,14 +1,83 @@
-.matrix-prototype { min-width: 0; overflow-wrap: anywhere; }
-.matrix-prototype p { margin-block: 12px; font-size: 13px; }
-.matrix-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
-.matrix-controls label { display: flex; flex-direction: column; gap: 4px; max-width: 100%; font-size: 13px; }
-.matrix-controls select { max-width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--border); background: white; }
-.matrix-controls button, .matrix-editor button { border: 1px solid var(--border); border-radius: 6px; background: white; }
-.matrix-controls button:disabled { opacity: .5; cursor: default; }
-.matrix-grid { width: 100%; height: 560px; min-width: 0; }
-.matrix-editor { min-inline-size: 0; width: 100%; max-width: 340px; max-height: var(--matrix-editor-height, min(440px, 70vh)); overflow: auto; padding: 12px; border: 1px solid var(--ring); background: white; color: var(--foreground); box-shadow: 0 8px 24px #172c3926; }
-.matrix-editor legend { font-weight: 600; background: white; padding: 4px; }
-.matrix-editor p { font-size: 12px; margin-block: 4px 8px; }
-.matrix-editor label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; min-height: 44px; font-size: 13px; }
-.matrix-editor input { flex: 0 0 auto; margin-top: 4px; width: 18px; height: 18px; }
-.matrix-prototype :is(input, select, button):focus-visible, .matrix-editor :is(input, button):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.matrix-prototype {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.matrix-prototype p {
+  margin-block: 12px;
+  font-size: 13px;
+}
+.matrix-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 16px;
+}
+.matrix-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 13px;
+}
+.matrix-controls select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: white;
+}
+.matrix-controls button,
+.matrix-editor button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+}
+.matrix-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.matrix-grid {
+  width: 100%;
+  height: 560px;
+  min-width: 0;
+}
+.matrix-editor {
+  min-inline-size: 0;
+  width: 100%;
+  max-width: 340px;
+  max-height: var(--matrix-editor-height, min(440px, 70vh));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--ring);
+  background: white;
+  color: var(--foreground);
+  box-shadow: 0 8px 24px #172c3926;
+}
+.matrix-editor legend {
+  font-weight: 600;
+  background: white;
+  padding: 4px;
+}
+.matrix-editor p {
+  font-size: 12px;
+  margin-block: 4px 8px;
+}
+.matrix-editor label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 4px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.matrix-editor input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+}
+.matrix-prototype :is(input, select, button):focus-visible,
+.matrix-editor :is(input, button):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}

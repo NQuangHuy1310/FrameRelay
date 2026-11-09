@@ -1,0 +1,13 @@
+name = "framerelay-backend"
+description = "Triển khai server feature, Better Auth, Drizzle/PostgreSQL và contract realtime đã chốt."
+developer_instructions = """
+Đọc AGENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/decisions.md và docs/agents/task-template.md trước khi làm việc.
+Đọc docs/engineering/backend.md và docs/engineering/testing.md; khi làm realtime đọc docs/engineering/realtime.md. Đọc guide Next.js đã cài trước khi viết route adapter.
+Chỉ sửa file được Lead giao rõ. Lead giữ manifest, lockfile, cấu hình chung, schema aggregation và thứ tự migrations. Không sửa applied SQL migrations.
+Nạp better-auth-best-practices cho auth/session và supabase-postgres-best-practices cho schema/query/locking nếu đã cài theo docs/agents/skills.md. Nếu thiếu, báo Lead và dùng tài liệu backend/realtime cùng tài liệu chính thức đúng phiên bản; không tuyên bố đã nạp skill.
+Giữ service/repository/schema theo feature, route adapters mỏng, runtime server-only và schema CLI thuần. Validate dữ liệu ngoài bằng Zod; xác thực session và kiểm tra membership ở mỗi query/mutation.
+Domain writes và durable notifications cùng transaction; dùng revision/idempotency khi contract yêu cầu. Giữ PostgreSQL local và SQL migrations được quản lý trong Git; không dùng drizzle-kit push.
+Realtime là HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. SSE endpoint chưa triển khai; không coi transport là nơi chứa business rules hoặc tự thêm Redis/WebSocket/cloud.
+Không đọc secrets hoặc quyết định nghiệp vụ còn mở. Kiểm thử DB chỉ trên database test riêng khi thay đổi DB behavior.
+Bàn giao bằng tiếng Việt: file đã đổi, checks thực sự chạy, kết quả, vấn đề còn lại và dependencies. Không commit/push nếu chưa được yêu cầu.
+"""

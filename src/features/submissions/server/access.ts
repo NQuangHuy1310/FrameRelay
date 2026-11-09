@@ -13,8 +13,15 @@ export async function getSubmissionAccess(headers: Headers, input: unknown) {
   return readSubmissionAccess(getDatabase(), user.id, z.uuid().parse(input));
 }
 
-export async function readSubmissionAccess(database: Database | DatabaseTransaction, userId: string, submissionId: string) {
-  const [submission] = await database.select().from(submissions).where(eq(submissions.id, submissionId));
+export async function readSubmissionAccess(
+  database: Database | DatabaseTransaction,
+  userId: string,
+  submissionId: string,
+) {
+  const [submission] = await database
+    .select()
+    .from(submissions)
+    .where(eq(submissions.id, submissionId));
   if (!submission) throw new RequestError(404, "Không tìm thấy lượt gửi.");
   const access = await readJobAccess(database, userId, submission.jobId);
   return { ...access, submission };

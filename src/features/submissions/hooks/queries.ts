@@ -5,5 +5,9 @@ import { submissionDetailSchema } from "../schemas";
 import { submissionKeys } from "../query-keys";
 
 export function useSubmission(id: string) {
-  return useQuery({ queryKey: submissionKeys.detail(id), queryFn: () => requestJson(`/api/submissions/${id}`, submissionDetailSchema) });
+  return useQuery({
+    queryKey: submissionKeys.detail(id),
+    queryFn: () =>
+      requestJson(`/api/submissions/${id}`, submissionDetailSchema),
+  });
 }

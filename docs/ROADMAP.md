@@ -155,3 +155,51 @@ Lời nhắc theo ngưỡng và cấu hình defaults/override, annotation editor
 ## Điều chỉnh workflow phát triển local
 
 DEV1 hoàn tất 2026-11-09: `pnpm dev` chạy Next.js trên host và tự bật/chờ DB Docker; migration là bước `dev:setup` riêng. Phạm vi và bằng chứng ở [DEV1 trong kế hoạch vận hành](plans/m14-mvp-release.md#điều-chỉnh-workflow-dev--yêu-cầu-bổ-sung). Thay đổi này không hoàn tất các gate M12–M14.
+
+## M15 — Nền tảng UI bổ sung theo yêu cầu
+
+[Kế hoạch M15](plans/m15-ui-foundation.md), hoàn tất 2026-11-09, độc lập với M12–M14.
+
+- [x] **T1:** **WHAT** Cài toàn bộ component shadcn được registry hỗ trợ cho `base-nova`; **WHERE** shared UI/hooks, package manifest và lockfile; **VERIFY** đối chiếu registry, imports và static checks.
+- [x] **T2:** **WHAT** Ghi quy ước Atomic Design chỉ cho UI dùng chung trong `src/shared`; **WHERE** design system, AGENTS.md và architecture; **VERIFY** đường dẫn, ranh giới và trạng thái triển khai khớp code.
+- [x] **T3:** **WHAT** Kiểm tra hồi quy; **WHERE** checks dự án và E2E foundation; **VERIFY** lint, typecheck, test, build, test:e2e và ghi giới hạn.
+
+Kết quả M15: đủ 64 module UI có file trong registry `base-nova`, helpers và dependencies; ghi quy ước Atomic Design áp dụng dần, chỉ trong `src/shared`. Lint/typecheck/build, 13 unit tests và 2 E2E foundation đạt; 14 E2E auth/prototype skip theo cấu hình. UI hiện hữu chưa di chuyển hàng loạt.
+
+## M16 — Sidebar và menu tài khoản
+
+[Kế hoạch M16](plans/m16-sidebar-account.md), hoàn tất 2026-11-09 theo yêu cầu UI bổ sung; giới hạn kiểm chứng ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Thu gọn sidebar, menu active và Skeleton; **WHERE** shared layout/molecules và session composition; **VERIFY** desktop/mobile, keyboard và vùng cuộn.
+- [x] **T2:** **WHAT** Dropdown tài khoản và đổi mật khẩu; **WHERE** auth hooks/components, route account/password; **VERIFY** schema, session guard và hành trình auth trên DB test.
+- [x] **T3:** **WHAT** Kiểm tra hồi quy và cập nhật tài liệu; **WHERE** checks dự án và tài liệu hiện trạng; **VERIFY** ghi đúng checks đã chạy và giới hạn.
+
+## M17 — Chỉnh sửa thông tin cá nhân
+
+[Kế hoạch M17](plans/m17-account-profile.md), hoàn tất 2026-11-09 theo yêu cầu tài khoản bổ sung; phạm vi kiểm chứng ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Sửa tên hiển thị, lưu/hủy, phản hồi lỗi và đổi mật khẩu trong các mục đóng/mở; **WHERE** auth components/hooks/schema/server và route account; **VERIFY** kiểm tra client/server, session và lưu bền vững.
+- [x] **T2:** **WHAT** Kiểm chứng và cập nhật tài liệu; **WHERE** tests/integration, tests/e2e và tài liệu hiện trạng; **VERIFY** static checks, build và browser trên source hiện tại, ghi giới hạn.
+
+## M18 — Đồng bộ và tinh gọn UI auth
+
+[Kế hoạch M18](plans/m18-auth-ui-cleanup.md), hoàn tất 2026-11-09; giới hạn kiểm chứng ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Gom UI lặp, thống nhất form, tách logic đăng nhập và gỡ component không dùng; **WHERE** src/features/auth và CSS auth; **VERIFY** imports, lint/typecheck và unit tests.
+- [x] **T2:** **WHAT** Kiểm tra hồi quy và cập nhật tài liệu; **WHERE** E2E auth/profile, architecture và plan; **VERIFY** build nguồn hiện tại, hành trình auth và ảnh giao diện desktop.
+
+## M20 — Chuẩn hóa header và bố cục trang nghiệp vụ
+
+[Kế hoạch M20](plans/m20-page-layout.md), hoàn tất 2026-11-09; phạm vi và giới hạn kiểm chứng ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Tạo PageHeader/PageLayout và chuyển 7 màn hình nghiệp vụ; **WHERE** shared components, features và stylesheet; **VERIFY** ranh giới dữ liệu, title 24px và bố cục thống nhất.
+- [x] **T2:** **WHAT** Đồng bộ skeleton và tài liệu; **WHERE** PageLoading, design system, architecture và chỉ mục; **VERIFY** đường dẫn và mô tả khớp source.
+- [x] **T3:** **WHAT** Kiểm tra hồi quy; **WHERE** pnpm checks và E2E; **VERIFY** build nguồn hiện tại, desktop/mobile và workflow hiện có.
+
+
+## Bổ sung công cụ phát triển
+
+- [ ] **M19 — Cấu hình sub-agents và hoàn thiện bộ skills — đang triển khai.** [Kế hoạch](plans/m19-agent-skills-setup.md).
+
+  - [x] **T1 (2026-11-09):** **WHAT** Khai báo ba custom roles và smoke bàn giao; **WHERE** `.codex/agents/`, `docs/agents/README.md`; **VERIFY** parse TOML và nhận kết quả native sub-agent; phân biệt tự động phát hiện role với truyền instructions trực tiếp.
+  - [ ] **T2:** **WHAT** Cài hai skills Better Auth/Postgres còn thiếu theo nguồn chính thức; **WHERE** `.agents/skills/`, `docs/agents/skills.md`; **VERIFY** revision, frontmatter, references và smoke đọc rules. Hiện bị gateway mạng chặn tải GitHub.

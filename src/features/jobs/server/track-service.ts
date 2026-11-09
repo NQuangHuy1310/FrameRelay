@@ -9,38 +9,91 @@ import { normalizeRanges } from "../ranges";
 import { getJobAccess, readJobAccess } from "./access";
 import { jobs, tracks, trackRanges } from "./schema";
 
-export async function createTrack(headers: Headers, inputJob: unknown, input: unknown) {
+export async function createTrack(
+  headers: Headers,
+  inputJob: unknown,
+  input: unknown,
+) {
   const { user } = await requireSession(headers);
   const jobId = z.uuid().parse(inputJob);
   const values = createTrackSchema.parse(input);
   const ranges = normalizeRanges(values.ranges);
   return getDatabase().transaction(async (tx) => {
-    await tx.select({ id: jobs.id }).from(jobs).where(eq(jobs.id, jobId)).for("update");
+    await tx
+      .select({ id: jobs.id })
+      .from(jobs)
+      .where(eq(jobs.id, jobId))
+      .for("update");
     const access = await readJobAccess(tx, user.id, jobId);
-    if (!access.isAnnotator) throw new RequestError(403, "Chỉ Annotator được gán mới khai báo Track.");
-    if (ranges.some((range) => range.start < access.job.frameStart || range.end > access.job.frameEnd)) {
-      throw new RequestError(400, "Range của Track phải nằm trong giới hạn Job.");
+    if (!access.isAnnotator)
+      throw new RequestError(403, "Chỉ Annotator được gán mới khai báo Track.");
+    if (
+      ranges.some(
+        (range) =>
+          range.start < access.job.frameStart ||
+          range.end > access.job.frameEnd,
+      )
+    ) {
+      throw new RequestError(
+        400,
+        "Range của Track phải nằm trong giới hạn Job.",
+      );
     }
-    const [track] = await tx.insert(tracks).values({ jobId, trackKey: values.trackKey, className: values.className })
-      .onConflictDoNothing().returning();
+    const [track] = await tx
+      .insert(tracks)
+      .values({ jobId, trackKey: values.trackKey, className: values.className })
+      .onConflictDoNothing()
+      .returning();
     if (!track) throw new RequestError(409, "Track ID đã tồn tại trong Job.");
-    await tx.insert(trackRanges).values(ranges.map((range) => ({ trackId: track.id, frameStart: range.start, frameEnd: range.end })));
+    await tx.insert(trackRanges).values(
+      ranges.map((range) => ({
+        trackId: track.id,
+        frameStart: range.start,
+        frameEnd: range.end,
+      })),
+    );
     return { ...track, ranges };
   });
 }
 
-export async function getTrackPage(headers: Headers, inputJob: unknown, inputQuery: unknown) {
+export async function getTrackPage(
+  headers: Headers,
+  inputJob: unknown,
+  inputQuery: unknown,
+) {
   const { job } = await getJobAccess(headers, inputJob);
   const query = trackPageQuerySchema.parse(inputQuery);
-  const page = await getDatabase().select().from(tracks).where(and(
-    eq(tracks.jobId, job.id), query.after ? gt(tracks.id, query.after) : undefined,
-  )).orderBy(tracks.id).limit(query.limit + 1);
+  const page = await getDatabase()
+    .select()
+    .from(tracks)
+    .where(
+      and(
+        eq(tracks.jobId, job.id),
+        query.after ? gt(tracks.id, query.after) : undefined,
+      ),
+    )
+    .orderBy(tracks.id)
+    .limit(query.limit + 1);
   const visible = page.slice(0, query.limit);
-  const ranges = visible.length ? await getDatabase().select().from(trackRanges)
-    .where(inArray(trackRanges.trackId, visible.map((track) => track.id))).orderBy(trackRanges.frameStart) : [];
+  const ranges = visible.length
+    ? await getDatabase()
+        .select()
+        .from(trackRanges)
+        .where(
+          inArray(
+            trackRanges.trackId,
+            visible.map((track) => track.id),
+          ),
+        )
+        .orderBy(trackRanges.frameStart)
+    : [];
   return {
-    tracks: visible.map((track) => ({ ...track, ranges: ranges.filter((range) => range.trackId === track.id)
-      .map((range) => ({ start: range.frameStart, end: range.frameEnd })) })),
+    tracks: visible.map((track) => ({
+      ...track,
+      ranges: ranges
+        .filter((range) => range.trackId === track.id)
+        .map((range) => ({ start: range.frameStart, end: range.frameEnd })),
+    })),
     next: page.length > query.limit ? visible.at(-1)!.id : null,
   };
 }

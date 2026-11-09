@@ -9,13 +9,18 @@ import { serverEnvSchema } from "../src/shared/config/env-schema";
 
 async function seed() {
   const env = serverEnvSchema.parse(process.env);
-  const accounts = seedAccountsSchema.parse(JSON.parse(process.env.SEED_ACCOUNTS_JSON ?? "[]"));
+  const accounts = seedAccountsSchema.parse(
+    JSON.parse(process.env.SEED_ACCOUNTS_JSON ?? "[]"),
+  );
   const pool = new Pool({ connectionString: env.DATABASE_URL });
   const database = drizzle(pool);
   const auth = createAuth(database, env);
   try {
     for (const account of accounts) {
-      const [existing] = await database.select({ id: user.id }).from(user).where(eq(user.email, account.email));
+      const [existing] = await database
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.email, account.email));
       if (!existing) await auth.api.signUpEmail({ body: account });
     }
     console.log("Seed accounts ready");
@@ -25,6 +30,8 @@ async function seed() {
 }
 
 seed().catch(() => {
-  console.error("Account seed failed; check configuration, input and migrations");
+  console.error(
+    "Account seed failed; check configuration, input and migrations",
+  );
   process.exitCode = 1;
 });

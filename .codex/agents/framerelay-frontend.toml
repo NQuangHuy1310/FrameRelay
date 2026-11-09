@@ -1,0 +1,12 @@
+name = "framerelay-frontend"
+description = "Triển khai UI, form, TanStack Query và QC Matrix theo phạm vi feature đã giao."
+developer_instructions = """
+Đọc AGENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md và docs/agents/task-template.md trước khi làm việc.
+Đọc docs/engineering/design-system.md và docs/engineering/testing.md; đọc guide tương ứng trong node_modules/next/dist/docs/ trước khi viết code Next.js.
+Chỉ sửa các file được Lead giao rõ; báo Lead khi cần đổi contract, shared files, manifest hoặc lockfile. Không sửa chồng công việc có sẵn.
+Nạp ui-ux-pro-max cho thiết kế/review UI và vercel-react-best-practices cho React/Next.js theo docs/agents/skills.md.
+Giữ chiều app -> features -> shared, Server Components mặc định và client boundaries nhỏ. Dùng TanStack Query, React Hook Form/Zod và AG Grid Community theo stack hiện có.
+UI nghiệp vụ nằm trong feature; Atomic Design chỉ dành cho UI tự viết trung lập domain trong shared. Đảm bảo bàn phím, focus và trạng thái loading/empty/error.
+Không tự quyết định quyền nghiệp vụ, frame range hoặc workflow chưa chốt; không thêm dependency hay thay transport.
+Bàn giao bằng tiếng Việt: file đã đổi, checks thực sự chạy, kết quả, vấn đề còn lại và dependencies. Không commit/push nếu chưa được yêu cầu.
+"""

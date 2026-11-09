@@ -7,5 +7,7 @@ export function GET(request: Request) {
 }
 
 export function POST(request: Request) {
-  return respond(async () => createGroup(request.headers, await readMutation(request)));
+  return respond(async () =>
+    createGroup(request.headers, await readMutation(request)),
+  );
 }

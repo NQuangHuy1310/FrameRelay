@@ -35,8 +35,8 @@ Chỉ giữ 4 skills trong bộ mục tiêu; hiện đã cài 2 skills là `ui-u
 | --- | --- | --- |
 | `ui-ux-pro-max` | Đã cài | UI/UX và design system |
 | `vercel-react-best-practices` | Đã cài | Next.js foundation |
-| `better-auth-best-practices` | Nên cài, chưa cài | Khi tích hợp auth/session |
-| `supabase-postgres-best-practices` | Nên cài, chưa cài | Khi thiết kế database |
+| `better-auth-best-practices` | Cần cài; đang bị chặn bởi mạng | Auth/session đã có, dùng khi sửa hoặc review auth |
+| `supabase-postgres-best-practices` | Cần cài; đang bị chặn bởi mạng | Schema/query/transaction đã có, dùng khi sửa hoặc review DB |
 
 Bỏ khỏi đợt setup: `frontend-design`, `web-design-guidelines` vì trùng nhu cầu thiết kế/review đã có. Hoãn `shadcn`, `vercel-composition-patterns`, skills Next.js/Drizzle bổ sung đến khi có khoảng trống cụ thể. Không cài `websocket-engineer` trong kiến trúc SSE hiện tại.
 
@@ -52,4 +52,23 @@ Xem giai đoạn 3 trong [kế hoạch setup lịch sử](../archive/setup/Devel
 - Smoke: đọc SKILL.md, xác nhận rules/ và AGENTS.md có nội dung; áp dụng server shell, client provider nhỏ, QueryClient theo instance và tránh đưa AG Grid vào bundle trang đầu.
 - Giữ TanStack Query thay vì ví dụ SWR; không tự thêm dependencies theo ví dụ skill.
 - Skill có thể được tự động phát hiện từ lượt tiếp theo; trong setup hiện tại đã đọc trực tiếp.
-- Better Auth và Postgres skills vẫn hoãn: chưa tích hợp auth/session hoặc thiết kế schema nghiệp vụ.
+- Trạng thái hoãn trong hồ sơ setup là lịch sử. Hiện mã nguồn đã có auth/session và schema nghiệp vụ; xem bước cài bổ sung bên dưới.
+
+
+## Cài bổ sung Better Auth và Postgres
+
+Yêu cầu cài thêm đã được xác nhận ngày 2026-11-09. Nguồn chính thức:
+
+- [Better Auth](https://github.com/better-auth/skills/tree/main/better-auth/best-practices), tên cài `better-auth-best-practices`.
+- [Postgres](https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices), tên cài `supabase-postgres-best-practices`.
+
+Đã thử helper `skill-installer` với `--dest .agents/skills --method download` cho cả hai nguồn, nhưng tải HTTPS thất bại vì chuỗi chứng chỉ. Chẩn đoán kết nối cho thấy gateway Vingroup yêu cầu xác thực (`VG-AuthenticationRequired`). Chưa tải được revision hoặc archive; chưa tạo thư mục skill, không đánh dấu đã cài.
+
+Sau khi mạng cho phép truy cập GitHub:
+
+1. Dùng `git ls-remote https://github.com/better-auth/skills.git HEAD` và tương tự với `https://github.com/supabase/agent-skills.git` để chọn SHA cụ thể.
+2. Dùng helper `scripts/install-skill-from-github.py` của skill `skill-installer` đang có trong runtime, thêm `--ref <SHA> --dest .agents/skills --method download`. Better Auth dùng `--repo better-auth/skills --path better-auth/best-practices --name better-auth-best-practices`; Postgres dùng `--repo supabase/agent-skills --path skills/supabase-postgres-best-practices`.
+3. Đọc đầy đủ SKILL.md, kiểm tra mọi references nội bộ; ghi source/revision và SHA-256 trong `installation.json` theo các skills hiện có. Đọc rules liên quan session/adapter và index/locking/connection để smoke review code hiện tại.
+4. Cập nhật registry và nghiệm thu [M19](../plans/m19-agent-skills-setup.md). Skill mới có thể được phát hiện từ lượt tiếp theo.
+
+Giữ nội dung upstream. Khi áp dụng, quy tắc FrameRelay ưu tiên: dùng pnpm; giữ auth/schema trong feature, validated server env, PostgreSQL local và Drizzle SQL migrations. Không chạy `drizzle-kit push`, tự thêm Redis/Supabase services/RLS hoặc thay cơ chế membership theo ví dụ skill.

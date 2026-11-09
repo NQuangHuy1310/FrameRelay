@@ -5,12 +5,26 @@
 - Màu semantic: nền `#f7f8fa`, surface trắng, text `#172c39`, text phụ `#566773`, primary xanh rêu `#174d45` với chữ trắng, focus `#28796c`, border `#dce3e5`. Tokens tại `src/app/globals.css` là nguồn triển khai.
 - Font Be Vietnam Pro 400/600 có Latin và Vietnamese, đóng gói qua `@fontsource`; icon Lucide SVG local.
 - Spacing 4/8px; panel 20–34px; sidebar desktop, header gọn ở màn hình nhỏ; content linh hoạt, không scroll ngang toàn trang.
-- Heading 26–36px; nội dung 12–16px; nhãn phụ 10–11px. Không dùng màu làm dấu hiệu trạng thái duy nhất.
+- Heading trang nghiệp vụ 24px; heading giới thiệu 26–36px; nội dung 12–16px; nhãn phụ 10–11px. Không dùng màu làm dấu hiệu trạng thái duy nhất.
 - Focus 3px; có skip link tới main; control chính tối thiểu 44px. Tôn trọng reduced motion và không chuyển động trang trí.
 - Có loading, error kèm retry và empty state thật. Không có số liệu/project/user giả, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
 - Matrix sau này chỉ cuộn ngang trong vùng bảng; kiểm tra keyboard/editor với dữ liệu gần thực tế trước triển khai toàn bộ.
 
 Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard, local assets và hydration bằng browser smoke. Chưa cung cấp bộ chuyển dark mode trong foundation.
+
+## Header và bố cục trang nghiệp vụ
+
+- [PageLayout](../../src/shared/components/templates/page-layout.tsx) nhận header/children và className để giới hạn chiều rộng theo màn hình, giữ khoảng cách dọc 24px. Không tạo thêm main hoặc quản lý bố cục cột của feature.
+- [PageHeader](../../src/shared/components/molecules/page-header.tsx) render một h1 24px, hỗ trợ mô tả và slots navigation/metadata/actions. Tiêu đề dài được xuống dòng; actions chuyển hàng trên màn hình nhỏ. Không dùng nhãn viết hoa lặp hoặc đưa thông tin transport/lưu trữ vào tiêu đề sản phẩm.
+- Header của Inbox/Notifications nằm ngoài panel; query/loading/error của nội dung vẫn do feature quản lý. Account dùng cùng header, giữ giới hạn chiều rộng và mục đóng/mở. Overview và đăng nhập giữ cách trình bày riêng.
+- Typography header dùng selector riêng `.page-header h1`, không cần ghi đè important. Shared nhận nội dung qua props, không suy ra từ pathname hoặc chứa quyền/session.
+
+## Loading trang và vùng nội dung
+
+- [PageLoading](../../src/shared/components/templates/page-loading.tsx) là fallback dùng chung cho route và trang chi tiết đang lấy dữ liệu. Biến thể `workspace` dùng PageLayout với skeleton tiêu đề gọn và hai panel; biến thể `form` dành cho cài đặt mật khẩu, theo chiều rộng form thật.
+- [ContentLoading](../../src/shared/components/molecules/content-loading.tsx) thay phần danh sách đang tải trong panel, giữ tiêu đề, bộ lọc và form đã sẵn sàng. Feature truyền nhãn tiếng Việt theo dữ liệu đang lấy; query/error/empty state vẫn do feature quản lý.
+- Trang hồ sơ dùng `hideLabel` để ẩn dòng chữ loading và spinner khỏi phần nhìn thấy, giữ thông báo `role="status"` cho trình đọc màn hình. Skeleton giữ nguyên.
+- Ghép `Skeleton` và `Spinner` hiện có, dùng semantic tokens và không hiển thị phần trăm tiến độ giả. Các hình khối được ẩn khỏi trình đọc màn hình; mỗi vùng tải có một thông báo `role="status"`. Quy tắc reduced motion toàn cục tắt animation khi người dùng yêu cầu.
 
 ## QC Matrix — quy tắc đã kiểm tra kỹ thuật
 
@@ -20,3 +34,32 @@ Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard,
 - Nhãn tiếng Việt dài được xuống dòng trong editor; viewport nhỏ hoặc CSS zoom > 1 dùng popup cố định trong viewport, tính kích thước theo zoom để giữ control/focus nhìn thấy được. Desktop thông thường popup bám ô. Đã kiểm tra 1440px, 375px, 390px (keyboard) và CSS zoom 200%; đây chưa thay kiểm tra browser zoom/thiết bị thật khi tích hợp M12.
 - Có loading, error/retry, empty mô phỏng trong prototype. Blur ra ngoài popup commit theo AG Grid; Escape hủy trước khi chuyển vùng nếu cần. Thay vùng đóng editor còn mở và focus ô đầu khi grid sẵn sàng; dữ liệu đã commit trong phiên bộ nhớ vẫn giữ khi quay lại vùng, refresh xóa. Fixture không được dùng trên route sản phẩm.
 - M12 dùng [contract đọc vùng](matrix-region-contract.md): mặc định 100 frame, tối đa 200 frame và 50 Track/lần tải. Không áp giới hạn tổng Track/frame của Job từ giới hạn UI. Việc đọc DB, kiểm tra quyền và lưu/revision phải được bổ sung khi tích hợp thật.
+
+## Atomic Design — quy ước đã chốt 2026-11-09
+
+Chỉ áp dụng Atomic Design cho UI tự viết, trung lập domain trong `src/shared/components`. UI nghiệp vụ giữ tại `src/features/<feature>/components`, tổ chức theo trách nhiệm của feature; không chia thư mục `atoms`, `molecules`, `organisms`, `templates` hoặc `pages` trong feature. Component nghiệp vụ không chuyển sang shared chỉ để phân cấp atomic.
+
+| Cấp | Trách nhiệm | Vị trí khi phát sinh component mới |
+| --- | --- | --- |
+| Atoms | Thành phần nhỏ dùng chung như nhãn hoặc icon | `src/shared/components/atoms/` |
+| Molecules | Nhóm nhỏ dùng chung có một chức năng, như trường nhập kèm nhãn/lỗi | `src/shared/components/molecules/` |
+| Organisms | Khối UI hoàn chỉnh dùng chung, trung lập domain | `src/shared/components/organisms/` |
+| Templates | Bố cục dùng chung nhận nội dung qua props/slots | `src/shared/components/templates/` |
+
+Màn hình và form nghiệp vụ nằm trong `src/features/<feature>/components`, ví dụ `group-page.tsx`, `user-dropdown.tsx` và `change-password-form.tsx`. `src/app/**/page.tsx` vẫn là route adapter mỏng; không tạo cấp Pages trong shared.
+
+### Bộ nền shadcn/ui
+
+- Component do CLI sinh giữ tại [shared UI](../../src/shared/components/ui), theo aliases trong [components.json](../../components.json), style `base-nova`, primitive Base UI. Đây là lớp nền tái sử dụng cho các cấp atomic; một file compound như Dialog/Sidebar có thể chứa nhiều cấp, không ép tất cả thành atom hay tách nhỏ code generated.
+- Bộ nền đã cài đủ 64 module có file trong registry `base-nova` ngày 2026-11-09, gồm Sonner được thêm riêng do `--all` bỏ qua. Mục `form` trong registry không có file; form dùng React Hook Form/Zod hiện có cùng Field.
+- Hook do registry sinh thuộc `shared/hooks`, helper thuộc `shared/lib`. Giữ cấu trúc upstream để cập nhật thuận tiện; không tạo wrapper chỉ để đổi tên hay đủ cấp atomic.
+- Cài bộ component bằng `pnpm exec shadcn add --all --yes` với CLI đã khóa trong dự án. Phạm vi gồm các component CLI hỗ trợ cho style hiện tại, không gồm blocks/demo/registry bên thứ ba. Data Table, Date Picker và Typography trên trang hướng dẫn có thể là công thức ghép, không mặc định có file riêng do CLI sinh.
+- Base UI dùng `render` cho composition khi component hỗ trợ; kiểm tra API thực tế, không áp `asChild` của Radix. Import trực tiếp từng module, ví dụ `@/shared/components/ui/button`; không tạo barrel gom cả bộ UI hoặc import mọi component vào layout.
+- Bản generated có thể giữ copy upstream. Khi đưa vào sản phẩm, dùng nhãn tiếng Việt, trạng thái loading/error/empty thật, keyboard/focus và kích thước control theo quy tắc phía trên. Có sẵn Chart/Table không thay AG Grid Community của QC Matrix; không tự nối provider/toast/sidebar vào ứng dụng chỉ vì đã cài.
+
+### Ranh giới và cách áp dụng dần
+
+- Trong shared, chiều ghép UI: templates/organisms → molecules → atoms/UI nền. Component cấp thấp không import cấp cao; cấu trúc atomic không thay chiều phụ thuộc `app → features → shared`.
+- Shared không chứa session, quyền hoặc workflow feature. Template nhận slots; query/mutation nằm trong hook/container của feature, validation/authorization vẫn ở server. Không deep-import component private giữa các feature.
+- Server Components là mặc định, chỉ thêm `"use client"` ở ranh giới tương tác. Atomic level không quyết định component chạy phía nào.
+- Chỉ tạo thư mục cấp atomic khi có component thật. UI shared có trước quy ước này (gồm `shared/components/layout/app-shell.tsx`) giữ vị trí hiện tại cho đến khi refactor màn hình liên quan; khi di chuyển phải sửa imports/tài liệu và kiểm tra hồi quy. Lần cài bộ nền này chưa phải đợt chuyển toàn bộ UI hiện hữu.

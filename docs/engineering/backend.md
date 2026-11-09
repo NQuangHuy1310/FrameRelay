@@ -6,7 +6,7 @@
 
 Better Auth email/password dùng schema feature và Drizzle adapter có transaction. Route auth chỉ là adapter; session được xác minh bằng API thư viện và DB, cookie cache tắt. Mật khẩu 12–128 ký tự. Không có OAuth, xác minh email hoặc reset qua email trong MVP local.
 
-Người dùng đăng ký tại `/login`. `/account` và routes groups kiểm tra session sau Suspense, chuyển tới `/login` nếu vô danh. Logout gọi Better Auth rồi xóa Query cache phía client. Không truyền session token hoặc password hash vào UI.
+Người dùng đăng ký tại `/login`. `/account` và routes groups kiểm tra session sau Suspense, chuyển tới `/login` nếu vô danh. Logout gọi Better Auth rồi xóa Query cache phía client. Không truyền session token hoặc password hash vào UI. Menu tài khoản trong sidebar dẫn tới `/account/password`; route kiểm tra session, form gọi API `changePassword` của Better Auth với mật khẩu hiện tại và `revokeOtherSessions: true`. Thư viện xác minh mật khẩu hiện tại, áp độ dài 12–128 ký tự, cập nhật hash và thu hồi các phiên khác trong transaction adapter; không có endpoint đổi mật khẩu tự viết.
 
 Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migration. Cấp `SEED_ACCOUNTS_JSON` qua môi trường với mảng object `{name,email,password}` từ nguồn local an toàn; không ghi credentials vào Git hoặc shell history. Script hash bằng API Better Auth, giữ nguyên tài khoản đã có email, không reset mật khẩu và chỉ in trạng thái chung. Seed không tự cấp membership.
 

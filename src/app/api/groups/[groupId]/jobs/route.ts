@@ -10,5 +10,11 @@ export function GET(request: Request, context: Context) {
 }
 
 export function POST(request: Request, context: Context) {
-  return respond(async () => createJob(request.headers, (await context.params).groupId, await readMutation(request)));
+  return respond(async () =>
+    createJob(
+      request.headers,
+      (await context.params).groupId,
+      await readMutation(request),
+    ),
+  );
 }

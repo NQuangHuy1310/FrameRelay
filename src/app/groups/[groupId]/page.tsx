@@ -1,3 +1,4 @@
+import { PageLoading } from "@/shared/components/templates/page-loading";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,12 +8,16 @@ import { groupIdSchema } from "@/features/groups/schemas";
 import { notFound } from "next/navigation";
 
 async function Content({ params }: PageProps<"/groups/[groupId]">) {
-  if (!await getSession(await headers())) redirect("/login");
+  if (!(await getSession(await headers()))) redirect("/login");
   const id = groupIdSchema.safeParse((await params).groupId);
   if (!id.success) notFound();
   return <GroupWorkspace groupId={id.data} />;
 }
 
 export default function Page(props: PageProps<"/groups/[groupId]">) {
-  return <Suspense fallback={<p role="status">Đang tải nhóm…</p>}><Content {...props} /></Suspense>;
+  return (
+    <Suspense fallback={<PageLoading label="Đang tải nhóm…" />}>
+      <Content {...props} />
+    </Suspense>
+  );
 }

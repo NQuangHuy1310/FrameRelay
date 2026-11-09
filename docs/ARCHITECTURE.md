@@ -26,7 +26,13 @@ src/
   shared/
     components/
       layout/app-shell.tsx      # Khung điều hướng dùng chung
-      ui/button.tsx             # shadcn Button
+      templates/page-layout.tsx # Bố cục nội dung trang nhận header/children
+      templates/page-loading.tsx # Skeleton trang workspace/form
+      molecules/page-header.tsx # Tiêu đề, mô tả, điều hướng và actions trung lập domain
+      molecules/content-loading.tsx # Loading vùng nội dung, không phụ thuộc query
+      ui/                       # Bộ component shadcn base-nova (Base UI)
+    hooks/                      # Hook viewport và code highlighting của UI
+    lib/highlighter.tsx         # Shiki tải language theo nhu cầu
     providers/query-provider.tsx
     config/env-schema.ts        # Zod schema thuần, dùng được trong unit tests
     lib/utils.ts                # cn helper
@@ -36,7 +42,7 @@ src/
       db/schema.ts              # Bảng kiểm chứng hạ tầng
 ```
 
-Schema path được khai báo trong [drizzle.config.ts](../drizzle.config.ts). [components.json](../components.json) chỉ shadcn tới aliases shared. [Vitest config](../vitest.config.mts) phát hiện unit tests foundation cùng `*.test.ts` dưới features/shared. [Playwright config](../playwright.config.ts) quản lý browser journeys ở tests/e2e.
+Schema path được khai báo trong [drizzle.config.ts](../drizzle.config.ts). [components.json](../components.json) chỉ shadcn tới aliases shared. Bộ component gốc nằm ở [shared UI](../src/shared/components/ui), hook ở [shared hooks](../src/shared/hooks), helper Shiki ở [highlighter](../src/shared/lib/highlighter.tsx). [Quy ước Atomic Design](engineering/design-system.md#atomic-design--quy-ước-đã-chốt-2026-11-09) chỉ áp dụng cho component tự viết, trung lập domain trong `src/shared/components`; UI nghiệp vụ giữ cấu trúc theo trách nhiệm tại `src/features/<feature>/components`, không chia cấp atomic; các màn hình hiện hữu và AppShell vẫn ở vị trí đang mô tả trong bản đồ. [Vitest config](../vitest.config.mts) phát hiện unit tests foundation cùng `*.test.ts` dưới features/shared. [Playwright config](../playwright.config.ts) quản lý browser journeys ở tests/e2e.
 
 ## Luồng render và truy cập dữ liệu
 
@@ -59,15 +65,21 @@ flowchart TD
   DB --> PG[(PostgreSQL)]
 ```
 
-[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền account slot từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) giới thiệu khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền slot điều hướng theo session từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. AppShell ghép các primitive từ `ui/sidebar.tsx` qua SidebarProvider: sidebar cố định trên desktop, mở dạng Sheet trên màn hình nhỏ; header nằm ngoài vùng cuộn `.workspace-content` chứa main và footer. AppShell vẫn là Server Component, nhận nội dung và account qua slots. Slot account chứa menu theo session và khối tài khoản ở cuối sidebar. Session navigation tạo mảng liên kết; [SidebarNavigation](../src/shared/components/molecules/sidebar-navigation.tsx) render bằng `map`, đánh dấu route active và đóng Sheet khi chọn liên kết trên mobile. [SidebarSkeleton](../src/shared/components/layout/sidebar-skeleton.tsx) thay nội dung khi session đang tải. Topbar chỉ chứa nút bật/tắt sidebar. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) giới thiệu khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
 
 [getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; được instrumentation gọi trước khi server Node nhận request. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
+
+## Bố cục trang nghiệp vụ
+
+[PageLayout](../src/shared/components/templates/page-layout.tsx) nhận header và children, chuẩn hóa khoảng cách nội dung mà không tạo main lồng nhau. [PageHeader](../src/shared/components/molecules/page-header.tsx) có title và các slot description/navigation/metadata/actions; tiêu đề nghiệp vụ 24px có selector riêng trong global stylesheet. Cả hai không khai báo use client, không đọc session hay dữ liệu nghiệp vụ; khi import từ feature client, chúng thuộc cây client của feature đó.
+
+Các màn hình Groups, Group, Job, Submission, Inbox, Notifications và Account dùng cấu trúc này. Feature tiếp tục sở hữu query, nội dung và quyền hiển thị; Inbox/Notifications đặt header ngoài panel. Account giữ giới hạn chiều rộng và hai mục đóng/mở. Overview và đăng nhập giữ bố cục riêng. [PageLoading](../src/shared/components/templates/page-loading.tsx) dùng PageLayout cho biến thể workspace và skeleton tiêu đề gọn. Routes và AppShell không thay đổi trách nhiệm.
 
 ## Ranh giới module
 
 Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) import UI shared bằng module cụ thể; không có barrel trộn server/client.
 
-[DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); styling hiện chưa tách theo feature.
+[DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); auth dùng Tailwind trong các component bọc [AccountSection](../src/features/auth/components/account-section.tsx), [AuthFormLayout](../src/features/auth/components/auth-form-layout.tsx) và `AuthFormActions`; nội dung truyền qua children, không có stylesheet riêng.
 
 ## Contracts và invariants đang thực thi
 
@@ -100,7 +112,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 
 [Auth route](../src/app/api/auth/[...all]/route.ts) chuyển GET/POST cho Better Auth; đăng ký email/password local được bật, mật khẩu 12–128 ký tự. Session lưu DB, cookie cache tắt; [session contract](../src/features/auth/server/session.ts) kiểm tra qua API thư viện, không tự giải mã token. [Instrumentation](../src/instrumentation.ts) validate cấu hình trước khi server Node nhận request. Factory/auth/session đều có `server-only`; schema CLI thuần không đọc env. Không có OAuth/email delivery hoặc role global.
 
-[Form tài khoản](../src/features/auth/components/auth-form.tsx) dùng React Hook Form/Zod và Better Auth client, có lỗi theo trường, trạng thái pending và lỗi kết nối. [Trang account](../src/app/account/page.tsx) đọc session sau Suspense và chỉ đưa tên/email vào UI; không truyền session token xuống client. Login/logout xóa TanStack Query cache để tránh giữ dữ liệu tài khoản trước; điều hướng bằng Next router và refresh. [Seed](../scripts/seed-accounts.mts) nhận tài khoản từ env, không in credentials và không ghi đè tài khoản đã có.
+[Form tài khoản](../src/features/auth/components/auth-form.tsx) dùng [hook đăng nhập/đăng ký](../src/features/auth/hooks/use-authenticate.ts) với React Hook Form/Zod và Better Auth client, có lỗi theo trường, trạng thái pending và lỗi kết nối. Các form đăng nhập, hồ sơ và mật khẩu dùng chung [AuthField](../src/features/auth/components/auth-field.tsx) cho label/input/hint và vùng lỗi có chiều cao ổn định, cùng [AuthFeedback](../src/features/auth/components/auth-form-layout.tsx) cho thông báo kết quả; [AccountSection](../src/features/auth/components/account-section.tsx) sở hữu cấu trúc đóng/mở của hai khối account. [Trang account](../src/app/account/page.tsx) đọc session sau Suspense và chỉ đưa tên/email vào [màn hình hồ sơ](../src/features/auth/components/account-page.tsx); không truyền session token xuống client. [Form hồ sơ](../src/features/auth/components/profile-form.tsx) dùng React Hook Form/Zod, gọi Better Auth `updateUser` để sửa tên hiển thị qua session hiện tại; [hook validation server](../src/features/auth/server/profile-validation.ts) chuẩn hóa tên và giới hạn 1–100 ký tự. Lưu thành công refresh server để cập nhật sidebar; email đăng nhập chỉ đọc. Hồ sơ và đổi mật khẩu nằm trong hai mục `details/summary` đóng/mở độc lập tại `/account`; hồ sơ mở mặc định, mục mật khẩu mở sẵn khi query `section=password`. Login/logout xóa TanStack Query cache để tránh giữ dữ liệu tài khoản trước; điều hướng bằng Next router và refresh. [UserDropdown](../src/features/auth/components/user-dropdown.tsx) chỉ nhận tên/email, hiển thị avatar chữ cái và các mục thông tin cá nhân, đổi mật khẩu, đăng xuất; logout dùng [hook auth](../src/features/auth/hooks/use-sign-out.ts). [Route đổi mật khẩu cũ](../src/app/account/password/page.tsx) chuyển hướng tới `/account?section=password#password`; route account kiểm tra session trước khi render [form đổi mật khẩu](../src/features/auth/components/change-password-form.tsx). Form kiểm tra mật khẩu hiện tại, độ dài 12–128 ký tự và xác nhận trùng bằng Zod, gọi Better Auth `changePassword` với `revokeOtherSessions: true`; server thư viện xác minh mật khẩu và ghi mật khẩu/session trong transaction của adapter. [Seed](../scripts/seed-accounts.mts) nhận tài khoản từ env, không in credentials và không ghi đè tài khoản đã có.
 
 ## Groups và membership server
 

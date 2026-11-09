@@ -1,1 +1,5 @@
-export default function Loading() { return <div role="status" className="empty-panel">Đang tải không gian làm việc…</div>; }
+import { PageLoading } from "@/shared/components/templates/page-loading";
+
+export default function Loading() {
+  return <PageLoading />;
+}

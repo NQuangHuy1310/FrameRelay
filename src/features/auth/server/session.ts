@@ -3,7 +3,10 @@ import { RequestError } from "@/shared/server/errors";
 import { getAuth } from "./auth";
 
 export async function getSession(headers: Headers) {
-  return getAuth().api.getSession({ headers, query: { disableCookieCache: true } });
+  return getAuth().api.getSession({
+    headers,
+    query: { disableCookieCache: true },
+  });
 }
 
 export async function requireSession(headers: Headers) {

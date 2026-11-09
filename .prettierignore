@@ -1,0 +1,23 @@
+# Dependencies, generated files, and local artifacts
+node_modules/
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+backups/
+scratch/
+next-env.d.ts
+pnpm-lock.yaml
+
+# Secrets and local configuration
+.env*
+
+# Third-party skills, reference assets, and immutable migrations
+.agents/
+design/
+drizzle/
+
+# Keep documentation changes separate from source formatting
+**/*.md

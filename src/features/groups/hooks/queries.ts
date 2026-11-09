@@ -10,9 +10,15 @@ export const groupKeys = {
 };
 
 export function useGroups() {
-  return useQuery({ queryKey: groupKeys.all, queryFn: () => requestJson("/api/groups", z.array(groupSummarySchema)) });
+  return useQuery({
+    queryKey: groupKeys.all,
+    queryFn: () => requestJson("/api/groups", z.array(groupSummarySchema)),
+  });
 }
 
 export function useGroup(id: string) {
-  return useQuery({ queryKey: groupKeys.detail(id), queryFn: () => requestJson(`/api/groups/${id}`, groupDetailSchema) });
+  return useQuery({
+    queryKey: groupKeys.detail(id),
+    queryFn: () => requestJson(`/api/groups/${id}`, groupDetailSchema),
+  });
 }

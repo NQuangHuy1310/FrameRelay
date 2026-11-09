@@ -1,10 +1,66 @@
 import Link from "next/link";
-import { Layers3, LayoutGrid, ArrowUpRight } from "lucide-react";
-export function AppShell({ children, account }: { children: React.ReactNode; account?: React.ReactNode }) {
-  return <div className="app-shell"><a className="skip-link" href="#main">Đến nội dung chính</a>
-    <aside className="sidebar"><Link href="/" className="brand"><Layers3 aria-hidden="true" size={28}/><span>FrameRelay<span className="brand-caption">ANNOTATION + QC</span></span></Link>
-    <div className="nav-label">KHÔNG GIAN LÀM VIỆC</div><nav aria-label="Điều hướng chính"><Link href="/" className="nav-item"><LayoutGrid aria-hidden="true" size={18}/>Tổng quan</Link></nav>
-    <div className="sidebar-note"><span className="eyebrow">CÙNG MỘT NHỊP</span><p>Từ từng frame đến phản hồi rõ ràng.</p><ArrowUpRight aria-hidden="true" size={22}/></div></aside>
-    <div className="workspace"><header className="topbar"><span>Không gian làm việc <span aria-hidden="true">/</span> <strong>FrameRelay local</strong></span><div className="account-slot">{account}</div></header><main id="main" tabIndex={-1}>{children}</main><footer>FrameRelay <span>Annotation & QC collaboration</span></footer></div>
-  </div>;
+import { Layers3 } from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/shared/components/ui/sidebar";
+
+function AppSidebar({ account }: { account?: React.ReactNode }) {
+  return (
+    <Sidebar className="app-sidebar">
+      <SidebarHeader>
+        <Link href="/" className="brand">
+          <Layers3 aria-hidden="true" size={24} />
+          <span>
+            FrameRelay<span className="brand-caption">ANNOTATION + QC</span>
+          </span>
+        </Link>
+        <SidebarTrigger
+          className="sidebar-close md:hidden"
+          aria-label="Đóng điều hướng"
+        />
+      </SidebarHeader>
+      <SidebarContent>{account}</SidebarContent>
+    </Sidebar>
+  );
+}
+
+export function AppShell({
+  children,
+  account,
+}: {
+  children: React.ReactNode;
+  account?: React.ReactNode;
+}) {
+  return (
+    <SidebarProvider
+      className="app-shell"
+      style={
+        { "--sidebar-width": "var(--app-sidebar-width)" } as React.CSSProperties
+      }
+    >
+      <a className="skip-link" href="#main">
+        Đến nội dung chính
+      </a>
+      <AppSidebar account={account} />
+      <div className="workspace">
+        <header className="topbar">
+          <div className="workspace-heading">
+            <SidebarTrigger aria-label="Bật/tắt điều hướng" />
+          </div>
+        </header>
+        <div className="workspace-content">
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <footer>
+            FrameRelay <span>Annotation & QC collaboration</span>
+          </footer>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
 }

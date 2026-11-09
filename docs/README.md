@@ -47,6 +47,8 @@ Các kế hoạch đã hoàn tất: [M05 — cấu trúc feature-based](plans/m0
 
 Contract kỹ thuật Matrix: [đọc vùng và ô thưa](engineering/matrix-region-contract.md).
 
+Cấu hình sub-agent project-local: xem [quy trình agents](agents/README.md). Đợt bổ sung công cụ: [M19 — sub-agents và skills](plans/m19-agent-skills-setup.md).
+
 Kế hoạch MVP sau setup:
 
 - [M07 — Chốt contract nghiệp vụ MVP](plans/m07-product-contracts.md).
@@ -57,6 +59,11 @@ Kế hoạch MVP sau setup:
 - [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).
 - [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
 - [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
+- [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).
+- [M18 — Đồng bộ và tinh gọn UI auth](plans/m18-auth-ui-cleanup.md).
+- [M17 — Chỉnh sửa thông tin cá nhân](plans/m17-account-profile.md) (yêu cầu tài khoản bổ sung).
+- [M16 — Sidebar và menu tài khoản](plans/m16-sidebar-account.md) (yêu cầu UI bổ sung).
+- [M15 — Bộ component shadcn/ui và Atomic Design](plans/m15-ui-foundation.md) (yêu cầu UI bổ sung).
 
 Hồ sơ foundation ban đầu gồm [kế hoạch setup](archive/setup/Development-Setup-Plan.md) và [báo cáo nghiệm thu](archive/setup/setup-report.md); đọc để tra cứu lịch sử, không dùng làm chỉ dẫn lặp lại setup.
 

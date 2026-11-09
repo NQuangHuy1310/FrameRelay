@@ -3,16 +3,26 @@ import type { CustomCellEditorProps } from "ag-grid-react";
 import type { CellResult } from "../region-contract";
 import type { ErrorCodeOption } from "../matrix-types";
 
-type EditorProps = CustomCellEditorProps<unknown, CellResult> & { catalog: ErrorCodeOption[] };
+type EditorProps = CustomCellEditorProps<unknown, CellResult> & {
+  catalog: ErrorCodeOption[];
+};
 
-function handleEditorKey(props: EditorProps, event: KeyboardEvent<HTMLFieldSetElement>) {
+function handleEditorKey(
+  props: EditorProps,
+  event: KeyboardEvent<HTMLFieldSetElement>,
+) {
   event.stopPropagation();
   if (event.nativeEvent.isComposing) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
-    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>("input, button")];
+    const controls = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>("input, button"),
+    ];
     const index = controls.indexOf(event.target as HTMLElement);
-    controls[(index + (event.key === "ArrowDown" ? 1 : -1) + controls.length) % controls.length]?.focus();
+    controls[
+      (index + (event.key === "ArrowDown" ? 1 : -1) + controls.length) %
+        controls.length
+    ]?.focus();
     return;
   }
   if (!["Enter", "Escape", "Tab"].includes(event.key)) return;
@@ -26,7 +36,11 @@ function handleEditorKey(props: EditorProps, event: KeyboardEvent<HTMLFieldSetEl
   }
   const target = props.api.getFocusedCell();
   requestAnimationFrame(() => {
-    if (target && !props.api.isDestroyed() && !props.api.getEditingCells().length) {
+    if (
+      target &&
+      !props.api.isDestroyed() &&
+      !props.api.getEditingCells().length
+    ) {
       props.api.setFocusedCell(target.rowIndex, target.column);
     }
   });
@@ -34,27 +48,48 @@ function handleEditorKey(props: EditorProps, event: KeyboardEvent<HTMLFieldSetEl
 
 export function ErrorCodeEditor(props: EditorProps) {
   const first = useRef<HTMLInputElement>(null);
-  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    first.current?.focus({ preventScroll: true });
+  }, []);
   const codes = props.value?.errorCodes ?? [];
   function toggle(code: string) {
-    props.onValueChange({ review: "reviewed", errorCodes: codes.includes(code)
-      ? codes.filter((item) => item !== code) : [...codes, code] });
+    props.onValueChange({
+      review: "reviewed",
+      errorCodes: codes.includes(code)
+        ? codes.filter((item) => item !== code)
+        : [...codes, code],
+    });
   }
   return (
-    <fieldset className="matrix-editor" onKeyDown={(event) => handleEditorKey(props, event)}>
+    <fieldset
+      className="matrix-editor"
+      onKeyDown={(event) => handleEditorKey(props, event)}
+    >
       <legend>Mã lỗi · bản nháp</legend>
-      <p>↑/↓ chọn mục · Space bật/tắt · Enter lưu · Esc hủy · Tab lưu và sang ô</p>
+      <p>
+        ↑/↓ chọn mục · Space bật/tắt · Enter lưu · Esc hủy · Tab lưu và sang ô
+      </p>
       {props.catalog.map((item, index) => (
         <label key={item.code}>
-          <input ref={index === 0 ? first : undefined} type="checkbox" checked={codes.includes(item.code)}
-            onChange={() => toggle(item.code)} />
-          <span><strong>{item.code}</strong> — {item.label}</span>
+          <input
+            ref={index === 0 ? first : undefined}
+            type="checkbox"
+            checked={codes.includes(item.code)}
+            onChange={() => toggle(item.code)}
+          />
+          <span>
+            <strong>{item.code}</strong> — {item.label}
+          </span>
         </label>
       ))}
-      <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => {
-        props.onValueChange({ review: "reviewed", errorCodes: [] });
-        first.current?.focus({ preventScroll: true });
-      }}>
+      <button
+        type="button"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          props.onValueChange({ review: "reviewed", errorCodes: [] });
+          first.current?.focus({ preventScroll: true });
+        }}
+      >
         Đã QC không lỗi (bản nháp)
       </button>
     </fieldset>

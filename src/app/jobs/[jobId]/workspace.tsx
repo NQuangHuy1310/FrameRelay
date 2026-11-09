@@ -6,8 +6,10 @@ import { SubmissionForm } from "@/features/submissions/components/submission-for
 
 export function JobWorkspace({ jobId }: { jobId: string }) {
   const query = useJob(jobId);
-  return <JobPage jobId={jobId}>
-    {query.data?.isAnnotator ? <SubmissionForm jobId={jobId} /> : null}
-    {query.data ? <SubmissionHistory jobId={jobId} /> : null}
-  </JobPage>;
+  return (
+    <JobPage jobId={jobId}>
+      {query.data?.isAnnotator ? <SubmissionForm jobId={jobId} /> : null}
+      {query.data ? <SubmissionHistory jobId={jobId} /> : null}
+    </JobPage>
+  );
 }

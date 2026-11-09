@@ -1,16 +1,18 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/shared/components/ui/button";
 import { authClient } from "../client";
 
-export function LogoutButton() {
+export function useSignOut() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  async function logout() {
+
+  async function signOut() {
+    if (pending) return;
     setPending(true);
     setError("");
     try {
@@ -24,8 +26,6 @@ export function LogoutButton() {
       setPending(false);
     }
   }
-  return <div>
-    <Button variant="outline" onClick={logout} disabled={pending}>{pending ? "Đang đăng xuất…" : "Đăng xuất"}</Button>
-    {error ? <p role="alert" className="field-error">{error}</p> : null}
-  </div>;
+
+  return { signOut, pending, error };
 }

@@ -1,21 +1,32 @@
+import { PageLoading } from "@/shared/components/templates/page-loading";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/features/auth/server/session";
-import Link from "next/link";
+import { AccountPage as AccountContent } from "@/features/auth/components/account-page";
 
-async function Account() {
+type AccountProps = { searchParams: Promise<{ section?: string | string[] }> };
+
+async function Account({ searchParams }: AccountProps) {
   const session = await getSession(await headers());
   if (!session) redirect("/login");
-  return <section className="form-panel">
-    <p className="eyebrow">PHIÊN ĐĂNG NHẬP</p>
-    <h1>Tài khoản của bạn</h1>
-    <p>{session.user.name}</p>
-    <p>{session.user.email}</p>
-    <Link className="record-link" href="/groups">Mở nhóm của bạn</Link>
-  </section>;
+  const { section } = await searchParams;
+  return (
+    <AccountContent
+      user={{ name: session.user.name, email: session.user.email }}
+      passwordOpen={section === "password"}
+    />
+  );
 }
 
-export default function AccountPage() {
-  return <Suspense fallback={<p role="status">Đang kiểm tra phiên đăng nhập…</p>}><Account /></Suspense>;
+export default function AccountPage({ searchParams }: AccountProps) {
+  return (
+    <Suspense
+      fallback={
+        <PageLoading hideLabel label="Đang kiểm tra phiên đăng nhập…" />
+      }
+    >
+      <Account searchParams={searchParams} />
+    </Suspense>
+  );
 }
