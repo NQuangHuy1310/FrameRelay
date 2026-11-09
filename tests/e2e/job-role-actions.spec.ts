@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { watchFrameUpdates } from "./matrix-render-assertions";
+import { checkActivityFeed } from "./activity-assertions";
 import { register } from "./auth-actions";
 import { cleanupWorkflow } from "./workflow-actions";
 
@@ -159,6 +161,10 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     await expect(
       page.getByRole("gridcell", { name: "1", exact: true }),
     ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath("matrix-header.png"),
+      animations: "disabled",
+    });
     await checkInfiniteRows(page);
     const toolbar = page.locator(".job-matrix-toolbar");
     await expect(
@@ -176,9 +182,11 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       .focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    await expect(page.locator('[data-slot="tooltip-content"]')).toContainText(
-      "Ngưỡng gửi QC",
-    );
+    await expect(
+      page
+        .locator('[data-slot="tooltip-content"]')
+        .filter({ hasText: /^Ngưỡng gửi QC$/ }),
+    ).toContainText("Ngưỡng gửi QC");
     await page
       .getByRole("button", { name: "Ngưỡng gửi QC", exact: true })
       .click();
@@ -208,19 +216,27 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     ).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(0);
     await annotator.goto(url);
+    const checkFramesUnchanged = await watchFrameUpdates(
+      annotator,
+      tracks[0].id,
+    );
     await annotator
-      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 1", exact: true })
+      .locator(`.ag-row[row-id="${tracks[0].id}"] [col-id="2"]`)
       .click();
     await expect(
       annotator.getByText("1 ID đã Done chờ gửi", { exact: false }),
     ).toBeVisible();
+    await expect(
+      annotator.locator(`.ag-row[row-id="${tracks[0].id}"] [col-id="2"]`),
+    ).toHaveText("✓");
+    await checkFramesUnchanged();
     await qc.goto(url);
     const cell = (current: Page) =>
       current.locator(`.ag-row[row-id="${tracks[0].id}"] [col-id="2"]`);
     await cell(qc).click();
     await expect(qc.locator(".matrix-editor")).toHaveCount(0);
     await annotator
-      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 2", exact: true })
+      .locator(`.ag-row[row-id="${tracks[1].id}"] [col-id="2"]`)
       .click();
     await expect(
       annotator.getByText("0 ID đã Done chờ gửi", { exact: false }),
@@ -273,17 +289,52 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     await expect(page.locator(".matrix-editor")).toHaveCount(0);
     await annotator.reload();
     await annotator
-      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 3", exact: true })
+      .locator(`.ag-row[row-id="${tracks[2].id}"] [col-id="2"]`)
       .click();
     await expect(
       annotator.getByText("1 ID đã Done chờ gửi", { exact: false }),
     ).toBeVisible();
-    await annotator
-      .getByRole("button", { name: "Gửi các ID đã Done", exact: true })
-      .click();
+    const send = annotator.locator(".job-matrix-toolbar").getByRole("button", {
+      name: "Gửi QC các ID đã Done",
+      exact: true,
+    });
+    await expect(send).toBeInViewport();
+    await expect(send).toContainText("Gửi QC");
+    await expect(send).toContainText("1");
+    let releaseSend!: () => void;
+    const sendGate = new Promise<void>((resolve) => {
+      releaseSend = resolve;
+    });
+    const sendRoute = `**/api/jobs/${jobId}/send-completed`;
+    await annotator.route(sendRoute, async (route) => {
+      await sendGate;
+      await route.continue();
+    });
+    const gridBounds = await annotator
+      .locator(".job-matrix-table")
+      .boundingBox();
+    try {
+      await send.click();
+      await expect(send).toHaveAttribute("aria-busy", "true");
+      await expect(
+        annotator.getByText("Đang lưu thay đổi…", { exact: true }),
+      ).toHaveCount(0);
+      expect(
+        await annotator.locator(".job-matrix-table").boundingBox(),
+      ).toEqual(gridBounds);
+    } finally {
+      releaseSend();
+    }
     await expect(
       annotator.getByText("0 ID đã Done chờ gửi", { exact: false }),
     ).toBeVisible();
+    await annotator.unroute(sendRoute);
+    await expect(
+      annotator.getByText("Đã lưu thay đổi.", { exact: true }),
+    ).toHaveCount(0);
+    await expect(annotator.locator(".job-matrix > :last-child")).toHaveClass(
+      "job-matrix-table",
+    );
     await annotator.screenshot({
       path: testInfo.outputPath("completion-column.png"),
       animations: "disabled",
@@ -296,14 +347,15 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       exact: true,
     });
     await expect(
-      history.getByText("Annotator ID · Hoàn thành ID", { exact: true }),
+      history.locator("li").filter({ hasText: "Cập nhật tiến độ ID" }),
     ).toHaveCount(3);
     await expect(
-      history.getByText("QC ID · Xác nhận đã sửa", { exact: true }),
+      history.getByText("Xác nhận đã sửa", { exact: true }),
     ).toBeVisible();
     await expect(
       history.getByText("K, P → K, P · QC đã xác nhận sửa", { exact: true }),
     ).toBeVisible();
+    await checkActivityFeed(page, jobId);
     await page.keyboard.press("Escape");
     await expect(history).toBeHidden();
     await expect(page.getByRole("checkbox")).toHaveCount(0);

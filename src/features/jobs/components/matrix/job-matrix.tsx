@@ -6,12 +6,11 @@ import { useJobMatrix } from "../../hooks/use-job-matrix";
 import { QueryError } from "@/shared/components/molecules/query-error";
 import type { JobDetails } from "../../schemas";
 import "./job-matrix.css";
-import { jobCompletionColumns } from "./job-completion-column";
+import { useJobCompletionColumns } from "./job-completion-column";
 import { JobMatrixLoadStatus } from "./job-matrix-load-status";
-import { JobMatrixActions } from "./actions/job-matrix-actions";
+import { JobMatrixStatus } from "./actions/job-matrix-status";
 import { JobMatrixToolbar } from "./toolbar/job-matrix-toolbar";
 
-import { JobMatrixTools } from "./toolbar/job-matrix-tools";
 import { JobMatrixSummary } from "./toolbar/job-matrix-summary";
 
 const Grid = dynamic(
@@ -27,20 +26,21 @@ const Grid = dynamic(
 
 export function JobMatrix({ job }: { job: JobDetails["job"] }) {
   const matrix = useJobMatrix(job);
-  const { query, rows, start, end, onFrame, onReady, onCommit, onFocusCell } =
-    matrix;
+  const completionColumns = useJobCompletionColumns(matrix);
+  const { query, rows, start, end, onReady, onCommit, onFocusCell } = matrix;
   return (
     <section className="job-matrix" aria-label="Bảng thông tin Job">
       <JobMatrixToolbar
-        actions={<JobMatrixTools matrix={matrix} jobId={job.id} />}
-        information={<JobMatrixSummary matrix={matrix} />}
-        start={start}
-        end={end}
+        matrix={matrix}
+        information={
+          <>
+            <JobMatrixSummary matrix={matrix} />
+            <JobMatrixLoadStatus matrix={matrix} />
+          </>
+        }
         job={job}
-        loaded={rows.length}
-        catalog={query.data?.catalog ?? []}
-        onFrame={onFrame}
       />
+      <JobMatrixStatus matrix={matrix} />
       {query.isPending ? <ContentLoading label="Đang tải Track…" /> : null}
       {query.error ? (
         <QueryError
@@ -59,17 +59,24 @@ export function JobMatrix({ job }: { job: JobDetails["job"] }) {
             presentation="spreadsheet"
             persisted
             hideClass
-            trailingColumns={jobCompletionColumns(matrix)}
+            trailingColumns={completionColumns}
             readOnly={!query.data.isQc || matrix.busy}
             onFocusCell={onFocusCell}
+            onActivateCell={
+              query.data.isAnnotator
+                ? (trackId, frame) => {
+                    if (matrix.busy && !matrix.annotationPending) return;
+                    if (matrix.feedback) matrix.dismiss();
+                    matrix.toggleAnnotation(trackId, frame);
+                  }
+                : undefined
+            }
             onReady={onReady}
             onLoadMore={matrix.loadMore}
             onCommit={onCommit}
           />
         </div>
       ) : null}
-      <JobMatrixLoadStatus matrix={matrix} />
-      <JobMatrixActions matrix={matrix} />
     </section>
   );
 }

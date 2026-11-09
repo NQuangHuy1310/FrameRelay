@@ -7,6 +7,7 @@ import { RequestError } from "@/shared/server/errors";
 import { createTrackSchema, trackPageQuerySchema } from "../schemas";
 import { normalizeRanges } from "../ranges";
 import { getJobAccess, readJobAccess } from "./access";
+import { recordActivity } from "@/features/activity/server/write-contract";
 import { jobs, tracks, trackRanges } from "./schema";
 
 export async function createTrack(
@@ -39,6 +40,19 @@ export async function createTrack(
         "Range của Track phải nằm trong giới hạn Job.",
       );
     }
+    if (
+      access.job.objectCount &&
+      /^\d+$/.test(values.trackKey) &&
+      Number(values.trackKey) > access.job.objectCount
+    ) {
+      const key = Number(values.trackKey);
+      if (key !== access.job.objectCount + 1 || key > 2147483647)
+        throw new RequestError(
+          409,
+          "ID số phải nối tiếp số lượng hiện tại. Hãy tải lại Job.",
+        );
+      await tx.update(jobs).set({ objectCount: key }).where(eq(jobs.id, jobId));
+    }
     const [track] = await tx
       .insert(tracks)
       .values({ jobId, trackKey: values.trackKey, className: values.className })
@@ -52,6 +66,15 @@ export async function createTrack(
         frameEnd: range.end,
       })),
     );
+    await recordActivity(tx, {
+      groupId: access.job.groupId,
+      jobId,
+      actorId: user.id,
+      subjectId: track.id,
+      action: "track.created",
+      before: null,
+      after: { trackKey: track.trackKey, ranges },
+    });
     return { ...track, ranges };
   });
 }

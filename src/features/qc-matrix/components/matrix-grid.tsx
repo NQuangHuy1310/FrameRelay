@@ -16,20 +16,34 @@ import { matrixColumns } from "../matrix-columns";
 import "./matrix.css";
 
 const modules = [AllCommunityModule];
+const defaultColDef: ColDef<MatrixRow> = {
+  sortable: false,
+  resizable: true,
+  suppressMovable: true,
+};
+const getRowId = ({ data }: { data: MatrixRow }) => data.id;
 const theme = themeQuartz.withParams({
   fontFamily: '"Be Vietnam Pro", sans-serif',
   fontSize: 13,
   rowHeight: 44,
   headerHeight: 44,
-  accentColor: "#174d45",
+  accentColor: "var(--ring)",
+  backgroundColor: "var(--card)",
+  foregroundColor: "var(--foreground)",
+  chromeBackgroundColor: "var(--muted)",
+  borderColor: "var(--border)",
+  browserColorScheme: "inherit",
 });
 const spreadsheetTheme = theme.withParams({
   rowHeight: 34,
   cellHorizontalPadding: 6,
   headerHeight: 40,
-  headerBackgroundColor: "#24577f",
-  headerTextColor: "#ffffff",
-  borderColor: "#dce3e5",
+  headerBackgroundColor: "var(--matrix-header)",
+  headerTextColor: "var(--matrix-header-text)",
+  headerColumnBorder: { color: "#ffffff40" },
+  headerColumnBorderHeight: "100%",
+  headerColumnResizeHandleColor: "transparent",
+  borderColor: "var(--border)",
   columnBorder: true,
   rowBorder: true,
 });
@@ -45,6 +59,7 @@ type Props = {
   persisted?: boolean;
   hideClass?: boolean;
   trailingColumns?: ColDef<MatrixRow>[];
+  onActivateCell?: (trackId: string, frame: number) => void;
   onFocusCell?: (trackId: string, frame: number | null) => void;
   onCommit?: (track: string, frame: string, result: CellResult) => void;
   onLoadMore?: () => void;
@@ -62,6 +77,7 @@ export function MatrixGrid({
   allowAbsentDrafts = false,
   persisted = false,
   onFocusCell,
+  onActivateCell,
   hideClass = false,
   trailingColumns,
   onLoadMore,
@@ -107,6 +123,7 @@ export function MatrixGrid({
         theme={presentation === "spreadsheet" ? spreadsheetTheme : theme}
         rowData={rows}
         rowBuffer={5}
+        animateRows={false}
         suppressRowVirtualisation={false}
         suppressColumnVirtualisation={false}
         onViewportChanged={loading.checkViewport}
@@ -116,8 +133,24 @@ export function MatrixGrid({
         readOnlyEdit={persisted}
         onCellClicked={({ data, column }) => {
           const id = column.getColId();
-          if (data)
+          if (data) {
             onFocusCell?.(data.id, /^\d+$/.test(id) ? Number(id) : null);
+            if (/^\d+$/.test(id) && data.cells[id])
+              onActivateCell?.(data.id, Number(id));
+          }
+        }}
+        onCellKeyDown={(params) => {
+          if (!("column" in params)) return;
+          const { data, column, event } = params;
+          const id = column.getColId();
+          if (
+            event &&
+            "key" in event &&
+            event.key === "Enter" &&
+            data?.cells[id] &&
+            /^\d+$/.test(id)
+          )
+            onActivateCell?.(data.id, Number(id));
         }}
         onCellEditRequest={({ data, column, newValue }) =>
           onCommit?.(data.id, column.getColId(), newValue)
@@ -130,17 +163,13 @@ export function MatrixGrid({
         }}
         columnDefs={columns}
         onGridPreDestroyed={() => onReady?.(null)}
-        getRowId={({ data }) => data.id}
+        getRowId={getRowId}
         onGridReady={({ api }) => {
           api.setGridOption("popupParent", document.body);
           loading.setApi(api);
           onReady?.(api);
         }}
-        defaultColDef={{
-          sortable: false,
-          resizable: true,
-          suppressMovable: true,
-        }}
+        defaultColDef={defaultColDef}
         onCellValueChanged={({ data, column, newValue }) =>
           onCommit?.(data.id, column.getColId(), newValue)
         }

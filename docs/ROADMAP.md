@@ -295,3 +295,92 @@ Kế hoạch: [M21](plans/m21-overview-dashboard.md). Người dùng đã duyệ
 
 - [x] **T1:** **WHAT** gom thư mục và tách các phần UI của Task/form; **WHERE** jobs components, import app và link tài liệu; **VERIFY** lint/typecheck/unit/build và không còn import đường dẫn cũ.
 - [x] **T2:** **WHAT** kiểm chứng hồi quy; **WHERE** E2E source hiện tại và tài liệu; **VERIFY** ghi rõ checks đã chạy, kết quả và phạm vi skip.
+
+
+## M32 — Giảm cập nhật Matrix và làm rõ header
+
+[Kế hoạch](plans/m32-matrix-render-header.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Giữ cấu hình cột ổn định qua selection, tắt animation hàng và thu ID về 64px; **WHERE** Jobs/QC Matrix hooks/components; **VERIFY** lint/typecheck/unit, role actions desktop/narrow và DOM hữu hạn.
+- [x] **T2 (2026-11-09):** **WHAT** Header căn giữa, đường chia cột và xen sắc nhóm 10 frame; **WHERE** matrix columns/theme/CSS và tài liệu; **VERIFY** ảnh desktop/narrow, editor/bàn phím/zoom prototype và production build.
+
+- [x] **M32/T3 — Toolbar action Matrix (2026-11-09):** **WHAT** Đưa gửi/sửa/xác nhận lên header, nút gửi primary có icon/nhãn/số ID, chỉ giữ pending/lỗi/tải thêm ở trên và bỏ nội dung cuối bảng; **WHERE** Jobs Matrix actions/toolbar/status/CSS; **VERIFY** source build, E2E desktop/narrow, icon gửi và grid là phần tử cuối.
+
+## M33 — Giới hạn cập nhật khi hoàn thành ID — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m33-matrix-checkbox-updates.md).
+
+- [x] **T1:** **WHAT** Giữ identity hàng/ô frame và cấu hình cột, refresh riêng completion, pending trong checkbox; **WHERE** Jobs Matrix rows/hooks/completion/status; **VERIFY** unit identity và browser không thay frame DOM khi tick.
+- [x] **T2:** **WHAT** Kiểm chứng và cập nhật tài liệu; **WHERE** unit/E2E, architecture/design/testing; **VERIFY** lint/typecheck/31 unit tests/build, role actions/feedback 4 E2E và Jobs 2 E2E ở lượt trước.
+
+- [x] **M33/T3 (2026-11-09):** **WHAT** Bỏ dòng pending chung, spinner ngay trong nút; **WHERE** Matrix status/actions/navigation button; **VERIFY** static checks/build, 31 unit tests và 4 E2E desktop/narrow, giữ request gửi và so sánh bounding box grid không đổi.
+
+
+## M34 — Thêm ID và tiến độ Annotation theo frame — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m34-annotation-progress.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Lưu tiến độ thưa, thêm ID, gửi QC từng phần và giữ kết quả nhiều lượt; **WHERE** jobs/submissions/qc-matrix, migration 0012; **VERIFY** quyền, revision, ranges, retry, rollback và DB test riêng.
+- [x] **T2 (2026-11-09):** **WHAT** Dialog thêm ID/trạng thái ô và checkbox toàn ID; **WHERE** Job Matrix/hooks và tests; **VERIFY** lint/typecheck/unit/build, integration và E2E desktop/narrow từ source mới.
+
+
+- [x] **M34/T3 (2026-11-09):** **WHAT** Đồng nhất chiều cao/bo góc/icon của action Matrix; **WHERE** Job Matrix CSS và E2E; **VERIFY** lint/typecheck/35 unit/build, đo nút 44px và icon 16px, 2 E2E desktop/narrow và ảnh dark mode.
+
+- [x] **M34/T4 (2026-11-09):** **WHAT** Gom cấu hình action thành mảng và sắp xếp ba nhóm rõ ràng; **WHERE** toolbar action groups, workflow actions và CSS; **VERIFY** lint/typecheck/35 unit/build, E2E thứ tự nhóm/nút gửi/nhãn và ảnh desktop/narrow.
+
+
+## M35 — Dark mode theo thiết bị
+
+[Kế hoạch](plans/m35-dark-mode.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Gắn provider mặc định system và popover icon chọn theme; **WHERE** shared provider/molecules, root layout, globals; **VERIFY** đổi theo thiết bị, ghi nhớ lựa chọn, keyboard và hydration desktop/narrow.
+- [x] **T2 (2026-11-09):** **WHAT** Đồng bộ palette dashboard/Matrix/editor/legend và kiểm chứng; **WHERE** feature CSS/grid, E2E và tài liệu; **VERIFY** lint/typecheck/unit/build và source E2E, ghi rõ giới hạn ngoài phạm vi.
+
+- [x] **M35/T3 (2026-11-09):** **WHAT** Tinh chỉnh dark theo hướng Notion với charcoal ấm, màu nhấn tiết chế và phân tầng surface; **WHERE** globals CSS và design system; **VERIFY** lint/typecheck/14 unit/build, 4 theme E2E desktop/narrow, ảnh shell/grid và tương phản token; giới hạn dashboard đăng nhập tại kế hoạch.
+
+
+## M36 — Lịch sử Job cuộn tải thêm
+
+[Kế hoạch](plans/m36-job-activity-feed.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Header/bộ lọc cố định, item riêng có badge, cursor infinite query và lọc action server; **WHERE** activity schemas/service/hooks/components; **VERIFY** lint/typecheck/unit/build và DB test lọc/cursor/quyền.
+- [x] **T2 (2026-11-09):** **WHAT** Kiểm chứng cuộn, lỗi/retry và responsive; **WHERE** role actions E2E và tài liệu; **VERIFY** source E2E desktop/narrow, giữ header và dữ liệu cũ khi tải thêm lỗi.
+
+- [x] **M36/T3 (2026-11-09):** **WHAT** Cân đối bố cục item và tổng kết quả cạnh Select shared; **WHERE** activity API/schema/feed/filter/item; **VERIFY** tổng theo action không đổi qua cursor, static checks/build và E2E desktop/narrow.
+
+- [x] **M36/T4 (2026-11-09):** **WHAT** Lọc theo người kết hợp action; **WHERE** activity API/schema/hooks/filter và tests; **VERIFY** tổ hợp/rỗng/cursor/quyền DB test, E2E desktop/narrow và static checks/build.
+
+
+## M37 — Phạm vi xuất hiện của object — đã thay thế bởi M39
+
+[Kế hoạch](plans/m37-track-presence.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** API chỉnh ranges theo Annotator/revision, bảo toàn frame đã xử lý và log nguyên tử; **WHERE** jobs service/schema, app adapter và activity; **VERIFY** DB test quyền/scope/retry/cạnh tranh/rollback và gửi đúng phạm vi.
+- [ ] **T2:** **WHAT** Dialog nhiều khoảng và completion theo presence; **WHERE** Job Matrix/form/hooks; **VERIFY** unit coverage, E2E desktop/narrow, lint/typecheck/build và hồi quy gửi/QC.
+
+M37/T2: triển khai và 6 E2E desktop/narrow đã đạt; còn kiểm tra build/typecheck toàn workspace sau khi sửa lỗi Overview ngoài phạm vi (demoGroups export), xem kế hoạch.
+
+## M38 — Tổng quan từ database
+
+[Kế hoạch M38](plans/m38-overview-database.md), hoàn tất 2026-11-09.
+
+- [x] **T1 (Hoàn tất 2026-11-09):** **WHAT** Tổng hợp Groups/Jobs/Submissions theo session, loại trùng người; **WHERE** contracts server các feature và `api/overview`; **VERIFY** integration DB test owner/cặp/thu hồi membership, trạng thái submission và số thành viên.
+- [x] **T2 (Hoàn tất 2026-11-09):** **WHAT** Thay fixture dashboard bằng query, loading/error/empty và bộ lọc thật; **WHERE** `src/features/overview/`, `tests/e2e/overview.spec.ts`; **VERIFY** lint/typecheck/unit/build và E2E desktop/narrow trên source hiện tại.
+
+
+## M39 — Đổi trạng thái Annotation trực tiếp
+
+[Kế hoạch](plans/m39-direct-annotation-cells.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Bỏ dialog/phạm vi thủ công, click/Enter đổi từng frame, giữ chọn tất cả và xếp hàng thao tác; **WHERE** Jobs Matrix/hooks và activity legacy; **VERIFY** frame xen kẽ, hoàn tác, request chậm, gửi đúng frame và quyền QC.
+- [x] **T2 (2026-11-09):** **WHAT** Cập nhật kiểm thử/tài liệu và kiểm chứng hồi quy; **WHERE** unit/integration/E2E; **VERIFY** lint/typecheck/unit/build, E2E source desktop/narrow và integration DB test.
+
+
+## M40 — Trang tài khoản độc lập
+
+[Kế hoạch](plans/m40-standalone-auth.md).
+
+- [x] **T1 (2026-11-09):** **WHAT** Tách AppShell vào workspace, tạo SplitLayout và AuthLayout nhận children; **WHERE** shared templates, app layouts/routes và auth; **VERIFY** URL cũ, full viewport/50–50, form Field/Controller, validation và responsive.
+- [x] **T2 (2026-11-09):** **WHAT** Kiểm chứng và cập nhật tài liệu; **WHERE** foundation/theme E2E và tài liệu kiến trúc; **VERIFY** lint/typecheck/14 unit/build đạt, 8 source E2E desktop/narrow đạt; 30 bài DB/prototype bỏ qua theo cấu hình.
+
+- [x] **M40/T3 (2026-11-09):** **WHAT** Chuyển layout/auth sang Tailwind và ghi quy định styling cho agents; **WHERE** shared SplitLayout, auth components, AGENTS.md; **VERIFY** không còn stylesheet riêng/import CSS, lint/typecheck/14 unit/build và 8 source E2E đạt.

@@ -18,7 +18,7 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
   try {
     await register(page, emails[0], crypto.randomUUID(), "Annotator feedback");
     await register(qc, emails[1], crypto.randomUUID(), "QC feedback");
-    const { groupId, jobId, trackId } = await createWorkflow(
+    const { groupId, jobId, trackId, otherTrackId } = await createWorkflow(
       page,
       emails[1],
       baseURL!,
@@ -37,14 +37,19 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
     const submission = (await submitted.json()) as { id: string };
     await page.goto(`/groups/${groupId}/jobs/${jobId}`);
     await page
-      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 5", exact: true })
-      .click();
+      .locator(".ag-body-horizontal-scroll-viewport")
+      .evaluate((element) => {
+        element.scrollLeft = 20 * 48;
+      });
+    await page.locator(`.ag-row[row-id="${trackId}"] [col-id="20"]`).click();
     const matrix = page.getByRole("region", { name: "Bảng thông tin Job" });
     const alert = matrix.getByRole("alert");
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText("Chưa thể hoàn thành ID 5");
-    await expect(alert).toContainText("ID 5 · Frame 20–40 đang chờ QC");
-    await expect(alert).toContainText("ID vừa chọn vẫn chưa Done.");
+    await expect(alert).toContainText("Chưa thể cập nhật tiến độ ID 5");
+    await expect(alert).toContainText("ID 5 · Frame 20–20 đang chờ QC");
+    await expect(alert).toContainText(
+      "Tiến độ đã lưu trước đó được giữ nguyên.",
+    );
     await expect(
       alert.getByRole("link", { name: "Xem lượt đang chờ QC" }),
     ).toHaveAttribute("href", `/submissions/${submission.id}`);
@@ -52,6 +57,9 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
       page.getByText("Đã lưu thay đổi.", { exact: true }),
     ).toHaveCount(0);
     await expect(alert).toBeInViewport();
+    await expect(matrix.locator(":scope > :last-child")).toHaveClass(
+      "job-matrix-table",
+    );
     await page.screenshot({
       path: testInfo.outputPath("pending-overlap-feedback.png"),
       fullPage: true,
@@ -67,17 +75,22 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
       .click();
     await expect(alert).toHaveCount(0);
     await expect(
-      page.getByRole("checkbox", {
-        name: "Hoàn thành toàn bộ ID 5",
-        exact: true,
-      }),
-    ).not.toBeChecked();
+      page.locator(`.ag-row[row-id="${trackId}"] [col-id="20"]`),
+    ).toHaveText("·");
     await page
-      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 7", exact: true })
+      .locator(".ag-body-horizontal-scroll-viewport")
+      .evaluate((element) => {
+        element.scrollLeft = 30 * 48;
+      });
+    await page
+      .locator(`.ag-row[row-id="${otherTrackId}"] [col-id="30"]`)
       .click();
     await expect(
+      page.locator(`.ag-row[row-id="${otherTrackId}"] [col-id="30"]`),
+    ).toHaveText("○");
+    await expect(
       page.getByText("Đã lưu thay đổi.", { exact: true }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(matrix.getByRole("alert")).toHaveCount(0);
   } finally {
     await qcContext.close();

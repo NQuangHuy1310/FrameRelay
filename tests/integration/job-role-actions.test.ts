@@ -284,6 +284,60 @@ test("Job role actions persist completion, batched submissions, corrections and 
       listJobActivity(owner.headers, job.id, { after: crypto.randomUUID() }),
       { status: 400 },
     );
+    const filteredIds: string[] = [];
+    let after: string | undefined;
+    do {
+      const filtered = await listJobActivity(owner.headers, job.id, {
+        action: "track.completed",
+        actorId: annotator.id,
+        limit: 1,
+        after,
+      });
+      assert.equal(filtered.items.length, 1);
+      assert.equal(filtered.total, 3);
+      assert.equal(filtered.items[0].action, "track.completed");
+      filteredIds.push(filtered.items[0].id);
+      after = filtered.next ?? undefined;
+    } while (after);
+    assert.equal(filteredIds.length, 3);
+    assert.equal(new Set(filteredIds).size, 3);
+    const empty = await listJobActivity(owner.headers, job.id, {
+      action: "feedback.sent",
+    });
+    assert.deepEqual(empty.items, []);
+    assert.equal(empty.total, 0);
+    assert.equal(empty.next, null);
+    assert.deepEqual(empty.actors, activity.actors);
+    assert.deepEqual(
+      new Set(activity.actors.map((actor) => actor.id)),
+      new Set([owner.id, annotator.id, qc.id]),
+    );
+    const combined = await listJobActivity(owner.headers, job.id, {
+      actorId: qc.id,
+      action: "track.completed",
+    });
+    assert.equal(combined.total, 0);
+    assert.deepEqual(combined.actors, activity.actors);
+    const byActor = await listJobActivity(owner.headers, job.id, {
+      actorId: qc.id,
+    });
+    assert.ok(byActor.total > 0);
+    assert.ok(byActor.items.every((entry) => entry.actorId === qc.id));
+    const absent = await listJobActivity(owner.headers, job.id, {
+      actorId: outsider.id,
+    });
+    assert.equal(absent.total, 0);
+    assert.deepEqual(absent.items, []);
+    await assert.rejects(
+      listJobActivity(owner.headers, job.id, { actorId: "" }),
+    );
+    await assert.rejects(
+      listJobActivity(owner.headers, job.id, { action: "invalid" }),
+    );
+    await assert.rejects(
+      listJobActivity(outsider.headers, job.id, { action: "track.completed" }),
+      { status: 404 },
+    );
     const objectJob = await createJob(owner.headers, group.id, {
       taskId: task.id,
       name: "Objects",

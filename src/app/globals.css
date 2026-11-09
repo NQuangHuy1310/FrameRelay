@@ -84,37 +84,37 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #191919;
+  --foreground: #e9e7e3;
+  --card: #202020;
+  --card-foreground: #e9e7e3;
+  --popover: #252525;
+  --popover-foreground: #e9e7e3;
+  --primary: #8fb3cf;
+  --primary-foreground: #17232e;
+  --secondary: #30302e;
+  --secondary-foreground: #dedbd5;
+  --muted: #282827;
+  --muted-foreground: #aaa7a1;
+  --accent: #30302e;
+  --accent-foreground: #efede8;
+  --destructive: #e99b94;
+  --border: #3b3a38;
+  --input: #595854;
+  --ring: #8fb3cf;
+  --chart-1: #8fb3cf;
+  --chart-2: #93b5a0;
+  --chart-3: #b1a0c8;
+  --chart-4: #c7ac7b;
+  --chart-5: #ca9692;
+  --sidebar: #202020;
+  --sidebar-foreground: #e9e7e3;
+  --sidebar-primary: #8fb3cf;
+  --sidebar-primary-foreground: #17232e;
+  --sidebar-accent: #30302e;
+  --sidebar-accent-foreground: #efede8;
+  --sidebar-border: #3b3a38;
+  --sidebar-ring: #8fb3cf;
 }
 
 @layer base {
@@ -128,7 +128,7 @@
     @apply font-sans;
   }
 }
-:root {
+:root:not(.dark) {
   --background: #f7f8fa;
   --foreground: #172c39;
   --card: #fff;
@@ -254,10 +254,10 @@ button,
   font-weight: 400;
 }
 .nav-item:hover {
-  background: #eef4f1;
+  background: var(--accent);
 }
 .nav-item[data-active] {
-  background: #eaf2ef;
+  background: var(--accent);
   color: var(--primary);
   font-weight: 600;
 }
@@ -489,7 +489,7 @@ footer {
   left: 16px;
   top: -100px;
   z-index: 50;
-  background: white;
+  background: var(--card);
   padding: 12px;
 }
 .skip-link:focus-visible {
@@ -624,7 +624,7 @@ footer {
   font-size: 12px;
 }
 .field-error {
-  color: #a32424;
+  color: var(--destructive);
   font-size: 13px;
 }
 .field-error:empty {
@@ -693,7 +693,7 @@ button:disabled {
 }
 .user-menu-trigger:hover,
 .user-menu-trigger[data-popup-open] {
-  background: #eef4f1;
+  background: var(--accent);
 }
 .user-menu-summary {
   display: flex;
@@ -905,4 +905,59 @@ button:disabled {
   .loading-mark-orbit {
     animation: none;
   }
+}
+
+.topbar .theme-trigger {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--foreground);
+}
+.theme-popover {
+  width: 188px;
+  gap: 4px;
+  padding: 6px;
+}
+.theme-popover .theme-option {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-inline: 12px;
+  font-weight: 400;
+}
+.theme-option[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+:root {
+  --matrix-present: #edf3f8;
+  --matrix-clear: #e2efd9;
+  --matrix-single: #ffe699;
+  --matrix-multiple: #f4b084;
+  --matrix-fixed: #dbeafe;
+  --matrix-header: #24577f;
+  --matrix-header-alternate: #1c496d;
+  --matrix-header-text: #fff;
+}
+.dark {
+  --matrix-present: #263744;
+  --matrix-clear: #244334;
+  --matrix-single: #604b1e;
+  --matrix-multiple: #663b29;
+  --matrix-fixed: #263e62;
+  --matrix-header: #30302e;
+  --matrix-header-alternate: #383735;
+}
+.dark .welcome-panel {
+  background: var(--accent);
+  border-color: var(--border);
+}
+.dark .welcome-copy p {
+  color: var(--muted-foreground);
+}
+.dark .frame-outline {
+  background: var(--card);
+  border-color: var(--border);
+  box-shadow: 18px 18px 0 var(--muted);
 }

@@ -25,7 +25,7 @@ export function useJobMatrixFeedback(
   );
   const label = fromWorkflow
     ? variables?.type === "complete"
-      ? `hoàn thành ID ${track?.trackKey ?? "đã chọn"}`
+      ? `${variables.ranges ? "cập nhật tiến độ" : "hoàn thành"} ID ${track?.trackKey ?? "đã chọn"}`
       : "gửi các ID đã Done"
     : cell.variables?.action === "fix"
       ? `báo đã sửa frame ${cell.variables.frame}`
@@ -34,7 +34,9 @@ export function useJobMatrixFeedback(
         : `lưu kết quả QC frame ${cell.variables?.frame ?? "đã chọn"}`;
   const rollback = fromWorkflow
     ? variables?.type === "complete"
-      ? "ID vừa chọn vẫn chưa Done."
+      ? variables.ranges
+        ? "Tiến độ đã lưu trước đó được giữ nguyên."
+        : "ID vừa chọn vẫn chưa Done."
       : "Các ID đã Done vẫn đang chờ gửi."
     : "Kết quả trước đó được giữ nguyên.";
   return {

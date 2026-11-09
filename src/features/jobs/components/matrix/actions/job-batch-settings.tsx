@@ -33,6 +33,7 @@ export function JobBatchSettings(props: Props) {
                 <Button
                   variant="outline"
                   size="icon"
+                  data-icon-only
                   className="size-9 pointer-coarse:size-11"
                   aria-label="Ngưỡng gửi QC"
                 />

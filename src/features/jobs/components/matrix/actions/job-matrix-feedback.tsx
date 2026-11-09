@@ -22,7 +22,7 @@ export function JobMatrixFeedback({
   reloading,
 }: Props) {
   return (
-    <div className="job-matrix-footer job-matrix-feedback border-t p-3 sm:px-4">
+    <div className="job-matrix-feedback px-3 pb-2 sm:px-4">
       <Alert
         variant="destructive"
         className="flex min-h-0 flex-col gap-2 border-destructive/30 bg-destructive/5"

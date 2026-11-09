@@ -65,6 +65,7 @@ Kế hoạch MVP sau setup:
 - [M22 — Group → Task → Job và form thành viên](plans/m22-task-job-workflow.md).
 - [M21 — Dashboard tổng quan minh họa](plans/m21-overview-dashboard.md).
 - [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).
+- [M40 — Trang tài khoản độc lập](plans/m40-standalone-auth.md).
 - [M18 — Đồng bộ và tinh gọn UI auth](plans/m18-auth-ui-cleanup.md).
 - [M17 — Chỉnh sửa thông tin cá nhân](plans/m17-account-profile.md) (yêu cầu tài khoản bổ sung).
 - [M16 — Sidebar và menu tài khoản](plans/m16-sidebar-account.md) (yêu cầu UI bổ sung).
@@ -115,3 +116,17 @@ Tài liệu khác dẫn link tới nguồn chính thay vì chép lại danh sác
 - [M30 — Cuộn tải thêm và virtual hóa](plans/m30-matrix-infinite-scroll.md): tải ID theo viewport và giới hạn DOM.
 
 - [M31 — Gom component Jobs theo trách nhiệm](plans/m31-jobs-component-folders.md): thư mục Task/form/Matrix và các component con.
+
+- [M32 — Giảm cập nhật Matrix và làm rõ header](plans/m32-matrix-render-header.md): cấu hình grid ổn định, header phân cột và ID gọn.
+- [M33 — Giới hạn cập nhật khi hoàn thành ID](plans/m33-matrix-checkbox-updates.md): structural sharing và refresh riêng cột hoàn thành.
+
+- [M34 — Tiến độ Annotation](plans/m34-annotation-progress.md): thêm ID, trạng thái từng frame và gửi QC từng phần.
+- [M35 — Dark mode](plans/m35-dark-mode.md): theme theo thiết bị và popover chuyển giao diện.
+
+- [M36 — Lịch sử Job cuộn tải thêm](plans/m36-job-activity-feed.md).
+
+- [M37 — Phạm vi xuất hiện của object](plans/m37-track-presence.md): phương án lịch sử đã được thay thế bằng thao tác trực tiếp trên ô ở M39.
+
+- [M38 — Tổng quan từ database](plans/m38-overview-database.md): số liệu thật, quyền truy cập và bộ lọc nhóm.
+
+- [M39 — Đổi trạng thái Annotation trực tiếp](plans/m39-direct-annotation-cells.md): click/Enter từng frame không dialog, đồng thời giữ checkbox chọn tất cả.

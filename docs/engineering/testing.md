@@ -2,7 +2,7 @@
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`: static checks và production output.
 - `pnpm test`: Vitest kiểm tra boundary môi trường (URL PostgreSQL và secret), không chạy integration ngầm.
-- `pnpm test:e2e`: Playwright Chromium desktop và viewport hẹp, kiểm tra skip link, dashboard minh họa/bộ lọc Group, không tràn ngang, không pageerror/CDN request, footer giữ ở đáy viewport khi cuộn nội dung. Mặc định tự chạy dev server.
+- `pnpm test:e2e`: Playwright Chromium desktop và viewport hẹp, kiểm tra skip link, trang tổng quan cho khách, không tràn ngang, không pageerror/CDN request, footer giữ ở đáy viewport khi cuộn nội dung. Mặc định tự chạy dev server.
 - Với production: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e` sau `docker compose up -d`.
 - `docker compose -f compose.test.yaml up -d --wait`, rồi `TEST_DATABASE_URL=postgresql://framerelay_test:test_only_password@127.0.0.1:5433/framerelay_test pnpm test:integration`: migration lặp lại, uniqueness và roundtrip PostgreSQL thật. Từ chối URL trùng DB dev hoặc tên DB không có `test`.
 - Không tạo test nghiệp vụ khi chưa có nghiệp vụ. Khi triển khai auth/realtime phải bổ sung hai tài khoản, tách nhóm, reconnect, retry và conflict revision theo kế hoạch.
@@ -17,7 +17,7 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 - `MATRIX_PROTOTYPE=1 pnpm test:e2e`: cùng harness trên dev để điều tra tương tác; không dùng kết quả dev để nghiệm thu hiệu năng production. Browser measurements lưu trong attachment `matrix-measurements`, ảnh editor/zoom trong `test-results/` (không đưa runtime artifacts vào Git).
 - `pnpm test:e2e` thông thường chỉ dùng route sản phẩm; bộ prototype được skip có lý do khi không bật biến. Sau đo production phải chạy lại `pnpm build` để output cuối không chứa route thử. `pnpm typecheck` sinh lại route types sau khi adapter đã gỡ.
 - Muốn xem thủ công: `pnpm exec tsx scripts/matrix-prototype.mts`, mở `http://127.0.0.1:3108/matrix-prototype`, Ctrl+C để gỡ route và type output của lần dev thử (Next.js sinh lại ở lần chạy sau). Nếu tiến trình bị SIGKILL/mất điện, kiểm tra file adapter do harness tạo trước khi gỡ; harness cố ý không tự ghi đè file có sẵn.
-- Unit tests [contract](../../src/features/qc-matrix/region-contract.test.ts) kiểm tra giới hạn trust boundary, bốn trạng thái dữ liệu thưa, pagination/biên và dữ liệu không tăng theo tổng quy mô giả lập. Không kết nối DB; đây chưa phải kiểm thử API nghiệp vụ.
+- Bộ unit hiện tại không còn các bài Matrix contract/columns/schema/review-transition cũ. Kiểm chứng API Matrix bằng [integration](../../tests/integration/matrix.test.ts) trên DB test riêng và UI bằng prototype E2E khi bật cờ; không coi lượt unit mặc định là bằng chứng bao phủ các contract này.
 
 ## Auth thật và DB test
 
@@ -78,3 +78,41 @@ Unit `job-action-feedback.test.ts` kiểm tra ID/frame 0, link theo context đã
 ## Cuộn tải thêm Matrix
 
 Unit merge trong `job-matrix-rows.test.ts` kiểm tra giữ hàng/ô các trang trước, UUID và Track/frame không trùng, frame 0 và trạng thái mới nhất. E2E `job-role-actions.spec.ts` cuộn 50→100→120 ID, giả lập 503 khi tải thêm rồi thử lại, giữ scroll và dữ liệu cũ; đếm UUID hàng DOM < 50, columnheader < 100 với 120 ID × 200 frame, quay về ID đầu và tiếp tục toàn bộ workflow QC. Đây là kiểm tra virtual hóa DOM, không khẳng định bộ nhớ query không tăng theo dữ liệu đã tải.
+
+
+## Cập nhật checkbox Matrix
+
+Unit `job-matrix-row-sharing.test.ts` kiểm tra identity hàng/ô khi hoàn thành ID, refetch dữ liệu tương đương, sửa một frame, nối ID và đổi vùng/quyền QC. E2E role actions dùng MutationObserver trên vùng frame trong lúc tick ID đầu: giữ nguyên DOM cells và không có childList/characterData mutation; vẫn kiểm tra checkbox theo kết quả server và tiếp tục workflow theo ngưỡng. Kiểm tra này không đo số lần hàm React được gọi hay FPS production.
+
+## Theme giao diện
+
+[Theme E2E](../../tests/e2e/theme.spec.ts) kiểm tra mặc định theo thiết bị, cập nhật khi thiết bị đổi, chọn sáng/tối thủ công, lưu sau refresh/điều hướng, popover và không lỗi hydration trên desktop/narrow. Với `MATRIX_PROTOTYPE=1`, kiểm tra đổi màu AG Grid và editor đang mở mà vẫn giữ focus/dữ liệu. Không cần DB cho các bài này.
+
+
+## Tiến độ Annotation theo frame
+
+Unit [annotation-progress](../../src/features/jobs/annotation-progress.test.ts) kiểm tra trừ khoảng đóng, frame 0, biên frame lớn và validate JSON tiến độ. [Integration](../../tests/integration/annotation-progress.test.ts) kiểm tra quyền QC/Annotator, revision stale, khoảng ngoài presence, hoàn thành/hoàn tác một phần, gửi sớm/retry, giữ kết quả ở hai lượt của cùng ID, sửa lỗi ở lượt cũ và thêm ID cập nhật objectCount. Test dùng DB riêng theo lệnh integration hiện có.
+
+E2E [annotation-progress](../../tests/e2e/annotation-progress.spec.ts) chạy với AUTH_E2E và DB test: thêm ID trong dialog, chọn một ô/đổi khoảng, đưa một frame về chưa làm, refresh, gửi từng phần, QC chỉ sửa frame đã gửi và hoàn thành phần còn lại bằng checkbox. Cùng [role actions](../../tests/e2e/job-role-actions.spec.ts) và [feedback](../../tests/e2e/job-error-feedback.spec.ts) kiểm tra desktop/narrow. Frame DOM được giữ; khi tiến độ đổi chỉ hàng tương ứng cập nhật ký hiệu, thay kỳ vọng cũ không thay bất kỳ ô frame nào sau Done.
+
+
+## Lịch sử Job cuộn tải thêm
+
+Role actions integration kiểm tra query `action` qua nhiều cursor, không trùng/thiếu, kết quả rỗng, action sai và quyền người ngoài. [Activity E2E assertions](../../tests/e2e/activity-assertions.ts) chạy trong role actions desktop/narrow: lọc Gửi QC qua API thật, fixture phân trang 20→25 và lỗi 503/retry giữ item cũ, kiểm tra header cố định và filter/nút đóng hiển thị khi danh sách cuộn.
+
+Bộ lọc người thực hiện: integration kiểm tra actorId/action kết hợp, actors độc lập cursor/filter và không có actor ngoài lịch sử Job; E2E đổi QC + Gửi QC ra rỗng, chọn tất cả thao tác chỉ còn log QC rồi trả về tất cả người. Số đếm có nhãn riêng “Tổng số thao tác” để phân biệt với loading status.
+
+
+## Tổng quan database
+
+[Integration overview](../../tests/integration/overview.test.ts) kiểm tra tổng người loại trùng, quyền owner/assignment, ba trạng thái submission, khách và thu hồi membership trên DB test riêng. [E2E overview](../../tests/e2e/overview.spec.ts) cần `AUTH_E2E=1`: chuẩn bị nhóm/Job/submission qua API thật, kiểm tra số liệu, bộ lọc, refresh, zoom và lỗi/thử lại trên desktop/narrow. Foundation không dùng fixture dashboard; khách thấy liên kết đăng nhập và không nhận số liệu.
+
+
+## Đổi trạng thái ô trực tiếp
+
+[Annotation E2E](../../tests/e2e/annotation-progress.spec.ts) kiểm tra desktop/narrow: không có dialog trạng thái, giữ checkbox hoàn thành hàng, bấm 0/2/4 trong lúc request đầu bị giữ vẫn lưu đủ, giữ frame 1/3 chưa làm; bấm lại/Enter hoàn tác, refresh, gửi đúng 0/4 và frame đã gửi không đổi. Sau kiểm tra chọn lẻ, tích chọn tất cả vẫn hoàn thành các frame còn lại và bỏ một ô chưa gửi làm checkbox trở lại unchecked. QC chỉ sửa frame đã gửi. Role actions/feedback/Jobs được cập nhật từ checkbox sang click ô, giữ kiểm tra quyền, rollback/lịch sử và DOM các hàng khác.
+
+
+## Trang auth độc lập
+
+Foundation E2E kiểm tra trang login dùng SplitLayout/AuthLayout ngoài AppShell, main phủ viewport, desktop hai phần bằng nhau, mobile xếp dọc; chuyển đăng ký, validation Field/Controller, reset lỗi, zoom và quay lại workspace. Theme E2E kiểm tra persistence khi đổi giữa workspace và auth. Có thể đặt `--output=scratch/m40-layout-e2e` để tách artefact khỏi các lượt kiểm thử khác. Luồng xác thực DB thật vẫn cần `AUTH_E2E=1` và TEST_DATABASE_URL riêng.

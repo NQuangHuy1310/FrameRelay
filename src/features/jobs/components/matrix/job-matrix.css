@@ -1,8 +1,4 @@
 .job-matrix {
-  --matrix-present: #edf3f8;
-  --matrix-clear: #e2efd9;
-  --matrix-single: #ffe699;
-  --matrix-multiple: #f4b084;
   min-width: 0;
   min-height: 0;
   flex: 1;
@@ -107,35 +103,57 @@ main:has(.job-workspace) {
 
 .job-matrix-actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
   margin-left: auto;
 }
-.job-matrix-toolbar .job-matrix-nav-button {
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
+.job-matrix-actions button {
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+  flex-shrink: 0;
+}
+.job-matrix-actions button[data-icon-only] {
+  width: 44px;
   padding: 0;
 }
-.job-matrix-toolbar .job-matrix-legend-button {
-  min-height: 32px;
-  height: 32px;
-  padding-inline: 10px;
-  gap: 6px;
-  font-size: 12px;
+.job-matrix-actions button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
-.job-matrix-action-separator {
-  height: 20px;
-  width: 1px;
-  margin-inline: 2px;
-  background: var(--border);
+.job-matrix-action-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.job-matrix-action-group:first-child {
+  gap: 4px;
+}
+.job-matrix-action-item {
+  display: contents;
+}
+@media (max-width: 760px) {
+  .job-matrix-actions {
+    width: 100%;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+  .job-matrix-action-group:last-child {
+    margin-left: auto;
+  }
 }
 /* Legend popovers are portalled outside the matrix panel. */
 .job-matrix-legend-popover {
-  --matrix-present: #edf3f8;
-  --matrix-clear: #e2efd9;
-  --matrix-single: #ffe699;
-  --matrix-multiple: #f4b084;
   width: min(680px, calc(100vw - 24px));
   max-height: min(80dvh, 680px, var(--available-height, 80dvh));
   gap: 0;
@@ -195,9 +213,9 @@ main:has(.job-workspace) {
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  border: 1px solid #d4e4df;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: #edf5f2;
+  background: var(--accent);
   color: var(--primary);
   font-size: 12px;
   font-weight: 600;
@@ -241,10 +259,10 @@ main:has(.job-workspace) {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
-  border: 1px solid #b4c1c7;
+  border: 1px solid var(--border);
   border-radius: 5px;
-  background: white;
-  color: #344d62;
+  background: var(--card);
+  color: var(--foreground);
   font-size: 10px;
   font-weight: 600;
 }
@@ -277,29 +295,14 @@ main:has(.job-workspace) {
     grid-template-columns: 1fr;
   }
 }
-@media (pointer: coarse) {
-  .job-matrix-toolbar .job-matrix-nav-button {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-  }
-  .job-matrix-toolbar .job-matrix-legend-button {
-    height: 44px;
-    min-height: 44px;
-  }
-}
 
-.job-matrix-footer {
-  max-height: 22dvh;
-  overflow-y: auto;
-}
 .job-matrix-swatch.is-fixed {
-  background: #dbeafe;
+  background: var(--matrix-fixed);
 }
 .job-matrix-swatch.is-verified {
   background: var(--matrix-clear);
 }
-.job-matrix-footer.job-matrix-feedback {
+.job-matrix-feedback {
   display: flex;
   flex-direction: column;
   max-height: 28dvh;

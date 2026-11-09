@@ -11,73 +11,81 @@ import {
 import {
   BriefcaseBusiness,
   ClipboardList,
-  Info,
   UsersRound,
   Waypoints,
 } from "lucide-react";
-import {
-  demoGroups,
-  summarizeGroups,
-  type OverviewGroup,
-} from "../overview-data";
+import { summarizeGroups, type OverviewGroup } from "../overview-data";
+import type { Overview } from "../schemas";
 import { OverviewCharts } from "./overview-charts";
-import "./overview.css";
 
-export function OverviewDashboard() {
+export function OverviewDashboard({ data }: { data: Overview }) {
   const [groupId, setGroupId] = useState("all");
+  const selectedId = data.groups.some((group) => group.id === groupId)
+    ? groupId
+    : "all";
   const groups =
-    groupId === "all"
-      ? demoGroups
-      : demoGroups.filter((group) => group.id === groupId);
+    selectedId === "all"
+      ? data.groups
+      : data.groups.filter((group) => group.id === selectedId);
   return (
-    <div className="overview-dashboard">
-      <div className="overview-notice" role="note">
-        <Info size={20} aria-hidden="true" />
-        <p>
-          <strong>Dữ liệu minh họa</strong> — Số liệu dùng để xem trước giao
-          diện, chưa kết nối dữ liệu thực tế.
-        </p>
-      </div>
-      <div className="overview-toolbar">
+    <div className="@container grid min-w-0 gap-6 [--overview-soft:#eaf2ef] [--overview-pending:#476f9c] [--overview-feedback:#a96516] [--overview-reviewed:#28796c] dark:[--overview-soft:var(--muted)] dark:[--overview-pending:#96bce6] dark:[--overview-feedback:#e5b36d] dark:[--overview-reviewed:#79c7b0]">
+      <div className="flex items-center justify-between gap-6 @max-[500px]:flex-col @max-[500px]:items-stretch @max-[500px]:gap-4">
         <div>
-          <h2>Bức tranh chung</h2>
-          <p>
+          <h2 className="m-0 text-base font-semibold">Bức tranh chung</h2>
+          <p className="mt-1.5 text-[12px] text-muted-foreground">
             Mỗi Task chứa nhiều Job. Mỗi Job được gán một Annotator và một QC.
           </p>
         </div>
-        <GroupFilter value={groupId} onChange={setGroupId} />
+        <GroupFilter
+          groups={data.groups}
+          value={selectedId}
+          onChange={setGroupId}
+        />
       </div>
-      <div role="status" className="overview-scope">
-        Đang xem: {groupId === "all" ? "Tất cả nhóm" : groups[0]?.name}
+      <div role="status" className="-mt-2 text-[12px] text-muted-foreground">
+        Đang xem: {selectedId === "all" ? "Tất cả nhóm" : groups[0]?.name}
       </div>
-      <SummaryCards groups={groups} />
-      <OverviewCharts groups={groups} />
+      <SummaryCards
+        groups={groups}
+        people={selectedId === "all" ? data.people : (groups[0]?.people ?? 0)}
+      />
+      {groups.length === 0 ? (
+        <p role="status">
+          Bạn chưa tham gia nhóm nào. Tạo nhóm hoặc nhờ người tạo nhóm thêm bạn
+          để bắt đầu.
+        </p>
+      ) : (
+        <OverviewCharts groups={groups} />
+      )}
       <GroupTable groups={groups} />
     </div>
   );
 }
 
-const groupOptions = [
-  { value: "all", label: "Tất cả nhóm" },
-  ...demoGroups.map((group) => ({ value: group.id, label: group.name })),
-];
-
 function GroupFilter({
+  groups,
   value,
   onChange,
 }: {
+  groups: OverviewGroup[];
   value: string;
   onChange: (value: string) => void;
 }) {
+  const groupOptions = [
+    { value: "all", label: "Tất cả nhóm" },
+    ...groups.map((group) => ({ value: group.id, label: group.name })),
+  ];
   return (
-    <div className="overview-filter">
-      <label htmlFor="overview-group">Phạm vi nhóm</label>
+    <div className="grid shrink-0 gap-1.5">
+      <label htmlFor="overview-group" className="text-[12px] font-semibold">
+        Phạm vi nhóm
+      </label>
       <Select
         items={groupOptions}
         value={value}
         onValueChange={(next) => onChange(next ?? "all")}
       >
-        <SelectTrigger id="overview-group">
+        <SelectTrigger id="overview-group" className="min-h-11 w-full bg-card">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -92,12 +100,18 @@ function GroupFilter({
   );
 }
 
-function SummaryCards({ groups }: { groups: OverviewGroup[] }) {
+function SummaryCards({
+  groups,
+  people,
+}: {
+  groups: OverviewGroup[];
+  people: number;
+}) {
   const totals = summarizeGroups(groups);
   const cards = [
     {
       title: "Người tham gia",
-      value: totals.people,
+      value: people,
       icon: UsersRound,
       note: "Thành viên trong phạm vi đang xem",
     },
@@ -121,15 +135,29 @@ function SummaryCards({ groups }: { groups: OverviewGroup[] }) {
     },
   ];
   return (
-    <section className="overview-metrics" aria-label="Các chỉ số tổng quan">
+    <section
+      className="grid grid-cols-4 gap-4 @max-[850px]:grid-cols-2 @max-[500px]:gap-3 @max-[260px]:grid-cols-1"
+      aria-label="Các chỉ số tổng quan"
+    >
       {cards.map(({ title, value, icon: Icon, note }) => (
-        <article className="overview-metric" key={title}>
-          <div className="overview-metricHeading">
-            <h3>{title}</h3>
-            <Icon size={20} aria-hidden="true" />
+        <article
+          className="min-w-0 rounded-[12px] border border-border bg-card p-5 @max-[500px]:p-4"
+          key={title}
+        >
+          <div className="flex items-center justify-between gap-2 @max-[500px]:items-start">
+            <h3 className="m-0 text-[13px] font-normal text-muted-foreground">
+              {title}
+            </h3>
+            <Icon
+              size={20}
+              aria-hidden="true"
+              className="shrink-0 text-primary"
+            />
           </div>
-          <p className="overview-value">{value.toLocaleString("vi-VN")}</p>
-          <p className="overview-caption">{note}</p>
+          <p className="mt-4 mb-2 text-[36px] leading-tight font-semibold tracking-[-1px] tabular-nums @max-[500px]:text-[30px]">
+            {value.toLocaleString("vi-VN")}
+          </p>
+          <p className="m-0 text-[12px] text-muted-foreground">{note}</p>
         </article>
       ))}
     </section>
@@ -138,23 +166,30 @@ function SummaryCards({ groups }: { groups: OverviewGroup[] }) {
 
 function GroupTable({ groups }: { groups: OverviewGroup[] }) {
   return (
-    <section className="overview-panel" aria-labelledby="group-details-title">
-      <div className="overview-panelHeading">
-        <h2 id="group-details-title">Chi tiết theo nhóm</h2>
-        <p>Đối chiếu số liệu trong phạm vi đang xem.</p>
+    <section
+      className="min-w-0 rounded-[12px] border border-border bg-card p-6 @max-[500px]:p-4.5"
+      aria-labelledby="group-details-title"
+    >
+      <div className="mb-5">
+        <h2 id="group-details-title" className="m-0 text-base font-semibold">
+          Chi tiết theo nhóm
+        </h2>
+        <p className="mt-1.5 text-[12px] text-muted-foreground">
+          Đối chiếu số liệu trong phạm vi đang xem.
+        </p>
       </div>
       <div
-        className="overview-tableScroll"
+        className="overflow-x-auto rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring"
         tabIndex={0}
         role="region"
         aria-label="Bảng chi tiết nhóm, cuộn ngang nếu cần"
       >
-        <table className="overview-table">
-          <caption className="overview-srOnly">
-            Số liệu minh họa theo nhóm; lượt gửi được phân thành chờ QC, cần sửa
-            và đã QC.
+        <table className="w-full border-collapse text-[12px] tabular-nums [&_th]:border-b [&_th]:border-border [&_th]:px-3 [&_th]:py-3.5 [&_th]:text-right [&_th]:font-semibold [&_th]:whitespace-nowrap [&_th:first-child]:text-left [&_td]:border-b [&_td]:border-border [&_td]:px-3 [&_td]:py-3.5 [&_td]:text-right [&_td]:whitespace-nowrap [&_tbody_tr:last-child>*]:border-b-0">
+          <caption className="sr-only">
+            Số liệu theo nhóm; lượt gửi được phân thành chờ QC, cần sửa và đã
+            QC.
           </caption>
-          <thead>
+          <thead className="bg-background text-muted-foreground">
             <tr>
               <th scope="col">Nhóm</th>
               <th scope="col">Người</th>

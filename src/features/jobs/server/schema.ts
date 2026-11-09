@@ -4,6 +4,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -106,6 +107,14 @@ export const tracks = pgTable(
       enum: ["draft", "done", "submitted"],
     })
       .default("draft")
+      .notNull(),
+    readyRanges: jsonb("ready_ranges")
+      .$type<{ start: number; end: number }[]>()
+      .default([])
+      .notNull(),
+    sentRanges: jsonb("sent_ranges")
+      .$type<{ start: number; end: number }[]>()
+      .default([])
       .notNull(),
     revision: integer("revision").default(1).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })

@@ -30,8 +30,9 @@ export async function getJobReview(
         user.id,
         jobId,
         scope.tracks
-          .filter((track) => track.annotationState === "submitted")
+          .filter((track) => track.sentRanges.length > 0)
           .map((track) => track.id),
+        query,
       );
       const cells = await readActiveCells(tx, active, query);
       const { access } = scope;

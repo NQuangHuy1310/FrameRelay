@@ -185,7 +185,7 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
       {
         headers: { origin: baseURL! },
         data: {
-          trackKey: "42",
+          trackKey: "legacy-42",
           className: "pedestrian",
           ranges: [
             { start: 2, end: 4 },
@@ -201,11 +201,11 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
       element.scrollTop = element.scrollHeight;
     });
     await expect(
-      page.getByRole("gridcell", { name: "42", exact: true }),
+      page.getByRole("gridcell", { name: "legacy-42", exact: true }),
     ).toBeVisible();
     await expect(
       page.locator('.ag-row[row-id] [col-id="2"]').first(),
-    ).toHaveText("○");
+    ).toHaveText("·");
     const blankCell = page.locator(
       `.ag-row[row-id="${legacyId}"] [col-id="1"]`,
     );
@@ -213,15 +213,18 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
     await blankCell.click();
     await expect(page.locator(".matrix-editor")).toHaveCount(0);
     await expect(
-      page.getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 42" }),
+      page.getByRole("checkbox", { name: "Hoàn thành toàn bộ ID legacy-42" }),
     ).toBeVisible();
     const padding = await page
       .locator(".job-matrix-table")
       .evaluate((element) => parseFloat(getComputedStyle(element).paddingLeft));
     expect(padding).toBeGreaterThanOrEqual(12);
-    const frameCell = page.locator('.ag-row[row-id] [col-id="2"]').first();
+    const frameCell = page.locator(
+      `.ag-row[row-id="${legacyId}"] [col-id="2"]`,
+    );
     await frameCell.focus();
     await page.keyboard.press("Enter");
+    await expect(frameCell).toHaveText("○");
     await expect(page.locator(".matrix-editor")).toHaveCount(0);
     await page.getByRole("button", { name: "Frame tiếp", exact: true }).click();
     await expect(
@@ -230,12 +233,15 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
     await page
       .getByRole("button", { name: "Frame trước", exact: true })
       .click();
-    await expect(frameCell).toHaveText("○");
-    await page.reload();
-    await expect(frameCell).toHaveText("○");
     await page.locator(".ag-grid-viewport").evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
+    await expect(frameCell).toHaveText("○");
+    await page.reload();
+    await page.locator(".ag-grid-viewport").evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(frameCell).toHaveText("○");
     await expect(blankCell).toHaveText("");
     await page
       .locator(".ag-body-horizontal-scroll-viewport")
@@ -542,6 +548,11 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
       [emails],
     );
     const jobIds = rows.map((row) => row.id);
+    for (const table of ["notifications", "activity_entries", "submissions"]) {
+      await pool.query(`DELETE FROM ${table} WHERE job_id = ANY($1::uuid[])`, [
+        jobIds,
+      ]);
+    }
     await pool.query("DELETE FROM job_tracks WHERE job_id = ANY($1::uuid[])", [
       jobIds,
     ]);

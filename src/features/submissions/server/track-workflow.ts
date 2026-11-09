@@ -29,15 +29,15 @@ export async function completeTrack(
   const { user } = await requireSession(headers);
   const jobId = z.uuid().parse(inputJob);
   const trackId = z.uuid().parse(inputTrack);
-  const { revision } = completionInputSchema.parse(input);
+  const values = completionInputSchema.parse(input);
   return getDatabase().transaction(async (tx) => {
     const access = await lockJob(tx, user.id, jobId);
-    const { track, changed } = await markTrackCompleted(
+    const { track, changed, before } = await markTrackCompleted(
       tx,
       user.id,
       jobId,
       trackId,
-      revision,
+      values,
     );
     if (changed)
       await recordActivity(tx, {
@@ -46,9 +46,14 @@ export async function completeTrack(
         actorId: user.id,
         subjectId: trackId,
         action: "track.completed",
-        before: { state: "draft", revision },
+        before: {
+          state: before.annotationState,
+          revision: before.revision,
+          readyRanges: before.readyRanges,
+        },
         after: {
-          state: "done",
+          state: track.annotationState,
+          readyRanges: track.readyRanges,
           revision: track.revision,
           trackKey: track.trackKey,
         },

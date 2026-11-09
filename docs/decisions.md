@@ -122,3 +122,18 @@ Danh mục lỗi của màn hình chuyển từ nháp hard-code sang catalog DB 
 ## 2026-11-09 — ID theo objectCount và check cuối hàng
 
 Theo yêu cầu mới, bảng Job bỏ Class, dùng dãy ID 1…objectCount, checkbox Hoàn thành ghim bên phải mỗi hàng; gửi các ID đã xong bằng workflow ngưỡng/gửi sớm hiện hữu. Quyết định này thay phần M26/M28 không tạo ID từ objectCount và checkbox/footer Select. ID mới mặc định toàn bộ frame Job, ID/ranges/kết quả đã có giữ nguyên; Job cũ thiếu objectCount vẫn dùng Track thật. Khởi tạo lười theo trang hữu hạn trong transaction đã kiểm tra quyền, không tạo toàn bộ số lượng lớn khi tạo Job.
+
+
+## Tiến độ Annotation theo frame và thêm ID — 2026-11-09
+
+Theo yêu cầu người dùng, Annotator thêm ID ngay tại bảng Job, hoàn thành từng ID hoặc từng frame/khoảng frame mà không chờ toàn bộ ID trong Job. Thay quy tắc chỉ Done toàn ID: lưu Chưa làm/Hoàn thành riêng với Chưa QC/kết quả QC; chỉ phần hoàn thành được gửi theo ngưỡng số ID hiện có hoặc gửi sớm. Phần chưa gửi được đưa về Chưa làm; phần đã gửi giữ lịch sử và tiếp tục luồng QC/sửa/xác nhận. Với Job có objectCount, thêm ID số kế tiếp tăng số lượng trong cùng transaction; không đổi các ID/ranges cũ.
+
+
+## 2026-11-09 — Phạm vi xuất hiện của object
+
+Người dùng chọn khai báo phạm vi xuất hiện cho ID thay vì suy phạm vi từ các frame đã đánh dấu hoàn thành. Một ID có thể xuất hiện ở một hoặc nhiều khoảng rời nhau; checkbox hoàn thành chỉ xét các khoảng đã khai báo. Ví dụ 4–8 chỉ có 5 frame áp dụng; các frame ngoài đó không gửi QC. Annotator được gán sửa phạm vi của ID hiện hữu; thay thế quy tắc trước đây không cho sửa ranges. Frame hoàn thành chờ gửi và đã gửi phải nằm trong phạm vi mới; phần chưa gửi có thể đưa về Chưa làm trước khi loại. Không tự sửa dữ liệu cũ hoặc bỏ lịch sử QC. ID sinh mặc định từ objectCount vẫn dùng toàn Job tới khi được khai báo lại.
+
+
+## 2026-11-09 — Thao tác trực tiếp trên từng ô thay nhập phạm vi
+
+Người dùng phản hồi object xuất hiện xen kẽ khiến nhập khoảng thủ công bất tiện và yêu cầu bỏ dialog, bấm ô là đổi trạng thái. Quyết định này thay phương án M37: UI chỉ click/Enter từng frame để hoàn thành hoặc hoàn tác trước khi gửi, không yêu cầu khai báo lại ranges. Giữ checkbox hoàn thành toàn hàng theo nhắc lại của người dùng; chọn tất cả và chọn lẻ cùng tồn tại. Cột cuối kèm số frame chờ gửi/đã gửi. Không suy frame chưa chọn là hoàn thành; ngưỡng/gửi sớm và kiểm tra quyền/revision giữ nguyên. Phần đã gửi QC không được hoàn tác qua click. Gỡ API/UI presence vừa thêm, bảo toàn dữ liệu và log cũ.

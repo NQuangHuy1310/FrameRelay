@@ -10,6 +10,8 @@ export const activityInputSchema = z
     action: z.enum([
       "submission.sent",
       "track.completed",
+      "track.created",
+      "track.presence.updated",
       "job.batch.updated",
       "qc.correction.verified",
       "qc.cell.updated",
@@ -31,6 +33,8 @@ export type ActivityInput = z.infer<typeof activityInputSchema>;
 export const activityPageQuerySchema = z
   .object({
     after: z.uuid().optional(),
+    action: activityInputSchema.shape.action.optional(),
+    actorId: activityInputSchema.shape.actorId.optional(),
     limit: z.coerce.number().int().min(1).max(50).default(20),
   })
   .strict();
@@ -47,4 +51,11 @@ export const activityPageSchema = z.object({
     )
     .max(50),
   next: z.uuid().nullable(),
+  total: z.number().int().nonnegative(),
+  actors: z.array(
+    z.object({ id: z.string().min(1).max(128), name: z.string() }),
+  ),
 });
+
+export type ActivityEntry = z.infer<typeof activityPageSchema>["items"][number];
+export type ActivityAction = ActivityEntry["action"];

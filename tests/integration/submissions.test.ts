@@ -14,6 +14,10 @@ import { activityEntries } from "../../src/features/activity/server/schema";
 configureTestEnvironment();
 
 async function verifyAtomicFailure(f: WorkflowFixture, input: object) {
+  const activityBefore = await f.db
+    .select()
+    .from(activityEntries)
+    .where(eq(activityEntries.jobId, f.job.id));
   const constraint = `test_notification_failure_${crypto.randomUUID().replaceAll("-", "")}`;
   assert.match(f.qc.id, /^[a-f0-9-]+$/);
   await f.db.$client.query(
@@ -46,7 +50,7 @@ async function verifyAtomicFailure(f: WorkflowFixture, input: object) {
           .from(activityEntries)
           .where(eq(activityEntries.jobId, f.job.id))
       ).length,
-      0,
+      activityBefore.length,
     );
     assert.equal(
       (
@@ -157,7 +161,7 @@ test("submission retry, pending overlap and concurrent writes are atomic", async
           .select()
           .from(activityEntries)
           .where(eq(activityEntries.jobId, f.job.id))
-      ).length,
+      ).filter((entry) => entry.action === "submission.sent").length,
       3,
     );
     assert.ok(

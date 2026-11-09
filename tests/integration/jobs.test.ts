@@ -24,6 +24,8 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
   const { jobs, tracks } =
     await import("../../src/features/jobs/server/schema");
   const { authUser } = await import("../../src/features/auth/identity-schema");
+  const { activityEntries } =
+    await import("../../src/features/activity/server/schema");
   const db = getDatabase();
   const users: string[] = [];
   const groupIds: string[] = [];
@@ -223,6 +225,9 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     );
   } finally {
     if (groupIds.length) {
+      await db
+        .delete(activityEntries)
+        .where(inArray(activityEntries.groupId, groupIds));
       await db
         .delete(tracks)
         .where(

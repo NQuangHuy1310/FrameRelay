@@ -28,7 +28,7 @@ Submission gửi QC đã ghi domain data + activity + notification trong cùng t
 
 ## Task, Job và Track
 
-Owner tạo Task trong Group rồi tạo Job với `taskId` bắt buộc thuộc cùng Group, bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. Không có sửa/xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
+Owner tạo Task trong Group rồi tạo Job với `taskId` bắt buộc thuộc cùng Group, bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. UI Annotator đổi trạng thái từng frame bằng API completion có ranges một frame và revision/Job lock; không tự đổi các frame chưa chọn. Không có API chỉnh phạm vi xuất hiện. Không có xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
 
 Scope contract jobs kiểm tra membership/assignment và phạm vi Track trong transaction của workflow gọi; không xuất repository riêng tư. Khi thêm submission, caller lấy actor từ session đã xác minh, không dùng user ID do client cung cấp.
 
@@ -45,8 +45,8 @@ Task list chỉ trả Task có Job được gán cho actor, trừ owner xem toà
 
 ## Hoàn thành ID và QC trên Job
 
-Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán đổi Track draft → done, đủ ngưỡng hoặc gửi sớm thì workflow tạo submission đầy đủ ranges thật và đổi Track sang submitted; khóa Job ngăn gửi trùng giữa các tab. Done lặp không tạo thêm log, gửi sớm dùng idempotency key. Không đánh dấu dữ liệu cũ hoàn thành tự động.
+Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán hoàn thành từng frame/khoảng frame hoặc toàn ID; readyRanges giữ phần chờ, sentRanges giữ phần đã gửi. Đủ ngưỡng số ID có phần chờ hoặc gửi sớm thì workflow chỉ tạo submission cho readyRanges; khóa Job ngăn gửi trùng giữa các tab. Done lặp không tạo thêm log, gửi sớm dùng idempotency key. Không đánh dấu dữ liệu cũ hoàn thành tự động.
 
-Writer QC kiểm tra lại assignment, trạng thái ID đã gửi, lượt pending, frame trong ranges và catalog DB. QC ghi review/mã lỗi; Annotator chỉ báo fixed cho ô có lỗi; QC xác nhận verified. Mã lỗi được giữ khi fix/verify, revision cũ khác trạng thái trả 409. Domain writes và log commit/rollback cùng nhau; gửi QC ghi thêm notification hiện có. Chưa triển khai Send feedback hoặc liên kết resubmission.
+Writer QC kiểm tra lại assignment, ID có phần đã gửi, lượt pending chứa chính frame, ranges và catalog DB. Một ID gửi được nhiều phần rời nhau; reader giữ kết quả ở các lượt trước. Tiến độ đã gửi không đổi lại về chưa làm qua API completion. QC ghi review/mã lỗi; Annotator chỉ báo fixed cho ô có lỗi; QC xác nhận verified. Mã lỗi được giữ khi fix/verify, revision cũ khác trạng thái trả 409. Domain writes và log commit/rollback cùng nhau; gửi QC ghi thêm notification hiện có. Chưa triển khai Send feedback hoặc liên kết resubmission.
 
 API lịch sử theo Job xác minh quyền, cursor cùng scope, giới hạn tối đa 50 entries; timestamp/UUID seek lấy từ PostgreSQL gốc. Owner chỉ xem kết quả nếu không thuộc cặp, vẫn có quyền cấu hình ngưỡng riêng.

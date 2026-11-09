@@ -39,8 +39,8 @@ function identityColumns(
       field: "label",
       colId: "track",
       headerName: compact ? "ID" : "Track",
-      width: compact ? 100 : 190,
-      minWidth: 80,
+      width: compact ? 64 : 190,
+      minWidth: compact ? 56 : 80,
       editable: false,
       pinned: compact ? "left" : undefined,
     },
@@ -75,6 +75,10 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
         return {
           colId: frame,
           headerName: compact ? frame : `F${frame}`,
+          headerTooltip: `Frame ${frame}`,
+          headerClass: compact
+            ? `matrix-frame-header${Math.floor(Number(frame) / 10) % 2 ? " matrix-frame-header-alternate" : ""}`
+            : undefined,
           width: compact ? 48 : 140,
           minWidth: compact ? 44 : undefined,
           cellDataType: false,
@@ -87,8 +91,12 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
             !readOnly &&
             !!data &&
             data.editable !== false &&
+            (!data.editableFrames || data.editableFrames.includes(frame)) &&
             (allowAbsentDrafts || data.cells[frame] !== undefined),
           valueFormatter: ({ value, data }) => {
+            const annotation = data?.annotations?.[frame];
+            if (annotation === "draft") return "·";
+            if (annotation === "done") return "✓";
             const resolution = data?.resolutions?.[frame];
             const prefix =
               resolution === "fixed"
@@ -99,12 +107,20 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
             return `${prefix}${cellLabel(value, compact)}`;
           },
           cellClass: ({ value, data }) => {
+            const annotation = data?.annotations?.[frame];
+            if (annotation === "draft") return "matrix-annotation-draft";
+            if (annotation === "done") return "matrix-annotation-done";
             const resolution = data?.resolutions?.[frame];
             if (resolution === "fixed") return "matrix-fixed";
             if (resolution === "verified") return "matrix-verified";
             return compact ? matrixCellClass(value) : "";
           },
           tooltipValueGetter: ({ value, data }) => {
+            const annotation = data?.annotations?.[frame];
+            if (annotation === "draft")
+              return `Frame ${frame}: Chưa làm · Bấm hoặc Enter để hoàn thành`;
+            if (annotation === "done")
+              return `Frame ${frame}: Hoàn thành, chờ gửi QC · Bấm hoặc Enter để hoàn tác`;
             const resolution = data?.resolutions?.[frame];
             const suffix =
               resolution === "fixed"

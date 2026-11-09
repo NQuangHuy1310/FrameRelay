@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Layers3 } from "lucide-react";
+import { ThemeSwitcher } from "@/shared/components/molecules/theme-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -54,6 +55,7 @@ export function AppShell({
             <SidebarTrigger aria-label="Bật/tắt điều hướng" />
             {breadcrumb}
           </div>
+          <ThemeSwitcher />
         </header>
         <div className="workspace-content">
           <main id="main" tabIndex={-1}>

@@ -45,6 +45,13 @@ Dependency direction is `app -> features -> shared`; app may also import shared.
 - Pure schema definitions used by Drizzle CLI must not import runtime env, create DB connections, or execute side effects. Update Drizzle's explicit schema paths when adding feature-owned tables. Keep applied SQL migrations immutable.
 - Colocate feature unit tests with the feature. Keep cross-feature/database integration and browser journeys under tests/. See the test guide for configured discovery patterns.
 
+## Styling
+
+- Use Tailwind CSS utility classes in JSX/TSX for all new or refactored application UI. Compose conditional classes with the existing `cn` helper and use existing shadcn components.
+- Do not create component/feature `.css`, `.module.css`, Sass files, style tags, or inline style objects for application styling. Express responsive layouts, dark mode, interaction states, and scoped token overrides with Tailwind utilities and variants.
+- Keep `src/app/globals.css` for framework imports, shared theme tokens, and genuinely global base rules only; do not move component styles there to bypass this rule.
+- Preserve required third-party stylesheet imports and existing legacy CSS outside the task scope. Migrate owned component styles to Tailwind when refactoring that component. Any new exception requires explicit user authorization.
+
 ## Backend and realtime invariants
 
 Validate external data with Zod at the trust boundary. TypeScript types do not validate HTTP bodies, query parameters, events, or database JSON. Authorize every server query/mutation using the session and group membership; hidden UI controls are not authorization.

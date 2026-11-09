@@ -1,5 +1,6 @@
 "use client";
 
+import { Controller } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
 import { useChangePassword } from "../hooks/use-change-password";
 import { AuthField } from "./auth-field";
@@ -33,7 +34,7 @@ const passwordFields = [
 export function ChangePasswordForm() {
   const { form, submit, success } = useChangePassword();
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting, isDirty },
   } = form;
@@ -45,17 +46,23 @@ export function ChangePasswordForm() {
       </p>
       <fieldset disabled={isSubmitting} className="space-y-1">
         {passwordFields.map(({ name, label, autoComplete, placeholder }) => (
-          <AuthField
+          <Controller
             key={name}
-            id={name}
-            label={label}
-            type="password"
-            autoComplete={autoComplete}
-            placeholder={placeholder}
-            maxLength={128}
-            {...register(name)}
-            error={errors[name]?.message}
-            aria-describedby="password-hint"
+            name={name}
+            control={control}
+            render={({ field, fieldState }) => (
+              <AuthField
+                {...field}
+                id={name}
+                label={label}
+                type="password"
+                autoComplete={autoComplete}
+                placeholder={placeholder}
+                maxLength={128}
+                error={fieldState.error?.message}
+                aria-describedby="password-hint"
+              />
+            )}
           />
         ))}
       </fieldset>

@@ -17,6 +17,10 @@ import { activityEntries } from "../../src/features/activity/server/schema";
 configureTestEnvironment();
 
 async function verifyRollback(f: WorkflowFixture) {
+  const activityBefore = await f.db
+    .select()
+    .from(activityEntries)
+    .where(eq(activityEntries.jobId, f.job.id));
   const input = {
     recipientId: f.qc.id,
     groupId: f.group.id,
@@ -55,7 +59,7 @@ async function verifyRollback(f: WorkflowFixture) {
         .from(activityEntries)
         .where(eq(activityEntries.jobId, f.job.id))
     ).length,
-    0,
+    activityBefore.length,
   );
   assert.equal(
     (

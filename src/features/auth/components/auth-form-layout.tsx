@@ -4,16 +4,18 @@ type AuthFormLayoutProps = {
   onSubmit: FormEventHandler<HTMLFormElement>;
   pending: boolean;
   children: ReactNode;
+  className?: string;
 };
 
 export function AuthFormLayout({
   onSubmit,
   pending,
   children,
+  className = "stack-form",
 }: AuthFormLayoutProps) {
   return (
     <form
-      className="stack-form"
+      className={className}
       onSubmit={onSubmit}
       noValidate
       aria-busy={pending}

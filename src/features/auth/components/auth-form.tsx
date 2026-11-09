@@ -2,56 +2,50 @@
 
 import { Button } from "@/shared/components/ui/button";
 import { useAuthenticate } from "../hooks/use-authenticate";
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
-import { AuthField } from "./auth-field";
-import {
-  AuthFeedback,
-  AuthFormActions,
-  AuthFormLayout,
-} from "./auth-form-layout";
+import { AuthFields } from "./auth-fields";
+import { AuthFeedback, AuthFormLayout } from "./auth-form-layout";
 
 export function AuthForm() {
   const { form, registration, error, submit, toggleRegistration } =
     useAuthenticate();
   const {
-    register,
+    control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = form;
   return (
     <section
-      className="form-panel mx-auto my-4 w-full max-w-[520px]"
+      className="w-full min-w-0 max-w-100 wrap-anywhere **:data-[slot=input]:h-12 **:data-[slot=field-label]:text-sm **:data-[slot=field-description]:text-xs"
       aria-labelledby="auth-title"
     >
-      <p className="eyebrow">TÀI KHOẢN</p>
-      <h1 id="auth-title" className="text-2xl! tracking-tight!">
+      <h1 id="auth-title" className="text-[30px]! tracking-[-0.8px]!">
         {registration ? "Tạo tài khoản" : "Đăng nhập"}
       </h1>
-      <p className="intro">
-        Phối hợp Annotation và QC trong không gian nhóm của bạn.
+      <p className="text-sm text-muted-foreground">
+        {registration
+          ? "Tạo tài khoản để bắt đầu phối hợp cùng nhóm của bạn."
+          : "Chào mừng bạn trở lại. Đăng nhập để tiếp tục công việc."}
       </p>
-      <AuthFormLayout onSubmit={handleSubmit(submit)} pending={isSubmitting}>
-        <fieldset disabled={isSubmitting} className="space-y-4">
-          <AuthFields
-            register={register}
-            errors={errors}
-            registration={registration}
-          />
+      <AuthFormLayout
+        className="mt-8 flex flex-col gap-6"
+        onSubmit={handleSubmit(submit)}
+        pending={isSubmitting}
+      >
+        <fieldset disabled={isSubmitting}>
+          <AuthFields control={control} registration={registration} />
         </fieldset>
         <AuthFeedback error={error} />
-        <AuthFormActions>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? "Đang xử lý…"
-              : registration
-                ? "Đăng ký"
-                : "Đăng nhập"}
-          </Button>
-        </AuthFormActions>
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Đang xử lý…"
+            : registration
+              ? "Đăng ký"
+              : "Đăng nhập"}
+        </Button>
       </AuthFormLayout>
       <button
         type="button"
-        className="text-button min-h-11"
+        className="mt-4 min-h-11 w-full px-0! py-2 text-center text-[13px] text-primary underline underline-offset-4"
         disabled={isSubmitting}
         onClick={toggleRegistration}
       >
@@ -60,60 +54,5 @@ export function AuthForm() {
           : "Chưa có tài khoản? Đăng ký"}
       </button>
     </section>
-  );
-}
-
-type Fields = { name: string; email: string; password: string };
-
-function AuthFields({
-  register,
-  errors,
-  registration,
-}: {
-  register: UseFormRegister<Fields>;
-  errors: FieldErrors<Fields>;
-  registration: boolean;
-}) {
-  return (
-    <>
-      {registration ? (
-        <AuthField
-          id="name"
-          label="Tên hiển thị"
-          autoComplete="name"
-          maxLength={100}
-          placeholder="Nhập tên hiển thị"
-          {...register("name")}
-          error={errors.name?.message}
-        />
-      ) : null}
-      <AuthField
-        id="email"
-        label="Email"
-        type="email"
-        autoComplete="email"
-        maxLength={254}
-        placeholder="ban@example.com"
-        {...register("email")}
-        error={errors.email?.message}
-      />
-      <AuthField
-        id="password"
-        label="Mật khẩu"
-        type="password"
-        maxLength={128}
-        autoComplete={registration ? "new-password" : "current-password"}
-        placeholder={
-          registration ? "Tạo mật khẩu (12–128 ký tự)" : "Nhập mật khẩu của bạn"
-        }
-        {...register("password")}
-        error={errors.password?.message}
-        hint={
-          registration
-            ? "Từ 12 đến 128 ký tự. Cho phép dán và dùng trình quản lý mật khẩu."
-            : undefined
-        }
-      />
-    </>
   );
 }

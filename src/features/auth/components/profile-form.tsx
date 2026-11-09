@@ -1,5 +1,6 @@
 "use client";
 
+import { Controller } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
 import { useUpdateProfile } from "../hooks/use-update-profile";
 import { AuthField } from "./auth-field";
@@ -12,22 +13,28 @@ import {
 export function ProfileForm({ name }: { name: string }) {
   const { form, submit, cancel, success } = useUpdateProfile(name);
   const {
-    register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting, isDirty },
   } = form;
   return (
     <AuthFormLayout onSubmit={handleSubmit(submit)} pending={isSubmitting}>
       <fieldset disabled={isSubmitting}>
-        <AuthField
-          id="profile-name"
-          label="Tên hiển thị"
-          autoComplete="name"
-          placeholder="Nhập tên hiển thị"
-          maxLength={100}
-          {...register("name")}
-          error={errors.name?.message}
-          hint="Tên giúp các thành viên nhận ra bạn trong nhóm. Tối đa 100 ký tự."
+        <Controller
+          name="name"
+          control={control}
+          render={({ field, fieldState }) => (
+            <AuthField
+              {...field}
+              id="profile-name"
+              label="Tên hiển thị"
+              autoComplete="name"
+              placeholder="Nhập tên hiển thị"
+              maxLength={100}
+              error={fieldState.error?.message}
+              hint="Tên giúp các thành viên nhận ra bạn trong nhóm. Tối đa 100 ký tự."
+            />
+          )}
         />
       </fieldset>
       <AuthFeedback

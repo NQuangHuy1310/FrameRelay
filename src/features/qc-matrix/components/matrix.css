@@ -11,13 +11,13 @@
   overflow: auto;
   padding: 12px;
   border: 1px solid var(--ring);
-  background: white;
+  background: var(--card);
   color: var(--foreground);
   box-shadow: 0 8px 24px #172c3926;
 }
 .matrix-editor legend {
   font-weight: 600;
-  background: white;
+  background: var(--card);
   padding: 4px;
 }
 .matrix-editor p {
@@ -52,18 +52,18 @@
   text-align: left;
 }
 .matrix-grid-spreadsheet .matrix-pending {
-  background: #edf3f8;
-  color: #344d62;
+  background: var(--matrix-present);
+  color: var(--foreground);
 }
 .matrix-grid-spreadsheet .matrix-clear {
-  background: #e2efd9;
+  background: var(--matrix-clear);
 }
 .matrix-grid-spreadsheet .matrix-single {
-  background: #ffe699;
+  background: var(--matrix-single);
   font-weight: 600;
 }
 .matrix-grid-spreadsheet .matrix-multiple {
-  background: #f4b084;
+  background: var(--matrix-multiple);
   font-weight: 600;
 }
 @media (max-width: 600px) {
@@ -74,14 +74,35 @@
 .matrix-editor button {
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: white;
+  background: var(--card);
 }
 
 .matrix-fixed {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: var(--matrix-fixed);
+  color: var(--foreground);
 }
 .matrix-verified {
-  background: #e2efd9;
-  color: #174d45;
+  background: var(--matrix-clear);
+  color: var(--foreground);
+}
+
+.matrix-grid-spreadsheet .matrix-frame-header .ag-header-cell-label {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.matrix-grid-spreadsheet .matrix-frame-header-alternate {
+  background: var(--matrix-header-alternate);
+}
+.matrix-grid-spreadsheet .ag-header-cell-resize:hover::after {
+  background: #ffffffb3;
+}
+
+.matrix-annotation-draft {
+  background: var(--background);
+  color: var(--muted-foreground);
+}
+.matrix-annotation-done {
+  background: var(--accent);
+  color: var(--primary);
 }

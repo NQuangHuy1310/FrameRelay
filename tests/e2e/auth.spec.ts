@@ -92,7 +92,14 @@ test("signed-in overview shows dashboard and keeps groups accessible", async ({
     await expect(
       page.getByRole("heading", { name: "Tổng quan không gian làm việc" }),
     ).toBeVisible();
-    await expect(page.getByRole("note")).toContainText("Dữ liệu minh họa");
+    await expect(
+      page.getByText("Bạn chưa tham gia nhóm nào.", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Các chỉ số tổng quan" })
+        .locator("article > p:first-of-type"),
+    ).toHaveText(["0", "0", "0", "0"]);
     await page.goto("/groups");
     await expect(
       page.getByRole("heading", { name: "Nhóm của bạn", exact: true }),

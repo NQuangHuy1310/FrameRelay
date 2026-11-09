@@ -7,10 +7,10 @@
 - Spacing 4/8px; panel 20–34px; sidebar desktop, header gọn ở màn hình nhỏ; content linh hoạt, không scroll ngang toàn trang.
 - Heading trang nghiệp vụ 24px; heading giới thiệu 26–36px; nội dung 12–16px; nhãn phụ 10–11px. Không dùng màu làm dấu hiệu trạng thái duy nhất.
 - Focus 3px; có skip link tới main; control chính tối thiểu 44px. Tôn trọng reduced motion; chuyển động chỉ dùng cho phản hồi trạng thái và tương tác.
-- Có loading, error kèm retry và empty state thật. Dashboard tổng quan được người dùng duyệt dùng fixture minh họa có nhãn rõ, tách khỏi dữ liệu thật. Không hiển thị số liệu giả dưới dạng dữ liệu thật, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
+- Có loading, error kèm retry và empty state thật. Dashboard tổng quan dùng thống kê database theo session và quyền Job; khách thấy lời mời đăng nhập. Không hiển thị số liệu giả dưới dạng dữ liệu thật, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
 - Matrix sau này chỉ cuộn ngang trong vùng bảng; kiểm tra keyboard/editor với dữ liệu gần thực tế trước triển khai toàn bộ.
 
-Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard, local assets và hydration bằng browser smoke. Chưa cung cấp bộ chuyển dark mode trong foundation.
+Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard, local assets và hydration bằng browser smoke. Theme mặc định theo thiết bị; nút icon trên topbar mở popover chọn Theo thiết bị/Sáng/Tối, có dấu chọn và lưu lựa chọn qua refresh. Màu dark theo hướng Notion: nền charcoal ấm `#191919`, surface `#202020`, popover `#252525`, text trắng ngà `#e9e7e3`, text phụ `#aaa7a1`; primary xanh lam giảm bão hòa `#8fb3cf` trên chữ `#17232e`, accent xám ấm `#30302e`. Chart dùng màu giảm bão hòa, header Matrix xen xám ấm; các vùng Matrix/editor/legend và dashboard có token tương ứng; override palette sáng chỉ áp dụng ngoài `.dark`.
 
 ## Header và bố cục trang nghiệp vụ
 
@@ -74,11 +74,11 @@ Form tạo Job nhập tên, số lượng object và số lượng frames với 
 
 ## Không gian Matrix Job và action theo phân công
 
-Workspace Job dùng toàn chiều rộng vùng nội dung, khoảng đệm 24px desktop/12px mobile; chỉ AG Grid cuộn dữ liệu theo hai chiều. Main/workspace/panel/bảng dùng flex và min-height:0. Toolbar có điều hướng vùng Frame bằng icon có aria-label/Tooltip và nút Chú giải; số ID đã tải thay điều hướng trang Track. Cuộn gần cuối bảng tự tải thêm 50 ID, giữ hàng cũ và vị trí cuộn khi nối trang. Vùng trạng thái báo tải thêm/hết dữ liệu/lỗi có nút thử lại; rowBuffer 5 và row/column virtualization giới hạn DOM theo viewport. Cột ID ghim trái, Hoàn thành ghim phải (ẩn Class trên Job), frame 48px, tối đa 200 frame/vùng; popup editor gắn body và giữ bàn phím Enter/Escape/Tab.
+Workspace Job dùng toàn chiều rộng vùng nội dung, khoảng đệm 24px desktop/12px mobile; chỉ AG Grid cuộn dữ liệu theo hai chiều. Main/workspace/panel/bảng dùng flex và min-height:0. Toolbar có điều hướng vùng Frame bằng icon có aria-label/Tooltip và nút Chú giải; số ID đã tải thay điều hướng trang Track. Cuộn gần cuối bảng tự tải thêm 50 ID, giữ hàng cũ và vị trí cuộn khi nối trang. Vùng trạng thái báo tải thêm/hết dữ liệu/lỗi có nút thử lại; rowBuffer 5 và row/column virtualization giới hạn DOM theo viewport. Cột ID rộng 64px (tối thiểu 56px, kéo rộng được) ghim trái, Hoàn thành ghim phải (ẩn Class trên Job), frame 48px, tối đa 200 frame/vùng; header số frame căn giữa, đường phân cột cao 100% và xen sắc xanh theo nhóm 10 frame; popup editor gắn body và giữ bàn phím Enter/Escape/Tab.
 
-Cuối mỗi hàng có checkbox “Hoàn thành toàn bộ ID” cho Annotator và trạng thái chờ gửi/đã gửi QC; không còn Select ID bên dưới. Checkbox khóa trong lúc lưu, chỉ checked sau khi server xác nhận; Done đã lưu không bỏ chọn ngược. Checkbox áp dụng toàn bộ ranges của ID, không chỉ vùng frame hiển thị. Nút gửi sớm hiển thị cho Annotator, owner mở dialog cấu hình ngưỡng. QC chỉ có editor với ID đã gửi và lượt đang mở; khoảng trống ngoài ranges luôn khóa trên Job. Owner không thuộc cặp không có editor hoặc checkbox nghiệp vụ.
+Cuối mỗi hàng giữ checkbox “Hoàn thành toàn bộ ID” cho Annotator để chủ động chọn tất cả, kèm số frame chờ/đã gửi. Chỉ checked khi toàn bộ ranges của ID đã hoàn thành/gửi. Đồng thời click/Enter từng ô chưa gửi để chọn lẻ hoặc bỏ chọn, kể cả sau chọn tất cả; không mở dialog. Nút gửi sớm và ngưỡng giữ nguyên; chỉ frame đã đánh dấu mới gửi. QC chỉ có editor với frame đã gửi và lượt đang mở; owner không thuộc cặp chỉ xem.
 
-Chọn ô lỗi cho Annotator action “Đã sửa frame …”; giữ nguyên mã lỗi, dùng ↻/màu xanh dương cho chờ QC. QC có “Xác nhận đã sửa frame …”, dùng ✓/màu xanh lá và giữ mã lỗi trong kết quả/log. Ô chưa QC vẫn ○, chủ động không lỗi mới là ✓. Vùng action có chiều cao tối đa 22dvh và cuộn riêng, dành vùng nhìn thấy cho grid trên màn hình hẹp. Lịch sử mở trong dialog, có phân trang, người/thời điểm/ID/frame và thay đổi dễ đọc.
+Chọn ô lỗi cho Annotator action “Đã sửa frame …”; giữ nguyên mã lỗi, dùng ↻/màu xanh dương cho chờ QC. QC có “Xác nhận đã sửa frame …”, dùng ✓/màu xanh lá và giữ mã lỗi trong kết quả/log. Ô chưa QC vẫn ○, chủ động không lỗi mới là ✓. Action gửi ở bên phải toolbar dùng nút primary cao tối thiểu 44px, icon Send kèm chữ Gửi QC và số ID chờ gửi; báo sửa/xác nhận dùng icon có tooltip và aria-label. Lịch sử mở trong dialog cao 85dvh, header/bộ lọc/nút đóng giữ cố định; danh sách cuộn riêng và tự tải thêm theo cursor, có nút tải thêm/thử lại. Lọc theo action và người thực hiện kết hợp trên toàn bộ lịch sử ở server; hai Select shared có tổng số kết quả bên cạnh, không chỉ số item đã tải. Desktop hai bộ lọc cùng hàng, mobile xếp dọc; danh sách người lấy từ toàn bộ lịch sử Job và giữ nguyên khi lọc ra kết quả rỗng. Menu lọc đặt `alignItemWithTrigger={false}`, canh trái và cách trigger 6px; item cao tối thiểu 36px, có padding quanh popup để không phủ lên trigger. Item có người/nội dung bên trái, badge/thời điểm bên phải trên desktop; mobile cho nội dung và thời điểm xuống dòng. Giữ ID/frame và thay đổi trước/sau dễ đọc.
 
 Grid Job dùng readOnlyEdit để chỉ nhận kết quả đã lưu từ API, có pending/error rõ ràng; refresh giữ kết quả. Prototype tiếp tục bản nháp cục bộ, không ghi DB.
 
@@ -87,8 +87,29 @@ AppShell giữ footer bên ngoài vùng cuộn nội dung, dưới header và ma
 Chú giải Matrix dùng definition list theo mã: desktop hai cột, mobile một cột; badge mã 28px màu xanh nhẹ, nhãn 13px/line-height 1.6. Header popover tách mô tả và số lượng; trạng thái ô ở khối nền riêng với ký hiệu + màu. Popover có chiều cao tối đa và cuộn nội dung riêng để không đẩy trang Job.
 
 
-Feedback lỗi Job dùng Alert thay vùng action trong lúc thao tác thất bại; tối đa 28dvh, phần nội dung cuộn còn các nút xử lý luôn nhìn thấy. Lỗi overlap nêu đúng ID/frame, trạng thái chưa Done và link lượt đang chờ QC; nút Đóng trả lại controls. Lỗi kết nối/server chưa xác định kết quả yêu cầu tải lại dữ liệu, không khẳng định rollback. Feedback chỉ theo thao tác mới nhất, không đồng thời hiển thị thành công cũ.
+Feedback lỗi Job dùng Alert phía trên grid trong lúc thao tác thất bại; tối đa 28dvh, phần nội dung cuộn còn các nút xử lý luôn nhìn thấy. Lỗi overlap nêu đúng ID/frame, trạng thái chưa Done và link lượt đang chờ QC; nút Đóng trả lại controls. Lỗi kết nối/server chưa xác định kết quả yêu cầu tải lại dữ liệu, không khẳng định rollback. Feedback chỉ theo thao tác mới nhất, không đồng thời hiển thị thành công cũ.
 
-Toolbar Job Matrix đặt ngưỡng QC (chỉ owner) và lịch sử ở bên phải bằng nút icon có aria-label/tooltip; touch target 44px trên thiết bị con trỏ coarse. Tóm tắt ID chờ gửi, ngưỡng và hướng dẫn theo vai trò nằm cạnh trạng thái frame/ID ở đầu bảng; không chiếm footer riêng. Không hiện dòng đã tải hết ID. Footer chỉ xuất hiện khi có thao tác nghiệp vụ hoặc feedback lưu/lỗi.
+Toolbar Job Matrix đặt ngưỡng QC (chỉ owner) và lịch sử ở bên phải bằng nút icon có aria-label/tooltip; touch target 44px trên thiết bị con trỏ coarse. Tóm tắt ID chờ gửi, ngưỡng và hướng dẫn theo vai trò nằm cạnh trạng thái frame/ID ở đầu bảng; không chiếm footer riêng. Không hiện dòng đã tải hết ID. Không có nội dung ở dưới grid. Thao tác đổi trạng thái ô chỉ hiện Đang lưu trong cột Hoàn thành để không thay đổi chiều cao bảng; pending của gửi/sửa/xác nhận dùng spinner 16px ngay trong nút, không thêm dòng trạng thái; chỉ lỗi nằm phía trên grid, không hiện thông báo lưu thành công; tải thêm và thử lại nằm trong vùng thông tin header.
 
 Chỉnh ngưỡng QC dùng popover neo vào nút icon, canh phải và giới hạn chiều rộng/chiều cao theo viewport. Form giữ Lưu/Hủy, Escape đóng và trả focus về trigger; mở lại lấy ngưỡng đã lưu, bỏ nháp chưa lưu. Lịch sử tiếp tục dùng dialog.
+
+
+Toolbar Matrix có Thêm ID cho Annotator; dialog nhập ID và frame đầu/cuối, mặc định ID số kế tiếp nếu Job có objectCount. Click hoặc Enter trực tiếp trên ô chưa gửi để đổi Chưa làm/Hoàn thành, không mở dialog hay nhập khoảng. Phần đã gửi giữ nguyên. Ô hiển thị `· Chưa làm`, `✓ Hoàn thành chờ gửi`, `○ Chờ QC`; tooltip và chú giải giải thích ký hiệu, không chỉ dựa vào màu. Các lần bấm liên tiếp được xếp hàng; trạng thái lưu ở cột Hoàn thành và lỗi hiển thị trên bảng.
+
+
+Toàn bộ nút trong cụm action Matrix dùng chiều cao 44px, bo góc 8px, icon 16px, gap 8px và chữ 13px. Nút chỉ icon là hình vuông 44px; nút có nhãn có padding ngang 12px. Quy tắc nằm trong CSS của Job, bao phủ các trigger chú giải/thêm ID/ngưỡng/lịch sử/điều hướng/gửi/sửa; không thay kích thước của controls trong popover/dialog. Gửi QC giữ màu primary theo vai trò hành động.
+
+Toolbar Matrix chia ba nhóm theo thứ tự: điều hướng frame (trước/tiếp), công cụ bảng (chú giải/lịch sử/ngưỡng), thao tác nghiệp vụ (thêm ID/sửa hoặc xác nhận/gửi QC). Khoảng cách nhóm 16px desktop/12px mobile, trong nhóm 8px, riêng cặp điều hướng 4px. Bỏ vạch ngăn đơn lẻ; mobile xuống hàng theo nhóm, nhóm nghiệp vụ canh phải. Cấu hình nhóm/action render qua map, lọc quyền trước khi render để không có nhóm rỗng.
+
+
+Bấm trên frame đã gửi QC chỉ chọn ô, không hoàn tác tiến độ. Không có nút chỉnh phạm vi ID hoặc dialog trạng thái. Tooltip giải thích click/Enter và ý nghĩa Chưa làm/chờ gửi; vùng ô khác và kết quả QC giữ nguyên khi lưu.
+
+
+## Trang đăng nhập và đăng ký
+
+Trang auth độc lập phủ toàn viewport, desktop chia hai phần 50/50; giới thiệu bên trái, form bên phải, không card bao ngoài, gradient hoặc điểm nhấn đa sắc. Palette đen/trắng/xám được scope bằng Tailwind utilities trong AuthLayout cho cả sáng/tối, không đổi màu workspace. Mobile xếp dọc, rút gọn giới thiệu và cuộn tự nhiên. Form dùng FieldGroup/Field/FieldLabel/Input/FieldDescription/FieldError từ shared UI và Controller của React Hook Form; lỗi liên kết qua aria-describedby, điều khiển có trạng thái invalid/pending.
+
+
+## Quy ước Tailwind
+
+UI mới hoặc được refactor dùng Tailwind utilities trực tiếp trong JSX/TSX và `cn` cho class có điều kiện. Không tạo file CSS/CSS Module/Sass riêng cho component hoặc feature, không dùng style tag/inline style để thay thế. `globals.css` chỉ dành cho imports framework, theme tokens dùng chung và base rules thật sự toàn cục. Giữ imports stylesheet bắt buộc của thư viện; CSS legacy ngoài phạm vi được chuyển khi refactor component tương ứng. Ngoại lệ mới cần người dùng cho phép rõ ràng; xem [AGENTS.md](../../AGENTS.md#styling).

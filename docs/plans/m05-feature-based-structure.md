@@ -6,7 +6,7 @@ Foundation đã hoàn tất. Chuyển cấu trúc theo tầng kỹ thuật sang 
 
 ## Cấu trúc và tích hợp
 
-- [src/app/page.tsx](../../src/app/page.tsx) chỉ render màn hình từ feature `overview`.
+- [src/app/page.tsx](../../src/app/%28workspace%29/page.tsx) chỉ render màn hình từ feature `overview`.
 - Màn hình tổng quan chuyển tới [overview-page.tsx](../../src/features/overview/components/overview-page.tsx).
 - UI, layout, helpers và hạ tầng không thuộc riêng feature chuyển vào `src/shared/`.
 - Cập nhật aliases trong [components.json](../../components.json), schema path trong [drizzle.config.ts](../../drizzle.config.ts), imports và cấu hình test discovery.

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { requireSession } from "@/features/auth/server/session";
 import { authUser } from "@/features/auth/identity-schema";
 import { readJobAccess } from "@/features/jobs/server/access";
@@ -28,6 +28,21 @@ export async function listJobActivity(
         if (!cursor)
           throw new RequestError(400, "Cursor lịch sử không hợp lệ.");
       }
+      const scope = and(
+        eq(entries.jobId, jobId),
+        query.action ? eq(entries.action, query.action) : undefined,
+        query.actorId ? eq(entries.actorId, query.actorId) : undefined,
+      );
+      const [summary] = await tx
+        .select({ total: count() })
+        .from(entries)
+        .where(scope);
+      const actors = await tx
+        .selectDistinct({ id: authUser.id, name: authUser.name })
+        .from(entries)
+        .innerJoin(authUser, eq(authUser.id, entries.actorId))
+        .where(eq(entries.jobId, jobId))
+        .orderBy(asc(authUser.name), asc(authUser.id));
       const rows = await tx
         .select({
           id: entries.id,
@@ -45,7 +60,7 @@ export async function listJobActivity(
         .innerJoin(authUser, eq(authUser.id, entries.actorId))
         .where(
           and(
-            eq(entries.jobId, jobId),
+            scope,
             query.after
               ? sql`(${entries.createdAt}, ${entries.id}) < (select created_at, id from activity_entries where id = ${query.after} and job_id = ${jobId})`
               : undefined,
@@ -59,6 +74,8 @@ export async function listJobActivity(
           ...row,
           createdAt: row.createdAt.toISOString(),
         })),
+        total: summary.total,
+        actors,
         next: rows.length > query.limit ? page.at(-1)!.id : null,
       });
     },

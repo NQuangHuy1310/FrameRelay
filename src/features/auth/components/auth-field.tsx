@@ -1,4 +1,11 @@
 import type { ComponentProps } from "react";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/shared/components/ui/field";
+import { Input } from "@/shared/components/ui/input";
 
 type AuthFieldProps = ComponentProps<"input"> & {
   id: string;
@@ -15,28 +22,33 @@ export function AuthField({
   "aria-describedby": describedBy,
   ...inputProps
 }: AuthFieldProps) {
-  const description = [
-    hint ? `${id}-hint` : undefined,
-    `${id}-error`,
-    describedBy,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const description =
+    [
+      hint ? `${id}-hint` : undefined,
+      error ? `${id}-error` : undefined,
+      describedBy,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
-    <div className="form-field">
-      <label htmlFor={id}>{label}</label>
-      <input
+    <Field data-invalid={!!error}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
         {...inputProps}
         id={id}
+        className="min-h-11"
         aria-invalid={!!error}
         aria-describedby={description}
       />
-      {hint ? <small id={`${id}-hint`}>{hint}</small> : null}
+      {hint ? (
+        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
+      ) : null}
       <div className="min-h-5">
-        <span id={`${id}-error`} className="field-error" role="alert">
-          {error}
-        </span>
+        {error ? (
+          <FieldError id={`${id}-error`} errors={[{ message: error }]} />
+        ) : null}
       </div>
-    </div>
+    </Field>
   );
 }

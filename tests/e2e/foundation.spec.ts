@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 test("shell works with local assets, keyboard and narrow layouts", async ({
   page,
   baseURL,
-  isMobile,
 }) => {
   const errors: string[] = [];
   const external: string[] = [];
@@ -24,40 +23,14 @@ test("shell works with local assets, keyboard and narrow layouts", async ({
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
-  await expect(page.getByRole("note")).toContainText("Dữ liệu minh họa");
-  const metrics = page.getByRole("region", { name: "Các chỉ số tổng quan" });
-  await expect(metrics.getByRole("article").nth(0)).toContainText("24");
-  await expect(metrics.getByRole("article").nth(2)).toContainText("160");
-  await expect(page.locator(".recharts-surface")).toHaveCount(2);
-  const groupFilter = page.getByRole("combobox", { name: "Phạm vi nhóm" });
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
-    "Tất cả nhóm",
-  );
-  await groupFilter.click();
-  await page
-    .getByRole("option", { name: "Nhóm Miền Nam", exact: true })
-    .click();
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
-    "Nhóm Miền Nam",
-  );
-  await expect(page.getByRole("status")).toHaveText("Đang xem: Nhóm Miền Nam");
-  await expect(metrics.getByRole("article").nth(0)).toContainText("6");
-  await expect(metrics.getByRole("article").nth(2)).toContainText("45");
-  await expect(page.getByRole("rowheader")).toHaveText(["Nhóm Miền Nam"]);
-  if (!isMobile) {
-    await groupFilter.focus();
-    await page.keyboard.press("Space");
-    await expect(page.getByRole("listbox")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("listbox")).toBeHidden();
-    await expect(groupFilter).toBeFocused();
-  }
-  await groupFilter.click();
-  await page.getByRole("option", { name: "Tất cả nhóm", exact: true }).click();
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
-    "Tất cả nhóm",
-  );
-  await expect(page.getByRole("rowheader")).toHaveCount(4);
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: "Đăng nhập", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Các chỉ số tổng quan" }),
+  ).toHaveCount(0);
   await expect
     .poll(() =>
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -155,29 +128,95 @@ test("shell scrolls content while header and sidebar stay in place", async ({
   }
 });
 
-test("breadcrumb follows navigation and returns to overview", async ({
+test("auth stands outside workspace and shares layout with registration", async ({
   page,
-}) => {
+  isMobile,
+}, testInfo) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/login");
-  const breadcrumb = page.locator(".topbar").getByRole("navigation", {
-    name: "Đường dẫn trang",
+  await expect(page.locator(".app-shell")).toHaveCount(0);
+  await expect(page.locator(".topbar")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Từng frame rõ ràng. Cả nhóm cùng một nhịp.",
+    }),
+  ).toBeVisible();
+  const bounds = await page.getByRole("main").boundingBox();
+  expect(bounds!.x).toBe(0);
+  expect(bounds!.y).toBe(0);
+  expect(bounds!.width).toBe(page.viewportSize()!.width);
+  const introduction = await page
+    .locator("[data-auth-introduction]")
+    .boundingBox();
+  const form = await page.locator("[data-auth-form-side]").boundingBox();
+  if (isMobile) {
+    expect(form!.y).toBeGreaterThanOrEqual(
+      introduction!.y + introduction!.height,
+    );
+  } else {
+    expect(Math.abs(form!.width - introduction!.width)).toBeLessThanOrEqual(1);
+    expect(form!.x).toBeGreaterThanOrEqual(
+      introduction!.x + introduction!.width,
+    );
+  }
+  await page
+    .getByRole("button", { name: "Chưa có tài khoản? Đăng ký", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Tạo tài khoản" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Tên hiển thị")).toBeVisible();
+  await page.screenshot({
+    path: testInfo.outputPath("auth-register.png"),
+    fullPage: true,
   });
-  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-    "Đăng nhập / Đăng ký",
+  await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
+  await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
   );
-  const overview = breadcrumb.getByRole("link", {
-    name: "Tổng quan",
-    exact: true,
+  await page
+    .getByRole("button", { name: "Đã có tài khoản? Đăng nhập", exact: true })
+    .click();
+  await expect(page.getByLabel("Tên hiển thị")).toHaveCount(0);
+  await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "false",
+  );
+  await page.getByRole("heading", { name: "Đăng nhập", exact: true }).click();
+  await page.screenshot({
+    path: testInfo.outputPath("auth-login.png"),
+    fullPage: true,
   });
-  await overview.focus();
-  await page.keyboard.press("Enter");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.screenshot({
+    path: testInfo.outputPath("auth-login-dark.png"),
+    fullPage: true,
+  });
+  await page.evaluate(() => {
+    document.body.style.zoom = "2";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page
+    .getByRole("link", { name: "FrameRelay — Về tổng quan", exact: true })
+    .click();
   await expect(page).toHaveURL("/");
-  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-    "Tổng quan",
-  );
-  await expect(breadcrumb.locator("a")).toHaveCount(0);
+  await expect(
+    page
+      .locator(".topbar")
+      .getByRole("navigation", { name: "Đường dẫn trang" })
+      .locator('[aria-current="page"]'),
+  ).toHaveText("Tổng quan");
   await page.goBack();
-  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
-    "Đăng nhập / Đăng ký",
-  );
+  await expect(page.locator(".app-shell")).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập", exact: true }),
+  ).toBeVisible();
 });

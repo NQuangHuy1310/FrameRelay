@@ -6,6 +6,8 @@ export type MatrixRow = {
   label: string;
   className?: string;
   editable?: boolean;
+  editableFrames?: string[];
+  annotations?: Record<string, "draft" | "done" | "submitted">;
   resolutions?: Record<string, "none" | "open" | "fixed" | "verified">;
   cells: Record<string, CellResult | undefined>;
 };

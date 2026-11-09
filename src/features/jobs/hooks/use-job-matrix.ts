@@ -13,10 +13,14 @@ import {
   useUpdateJobCell,
 } from "@/features/qc-matrix/hooks/use-job-review";
 import { JOB_MATRIX_FRAME_WINDOW } from "../const/job-matrix";
-import { createJobReviewRows, mergeJobReviewPages } from "../job-matrix-rows";
+import {
+  createJobReviewRowsSelector,
+  mergeJobReviewPages,
+} from "../job-matrix-rows";
 import type { JobDetails } from "../schemas";
 import type { WorkflowTrack } from "../workflow-schemas";
 import { useJobMatrixFeedback } from "./use-job-matrix-feedback";
+import { useAnnotationCellToggle } from "./use-annotation-cell-toggle";
 import { useJobWorkflowMutation } from "./workflow-mutations";
 
 export function useJobMatrix(job: JobDetails["job"]) {
@@ -36,6 +40,13 @@ export function useJobMatrix(job: JobDetails["job"]) {
     trackId: string;
     frame: number | null;
   }>();
+  const onFocusCell = useCallback((trackId: string, frame: number | null) => {
+    setSelection((current) =>
+      current?.trackId === trackId && current.frame === frame
+        ? current
+        : { trackId, frame },
+    );
+  }, []);
   const selectedTrack =
     data?.tracks.find((track) => track.id === selection?.trackId) ??
     data?.tracks[0];
@@ -53,10 +64,14 @@ export function useJobMatrix(job: JobDetails["job"]) {
     data?.tracks ?? [],
   );
   const busy =
-    trackActions.workflow.isPending || cellActions.cellMutation.isPending;
+    trackActions.annotationPending ||
+    trackActions.workflow.isPending ||
+    cellActions.cellMutation.isPending;
+  const selectRows = useMemo(() => createJobReviewRowsSelector(), []);
+  const gridBusy = !!data?.isQc && busy;
   const rows = useMemo(
-    () => createJobReviewRows(data, start, end, busy),
-    [data, start, end, busy],
+    () => selectRows(data, start, end, gridBusy),
+    [selectRows, data, start, end, gridBusy],
   );
   const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } =
     infinite;
@@ -74,32 +89,34 @@ export function useJobMatrix(job: JobDetails["job"]) {
     query,
     rows,
     selectedTrack,
+    selectedFrame: selection?.frame ?? null,
     selectedCell,
     busy,
     ...feedback,
     reload: () => {
       void query.refetch();
     },
-    onFocusCell: (trackId: string, frame: number | null) =>
-      setSelection({ trackId, frame }),
+    onFocusCell,
   };
 }
 
 function useTrackActions(jobId: string, tracks: WorkflowTrack[]) {
   const workflow = useJobWorkflowMutation(jobId);
+  const annotation = useAnnotationCellToggle(jobId, workflow, tracks);
   return {
     workflow,
+    ...annotation,
     complete: (trackId: string) => {
       const track = tracks.find((item) => item.id === trackId);
-      if (track && !workflow.isPending)
+      if (track && !workflow.isPending && !annotation.annotationPending)
         workflow.mutate({
           type: "complete",
-          trackId: track.id,
+          trackId,
           revision: track.revision,
         });
     },
     send: () => {
-      if (!workflow.isPending)
+      if (!workflow.isPending && !annotation.annotationPending)
         workflow.mutate({ type: "send", idempotencyKey: crypto.randomUUID() });
     },
   };
@@ -143,9 +160,10 @@ function useMatrixNavigation(job: JobDetails["job"]) {
   return {
     start,
     end,
-    onReady: (grid: GridApi<MatrixRow> | null) => {
+    getGridApi: useCallback(() => api.current, []),
+    onReady: useCallback((grid: GridApi<MatrixRow> | null) => {
       api.current = grid;
-    },
+    }, []),
     onFrame: (frame: number) => {
       api.current?.stopEditing(true);
       setStart(Math.max(job.frameStart, Math.min(frame, job.frameEnd)));

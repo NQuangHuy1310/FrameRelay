@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { LoaderCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import {
   Tooltip,
@@ -10,6 +10,7 @@ type Props = {
   label: string;
   icon: LucideIcon;
   disabled: boolean;
+  busy?: boolean;
   onClick: () => void;
 };
 
@@ -17,6 +18,7 @@ export function JobMatrixNavigationButton({
   label,
   icon: Icon,
   disabled,
+  busy = false,
   onClick,
 }: Props) {
   return (
@@ -26,14 +28,24 @@ export function JobMatrixNavigationButton({
           <Button
             variant="outline"
             size="icon"
+            data-icon-only
             className="job-matrix-nav-button"
             aria-label={label}
+            aria-busy={busy}
             disabled={disabled}
             onClick={onClick}
           />
         }
       >
-        <Icon aria-hidden="true" size={16} />
+        {busy ? (
+          <LoaderCircle
+            aria-hidden="true"
+            size={16}
+            className="motion-safe:animate-spin"
+          />
+        ) : (
+          <Icon aria-hidden="true" size={16} />
+        )}
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
