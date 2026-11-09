@@ -54,6 +54,7 @@ Kế hoạch MVP sau setup:
 - [M07 — Chốt contract nghiệp vụ MVP](plans/m07-product-contracts.md).
 - [M08 — Prototype kỹ thuật QC Matrix](plans/m08-matrix-prototype.md).
 - [M09 — Đăng nhập, nhóm và membership](plans/m09-auth-groups.md).
+- [Bổ sung M09 — Danh sách và dialog tạo nhóm](plans/m09-groups-directory.md).
 - [M10 — Job workspace, phân công và Track](plans/m10-project-workspace.md).
 - [M11 — Send to QC, Inbox và thông báo lưu bền vững](plans/m11-submissions-inbox.md).
 - [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).

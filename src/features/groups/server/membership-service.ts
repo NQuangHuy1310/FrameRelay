@@ -5,7 +5,11 @@ import { authUser } from "@/features/auth/identity-schema";
 import { requireSession } from "@/features/auth/server/session";
 import { getDatabase } from "@/shared/server/db";
 import { RequestError } from "@/shared/server/errors";
-import { addMemberSchema, groupIdSchema, memberRolesSchema } from "../schemas";
+import {
+  addMemberSchema,
+  groupIdSchema,
+  changeMemberRolesSchema,
+} from "../schemas";
 import {
   lockGroup,
   readMembership,
@@ -75,7 +79,7 @@ export async function changeMemberRoles(
   const { user } = await requireSession(headers);
   const groupId = groupIdSchema.parse(inputId);
   const memberId = z.uuid().parse(inputMember);
-  const roles = memberRolesSchema.parse(input);
+  const roles = changeMemberRolesSchema.parse(input);
   return getDatabase().transaction(async (tx) => {
     const group = await lockGroup(tx, groupId);
     requireOwner(await readMembership(tx, groupId, user.id));

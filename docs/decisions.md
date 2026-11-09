@@ -82,3 +82,7 @@ Mục tiêu tải realtime đã chốt ở trên; cấu hình máy đo phải đ
 - Task trong dashboard là một lượt gửi QC (Submission), bao gồm lượt gửi lại sau sửa; không thêm thực thể Task riêng.
 - Phạm vi bổ sung này thay quyết định hoãn toàn bộ dashboard ở yêu cầu cũ, chỉ áp dụng giao diện tổng quan minh họa. Thống kê năng suất, tỷ lệ lỗi và KPI nâng cao vẫn hoãn.
 - Trạng thái mẫu “Chờ QC”, “Cần sửa”, “Đã QC” chưa xác lập state machine nghiệp vụ. “Đã QC” không đồng nghĩa Job hoàn tất hoặc không lỗi. Dữ liệu thật phải tuân thủ session, membership và đếm user phân biệt; không suy ra quyền global admin từ dashboard.
+
+## Vai trò thành viên loại trừ nhau — cập nhật theo phản hồi 2026-11-09
+
+Người dùng yêu cầu người đã là Annotator không được chọn làm QC. Quyết định này thay khả năng kiêm hai vai trò trước đó: hai danh sách khi tạo nhóm loại trừ nhau; API tạo nhóm, thêm thành viên và đổi vai trò đều từ chối kiêm Annotator/QC. Owner vẫn có thể chưa nhận vai trò nghiệp vụ. Không tự sửa dữ liệu membership cũ hoặc các Job đã phân công; màn hình vẫn đọc được các bản ghi lịch sử đó.

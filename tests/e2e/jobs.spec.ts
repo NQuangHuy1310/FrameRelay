@@ -48,6 +48,7 @@ test("group to Job to multi-range Track survives refresh and enforces assignment
     await register(page, emails[0], crypto.randomUUID(), "Annotator kiểm thử");
     await register(qcPage, emails[1], crypto.randomUUID(), "QC Job kiểm thử");
     await page.goto("/groups");
+    await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
     await page
       .getByLabel("Tên nhóm", { exact: true })
       .fill("Nhóm Job kiểm thử");

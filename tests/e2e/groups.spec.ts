@@ -29,7 +29,47 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
     await expect(
       page.getByText("Bạn chưa thuộc nhóm nào.", { exact: false }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Hủy", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
+    await dialog.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
+    await expect(dialog.getByText("Nhập tên nhóm.")).toBeVisible();
     await page.getByLabel("Tên nhóm", { exact: true }).fill(groupName);
+    await page.getByRole("button", { name: "Thêm Annotator", exact: true }).click();
+    const annotatorSelect = page.getByRole("combobox", { name: "Tìm Annotator theo tên hoặc email", exact: true });
+    await annotatorSelect.click();
+    await expect(page.getByRole("option").filter({ hasText: emails[0] })).toBeVisible();
+    await expect(page.getByRole("option").filter({ hasText: emails[1] })).toBeVisible();
+    await annotatorSelect.fill(`missing-${crypto.randomUUID()}@example.test`);
+    await expect(page.getByText("Không tìm thấy tài khoản. Hiện chưa hỗ trợ thêm tài khoản mới tại đây.")).toBeVisible();
+    await annotatorSelect.fill(emails[0]);
+    await page.getByRole("option").filter({ hasText: emails[0] }).click();
+    await annotatorSelect.fill(emails[1]);
+    await page.getByRole("option").filter({ hasText: emails[1] }).click();
+    await dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true }).click();
+    await annotatorSelect.fill(emails[1]);
+    await expect(page.getByRole("option").filter({ hasText: emails[1] })).toBeVisible();
+    await annotatorSelect.press("Enter");
+    await expect(dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true }).click();
+    await annotatorSelect.press("Escape");
+    await expect(dialog).toBeVisible();
+    await page.getByRole("button", { name: "Thêm QC", exact: true }).click();
+    const qcSelect = page.getByRole("combobox", { name: "Tìm QC theo tên hoặc email", exact: true });
+    await qcSelect.fill(emails[0]);
+    await expect(page.getByRole("option").filter({ hasText: emails[0] })).toBeDisabled();
+    await qcSelect.fill(emails[1]);
+    await page.getByRole("option").filter({ hasText: emails[1] }).click();
+    await qcSelect.press("Escape");
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('[data-slot="combobox-content"]')).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath("create-group-dialog.png"), fullPage: true });
     await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: groupName, exact: true }),
@@ -43,21 +83,19 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
       (
         await outsiderContext.request.post(`/api/groups/${groupId}/members`, {
           headers: { origin: baseURL! },
-          data: { email: emails[1], annotator: true, qc: true },
+          data: { email: emails[1], annotator: true, qc: false },
         })
       ).status(),
     ).toBe(404);
-    await page.getByLabel("Email thành viên").fill(emails[1]);
-    await page
-      .getByRole("group", { name: "Vai trò trong nhóm" })
-      .getByLabel("QC", { exact: true })
-      .check();
-    await page
-      .getByRole("button", { name: "Thêm thành viên", exact: true })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Đã thêm thành viên." }),
-    ).toBeVisible();
+    await page.goto("/groups");
+    const card = page.getByRole("listitem").filter({ hasText: groupName });
+    await expect(card.getByText("Người tạo:", { exact: false })).toContainText("Owner kiểm thử");
+    await expect(card.getByText("Tạo ngày", { exact: false })).toBeVisible();
+    await expect(card.locator("dl")).toContainText("Thành viên2Annotator1QC1");
+    await expect(card).toContainText("QC kiểm thử");
+    await page.screenshot({ path: testInfo.outputPath("groups-directory.png"), fullPage: true });
+    await page.reload();
+    await page.getByRole("link", { name: groupName, exact: true }).click();
     await memberPage.goto("/groups");
     await memberPage
       .getByRole("link", { name: groupName, exact: true })

@@ -1,11 +1,6 @@
 "use client";
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { z } from "zod";
 import { Button } from "@/shared/components/ui/button";
-import { requestJson } from "@/shared/lib/http-client";
-import { groupKeys } from "../hooks/queries";
+import { useMemberRow } from "../hooks/use-member-row";
 import type { GroupDetail, GroupMember } from "../schemas";
 
 export function MemberRow({
@@ -15,98 +10,71 @@ export function MemberRow({
   group: GroupDetail;
   member: GroupMember;
 }) {
-  const [draft, setRoles] = useState<{
-    annotator: boolean;
-    qc: boolean;
-  } | null>(null);
-  const roles = draft ?? { annotator: member.annotator, qc: member.qc };
-  const cache = useQueryClient();
-  const router = useRouter();
-  const owner = member.userId === group.ownerId;
-  const self = member.userId === group.userId;
-  const mutation = useMutation({
-    mutationFn: (remove: boolean) =>
-      requestJson(
-        `/api/groups/${group.groupId}/members/${member.id}`,
-        z.object({ ok: z.boolean() }),
-        {
-          method: remove ? "DELETE" : "PATCH",
-          body: JSON.stringify(remove ? {} : roles),
-        },
-      ),
-    onSuccess: async (_, remove) => {
-      if (remove && self) {
-        cache.removeQueries({ queryKey: groupKeys.detail(group.groupId) });
-        router.replace("/groups");
-      }
-      await cache.invalidateQueries({ queryKey: groupKeys.all });
-      setRoles(null);
-    },
-  });
+  const state = useMemberRow(group, member);
+  const { self, owner, mutation } = state;
   return (
-    <li className="member-row">
+    <li className="flex flex-col items-start gap-3 [&_p]:my-1 [&_p]:text-[13px] [&_p]:text-muted-foreground">
       <div>
         <strong>{member.name}</strong>
         {self ? " · Bạn" : ""}
         {owner ? " · Người tạo nhóm" : ""}
-        <p>
-          {[member.annotator ? "Annotator" : "", member.qc ? "QC" : ""]
-            .filter(Boolean)
-            .join(" · ") || "Quản lý nhóm"}
-        </p>
+        <p>{state.roleLabel}</p>
       </div>
       {member.hasAssignments ? (
         <p>Đã có Job · Không thể đổi vai trò/rời nhóm</p>
       ) : null}
-      {group.isOwner && !member.hasAssignments ? (
-        <fieldset className="role-controls" disabled={mutation.isPending}>
-          <legend>Vai trò của {member.name}</legend>
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={roles.annotator}
-              onChange={(event) =>
-                setRoles({ ...roles, annotator: event.target.checked })
-              }
-            />
-            Annotator
-          </label>
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={roles.qc}
-              onChange={(event) =>
-                setRoles({ ...roles, qc: event.target.checked })
-              }
-            />
-            QC
-          </label>
-          <Button
-            variant="outline"
-            disabled={!owner && !roles.annotator && !roles.qc}
-            onClick={() => mutation.mutate(false)}
-          >
-            Lưu vai trò
-          </Button>
-        </fieldset>
-      ) : null}
-      {!owner && !member.hasAssignments && (group.isOwner || self) ? (
+      {state.canEdit ? <MemberRoleControls state={state} name={member.name} /> : null}
+      {state.canRemove ? (
         <Button
           variant="outline"
           disabled={mutation.isPending}
-          onClick={() => mutation.mutate(true)}
+          onClick={state.remove}
         >
           {self ? "Rời nhóm" : "Loại khỏi nhóm"}
         </Button>
       ) : null}
-      {mutation.isSuccess && !mutation.variables ? (
+      {state.saved ? (
         <p role="status">Đã cập nhật vai trò.</p>
       ) : null}
       {mutation.error ? (
-        <p role="alert" className="field-error">
+        <p role="alert" className="text-[13px] text-destructive empty:hidden">
           {mutation.error.message}
         </p>
       ) : null}
     </li>
+  );
+}
+
+function MemberRoleControls({ state, name }: { state: ReturnType<typeof useMemberRow>; name: string }) {
+  const { roles, mutation } = state;
+  return (
+    <fieldset className="flex flex-wrap items-center gap-3" disabled={mutation.isPending}>
+      <legend>Vai trò của {name}</legend>
+      <label className="mr-3 inline-flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-[18px] min-h-[18px] accent-primary"
+          checked={roles.annotator}
+          onChange={state.onAnnotatorChange}
+        />
+        Annotator
+      </label>
+      <label className="mr-3 inline-flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-[18px] min-h-[18px] accent-primary"
+          checked={roles.qc}
+          onChange={state.onQcChange}
+        />
+        QC
+      </label>
+      <Button
+        variant="outline"
+        disabled={state.cannotSave}
+        onClick={state.save}
+      >
+        Lưu vai trò
+      </Button>
+    </fieldset>
   );
 }
