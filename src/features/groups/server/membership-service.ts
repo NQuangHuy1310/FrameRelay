@@ -32,7 +32,7 @@ async function editableMember(
   if (member.hasAssignments)
     throw new RequestError(
       409,
-      "Thành viên đã có Job; chưa thể đổi vai trò hoặc rời nhóm.",
+      "Thành viên đã được gán Job; không thể đổi vai trò, loại khỏi nhóm hoặc rời nhóm.",
     );
   return { ...member, isOwner: member.userId === ownerId };
 }

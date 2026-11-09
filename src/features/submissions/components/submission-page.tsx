@@ -2,7 +2,6 @@
 import { PageHeader } from "@/shared/components/molecules/page-header";
 import { PageLayout } from "@/shared/components/templates/page-layout";
 import { PageLoading } from "@/shared/components/templates/page-loading";
-import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import { useSubmission } from "../hooks/queries";
 import { SUBMISSION_LABELS } from "../labels";
@@ -31,11 +30,6 @@ export function SubmissionPage({
       header={
         <PageHeader
           title={submission.jobName}
-          navigation={
-            <Link className="record-link" href={`/jobs/${submission.jobId}`}>
-              ← Về Job
-            </Link>
-          }
           metadata={
             <p>
               {SUBMISSION_LABELS[submission.status]} ·{" "}

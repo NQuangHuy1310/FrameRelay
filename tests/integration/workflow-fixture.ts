@@ -11,6 +11,7 @@ import {
   groups,
   memberships,
 } from "../../src/features/groups/assignment-schema";
+import { createTask } from "../../src/features/jobs/server/task-service";
 import { createJob } from "../../src/features/jobs/server/service";
 import { createTrack } from "../../src/features/jobs/server/track-service";
 import { jobs, tracks } from "../../src/features/jobs/server/schema";
@@ -47,7 +48,11 @@ async function createFixture(
     annotator: false,
     qc: true,
   });
+  const task = await createTask(owner.headers, group.id, {
+    name: "Workflow task",
+  });
   const job = await createJob(owner.headers, group.id, {
+    taskId: task.id,
     name: "Workflow job",
     frameEnd: 99,
     annotatorId: owner.id,

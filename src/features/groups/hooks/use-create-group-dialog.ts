@@ -15,9 +15,16 @@ export function useCreateGroupDialog() {
       state.mutation.reset();
     }
   }
-  const onOpenChange: NonNullable<Dialog.Root.Props["onOpenChange"]> = (next, details) => {
+  const onOpenChange: NonNullable<Dialog.Root.Props["onOpenChange"]> = (
+    next,
+    details,
+  ) => {
     const target = details.event.target;
-    if (details.reason === "escape-key" && target instanceof Element && target.getAttribute("role") === "combobox") {
+    if (
+      details.reason === "escape-key" &&
+      target instanceof Element &&
+      target.getAttribute("role") === "combobox"
+    ) {
       details.cancel();
       return;
     }

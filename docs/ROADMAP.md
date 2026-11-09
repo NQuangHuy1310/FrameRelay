@@ -210,3 +210,19 @@ Kế hoạch: [M21](plans/m21-overview-dashboard.md). Người dùng đã duyệ
 
 - [x] **T1 — UI (Hoàn tất 2026-11-09):** **WHAT** thẻ số người/Job/Task/Group, lọc Group, Recharts và bảng; **WHERE** `src/features/overview/`, manifest và lockfile; **VERIFY** lint/typecheck/build, unit tổng hợp và browser desktop/mobile.
 - [x] **T2 — Tài liệu (Hoàn tất 2026-11-09):** **WHAT** ghi rõ phạm vi minh họa và nghĩa Task; **WHERE** yêu cầu, quyết định, kiến trúc và hướng dẫn liên quan; **VERIFY** đối chiếu source và kiểm tra links/diff.
+
+## M22 — Task, Job và phân công trong nhóm
+
+[Kế hoạch M22](plans/m22-task-job-workflow.md), đã triển khai 2026-11-09. Người dùng duyệt giao diện và yêu cầu dừng kiểm thử mở rộng; E2E đầy đủ chưa nghiệm thu, giới hạn ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Thêm Task chứa nhiều Job và migration giữ dữ liệu cũ; **WHERE** jobs schema/service, API Task và migration 0009; **VERIFY** DB test backfill, FK khác nhóm, quyền owner/assignment và rollback.
+- [ ] **T2:** **WHAT** Trang nhóm chỉ quản lý Task/Job/gán người; thành viên ở trang riêng và dùng form chọn tài khoản chung; **WHERE** groups/jobs components, route members; **VERIFY** E2E desktop/mobile, refresh, keyboard, zoom và checks dự án.
+
+- [x] **M22/T3 — Điều chỉnh form tạo Job (Hoàn tất 2026-11-09):** **WHAT** placeholder, số lượng object/frames và Select shared; **WHERE** jobs form/schema, DTO và migration 0010; **VERIFY** unit chuyển số lượng, DB test lưu/đọc/constraint và E2E desktop/narrow; chi tiết tại [M22](plans/m22-task-job-workflow.md#điều-chỉnh-form-job--2026-11-09).
+
+## M23 — Dialog thành viên và Job được phân công
+
+[Kế hoạch M23](plans/m23-group-members-dialog.md), hoàn tất 2026-11-09 trong phạm vi yêu cầu thành viên; giới hạn E2E toàn bộ và hydration dev được ghi tại kế hoạch. Thay yêu cầu trang thành viên riêng ở M22 bằng dialog.
+
+- [x] **T1:** **WHAT** Chuyển quản lý thành viên sang dialog và bổ sung Job theo quyền; **WHERE** groups UI, GET nhóm và jobs read contract; **VERIFY** mở/đóng giữ URL, thêm người, đổi role trước assignment và danh sách Job đúng scope.
+- [x] **T2:** **WHAT** Xác minh khoá loại/rời nhóm sau assignment; **WHERE** membership service, integration và E2E; **VERIFY** Job thật chặn owner xoá và thành viên tự rời, desktop/narrow và checks dự án.

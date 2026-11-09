@@ -28,11 +28,18 @@ test("only owner manages roles; members leave before assignment and locked membe
     await assert.rejects(addMember(outsider.headers, group.id, values), {
       status: 404,
     });
-    await assert.rejects(addMember(owner.headers, group.id, { ...values, qc: true }), { name: "ZodError" });
+    await assert.rejects(
+      addMember(owner.headers, group.id, { ...values, qc: true }),
+      { name: "ZodError" },
+    );
     const member = await addMember(owner.headers, group.id, values);
-    await assert.rejects(changeMemberRoles(owner.headers, group.id, member.id, {
-      annotator: true, qc: true,
-    }), { name: "ZodError" });
+    await assert.rejects(
+      changeMemberRoles(owner.headers, group.id, member.id, {
+        annotator: true,
+        qc: true,
+      }),
+      { name: "ZodError" },
+    );
     await assert.rejects(
       addMember(target.headers, group.id, { ...values, email: outsider.email }),
       { status: 403 },

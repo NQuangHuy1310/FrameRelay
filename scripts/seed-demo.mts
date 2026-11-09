@@ -11,7 +11,12 @@ import {
 } from "../src/features/groups/server/schema";
 import { DEFAULT_ERROR_CODES } from "../src/features/groups/default-error-codes";
 import { reserveAssignments } from "../src/features/groups/server/assignment-contract";
-import { jobs, tracks, trackRanges } from "../src/features/jobs/server/schema";
+import {
+  jobs,
+  tasks,
+  tracks,
+  trackRanges,
+} from "../src/features/jobs/server/schema";
 import {
   normalizeItems,
   submissionInputSchema,
@@ -92,9 +97,25 @@ async function createDemoJob(
     annotatorId,
     qcId,
   );
+  let [task] = await tx
+    .select({ id: tasks.id })
+    .from(tasks)
+    .where(eq(tasks.groupId, groupId));
+  if (!task)
+    [task] = await tx
+      .insert(tasks)
+      .values({ groupId, name: "Task minh họa" })
+      .returning({ id: tasks.id });
   const [job] = await tx
     .insert(jobs)
-    .values({ groupId, name, frameStart: 0, frameEnd: 999, ...assignment })
+    .values({
+      groupId,
+      taskId: task.id,
+      name,
+      frameStart: 0,
+      frameEnd: 999,
+      ...assignment,
+    })
     .returning();
   const rows = await tx
     .insert(tracks)

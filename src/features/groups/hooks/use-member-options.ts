@@ -7,6 +7,7 @@ import { memberOptionSchema } from "../schemas";
 export function useMemberOptions() {
   return useQuery({
     queryKey: ["groups", "member-options", "all"],
-    queryFn: () => requestJson("/api/groups/member-options", z.array(memberOptionSchema)),
+    queryFn: () =>
+      requestJson("/api/groups/member-options", z.array(memberOptionSchema)),
   });
 }

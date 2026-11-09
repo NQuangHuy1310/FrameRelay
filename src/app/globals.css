@@ -194,6 +194,11 @@ button,
   align-items: center;
   gap: 12px;
   min-width: 0;
+  width: 100%;
+}
+.workspace-heading > [data-sidebar="trigger"] {
+  flex-shrink: 0;
+  align-self: flex-start;
 }
 .workspace-heading > span {
   overflow-wrap: anywhere;

@@ -18,7 +18,8 @@ export function useAddMemberForm(groupId: string) {
   function registerRole(role: "annotator" | "qc") {
     return form.register(role, {
       onChange: (event) => {
-        if (event.target.checked) form.setValue(role === "annotator" ? "qc" : "annotator", false);
+        if (event.target.checked)
+          form.setValue(role === "annotator" ? "qc" : "annotator", false);
       },
     });
   }
@@ -26,7 +27,9 @@ export function useAddMemberForm(groupId: string) {
     mutation.mutate(values, { onSuccess: () => form.reset() });
   });
   return {
-    form, mutation, onSubmit,
+    form,
+    mutation,
+    onSubmit,
     annotatorField: registerRole("annotator"),
     qcField: registerRole("qc"),
     missingRole: !annotator && !qc,

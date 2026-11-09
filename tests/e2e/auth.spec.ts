@@ -81,8 +81,9 @@ test("two accounts retain independent sessions; validation, login and logout", a
   }
 });
 
-
-test("signed-in overview shows dashboard and keeps groups accessible", async ({ page }) => {
+test("signed-in overview shows dashboard and keeps groups accessible", async ({
+  page,
+}) => {
   const email = `e2e-${crypto.randomUUID()}@example.test`;
   const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
   try {

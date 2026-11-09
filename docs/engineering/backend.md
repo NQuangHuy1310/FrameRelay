@@ -12,7 +12,7 @@ Có thể tạo ít nhất hai tài khoản qua `pnpm db:seed-accounts` sau migr
 
 ## Nhóm và quyền
 
-Service groups xác minh session, kiểm tra membership với query DB và không tin role/user ID từ client. Tạo nhóm và membership owner là một transaction. Thêm tài khoản theo email, đổi role hoặc loại thành viên chỉ dành cho owner; thành viên có thể tự rời trước khi có assignment. Owner không rời nhóm. Role Annotator và QC có thể cùng tồn tại.
+Service groups xác minh session, kiểm tra membership với query DB và không tin role/user ID từ client. Tạo nhóm và membership owner là một transaction. Thêm tài khoản theo email, đổi role hoặc loại thành viên chỉ dành cho owner; thành viên có thể tự rời trước khi có assignment. Owner không rời nhóm. Mỗi thành viên chỉ có vai trò Annotator hoặc QC; owner có thể không có vai trò nghiệp vụ.
 
 Mutations membership khóa hàng group rồi đọc lại quyền. `hasAssignments` chặn đổi role/rời nhóm; Service tạo Job cập nhật flag trong cùng transaction/khóa group; insert Job lỗi rollback flag. Không thêm global admin hoặc cho phép tự join bằng ID nhóm.
 
@@ -26,9 +26,9 @@ Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migra
 
 Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Revision ô, feedback/kiểm tra lại và SSE chưa triển khai; transport không sở hữu quy tắc nghiệp vụ.
 
-## Job và Track
+## Task, Job và Track
 
-Owner tạo Job với bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. Không có sửa/xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
+Owner tạo Task trong Group rồi tạo Job với `taskId` bắt buộc thuộc cùng Group, bounds frame đóng và cặp hai người khác nhau có role phù hợp. Owner xem toàn bộ Job trong nhóm; cặp chỉ xem Job được gán. Chỉ Annotator được gán khai báo Track. Track ID duy nhất theo Job, ranges chuẩn hóa bằng gộp trùng/liền nhau và kiểm tra nằm trong Job; đọc Track phân trang tối đa 50/lượt. Không có sửa/xóa Track hoặc thay assignment/bounds Job trong MVP hiện tại. Catalog lỗi lấy từ DB groups.
 
 Scope contract jobs kiểm tra membership/assignment và phạm vi Track trong transaction của workflow gọi; không xuất repository riêng tư. Khi thêm submission, caller lấy actor từ session đã xác minh, không dùng user ID do client cung cấp.
 
@@ -39,3 +39,5 @@ Gửi QC khóa Job, kiểm tra quyền/Track/ranges trong transaction và từ c
 Inbox/sent/Job history phân trang, chỉ xuất DTO cần thiết. Seek cursor dùng timestamp/UUID ở DB gốc để giữ microsecond precision. Notification list/mark-read/replay kiểm tra recipient và role/assignment hiện tại, không cấp quyền cho owner đọc thông báo riêng của người khác. SQL permission predicates chỉ nhận actor từ session đã xác minh.
 
 GET adapters đọc request headers trước error boundary để framework tự xử lý request-time/prerender; boundary nghiệp vụ chỉ làm sạch lỗi ứng dụng. Không import Next navigation vào domain helpers hoặc Node DB tests.
+
+Task list chỉ trả Task có Job được gán cho actor, trừ owner xem toàn bộ. Composite FK group/task của Job bảo vệ cả ghi trực tiếp DB. Batch thêm thành viên tại `/api/groups/[groupId]/members/batch` nhận `annotatorEmails`/`qcEmails`, khóa Group, xác minh owner và ghi nguyên tử; trùng membership hoặc thiếu tài khoản làm cả request thất bại.

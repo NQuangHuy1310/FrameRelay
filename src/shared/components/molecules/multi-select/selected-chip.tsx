@@ -8,7 +8,13 @@ import {
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip";
 
-export function SelectedChip({ value, label }: { value: string; label: string }) {
+export function SelectedChip({
+  value,
+  label,
+}: {
+  value: string;
+  label: string;
+}) {
   return (
     <ComboboxChip
       showRemove={false}

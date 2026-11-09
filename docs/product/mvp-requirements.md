@@ -33,12 +33,12 @@
 | Nhập tiến độ               | Annotator khai báo thủ công Track ID/Object và khoảng frame đã thực hiện       |
 | Thời điểm gửi QC           | Chủ động Submit bất cứ lúc nào                                                 |
 | Ngưỡng cấu hình            | Hoãn sau MVP; Annotator chủ động gửi |
-| Quyền người tạo nhóm       | Thêm thành viên, tạo Job và gán cặp Annotator–QC |
+| Quyền người tạo nhóm       | Thêm thành viên, tạo Task, tạo Job trong Task và gán cặp Annotator–QC |
 | Người nhận QC              | Mỗi Job có **một Annotator và một QC** được gán; các lượt gửi tới QC của Job |
 | Ghi lỗi QC                 | Theo **Track ID × Frame**, có thể chọn nhiều mã lỗi trên cùng một ô            |
 | Sửa lỗi                    | Annotator sửa, gửi kiểm tra lại; QC kiểm tra lại và phải có log |
 | Thông báo                  | Realtime khi Annotator gửi công việc hoặc QC gửi phản hồi                      |
-| Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; membership được owner quản lý theo email, được kiêm role |
+| Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; membership được owner quản lý bằng bộ chọn tài khoản, mỗi người một vai trò Annotator hoặc QC |
 | Quản lý version Annotation | **Không thuộc phạm vi MVP**                                                    |
 | Thống kê                   | Tổng quan minh họa bằng Recharts; KPI nâng cao để giai đoạn sau                                                               |
 
@@ -62,15 +62,16 @@
 ### Thành viên nhóm
 
 - Đăng nhập với quyền nền ngang nhau; quyền nghiệp vụ gắn với từng nhóm.
-- Nhóm có nhiều Job, mỗi Job có một cặp Annotator–QC. Role gồm người tạo nhóm, Annotator và QC; có thể kiêm Annotator/QC, nhưng hai người của cùng Job phải khác nhau.
-- Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Tài khoản tự đăng ký local; owner thêm tài khoản đã có bằng email. Chưa cho rời nhóm/đổi role/đổi cặp khi đã có Job liên quan; không thêm global admin.
+- Nhóm có nhiều Task, mỗi Task có nhiều Job. Mỗi Job có một cặp Annotator–QC khác nhau; mỗi thành viên chỉ có một vai trò Annotator hoặc QC. Owner có thể chưa nhận vai trò nghiệp vụ.
+- Người tạo nhóm được thêm thành viên, tạo Task, tạo Job trong Task và gán cặp Annotator–QC. Tài khoản tự đăng ký local; owner chọn nhiều tài khoản đã có theo vai trò bằng tên/email. Chưa cho rời nhóm/đổi role/đổi cặp khi đã có Job liên quan; không thêm global admin.
 
 ## 4. Khái niệm nghiệp vụ
 
 - **Group:** Không gian cộng tác của một nhóm người.
-- **Job:** Đơn vị công việc trực tiếp trong Group, có một Annotator và một QC/reviewer được gán, chứa các Track và frame cần theo dõi.
+- **Task:** Công việc trong Group, chứa nhiều Job; khác với lượt gửi QC (Submission).
+- **Job:** Đơn vị công việc trong Task, có một Annotator và một QC/reviewer được gán, chứa các Track và frame cần theo dõi.
 - **Project:** Khái niệm trong bản yêu cầu cũ; chưa triển khai tầng này trong phạm vi Job hiện tại.
-- **Track ID / Object:** Đối tượng trong Job có thể có nhiều ranges rời nhau, bắt đầu sau frame 0. Gộp ranges trùng/liền nhau, không lấp khoảng trống hoặc suy ra tồn tại trên toàn Job. Job có frame đầu/cuối bắt buộc, đầu mặc định 0.
+- **Track ID / Object:** Đối tượng trong Job có thể có nhiều ranges rời nhau, bắt đầu sau frame 0. Gộp ranges trùng/liền nhau, không lấp khoảng trống hoặc suy ra tồn tại trên toàn Job. Form tạo Job nhập số lượng object và số lượng frames (số nguyên dương), dùng placeholder và Select cho phân công. Số lượng frames xác định bounds 0…N−1; số lượng object được lưu riêng, không tự tạo Track/ranges.
 - **Frame range:** Khoảng đóng hai đầu; `20–40` gồm cả 20 và 40, tổng 21 frame. Đầu range mặc định 0 và nhập lại được.
 - **Submission:** Một lượt gửi tập Track ID + frame ranges trong Job tới QC được gán, kể cả lượt gửi lại sau sửa; **không phải phiên bản Annotation**.
 - **QC Matrix cell:** Ô giao nhau giữa Track ID và Frame, nơi lưu mã lỗi hoặc trạng thái kiểm tra/sửa lỗi.
@@ -78,10 +79,18 @@
 
 ## 5. Workflow chính
 
+### Luồng quản lý — Group → Task → Job
+
+1. Tạo Group, chọn thành viên ban đầu nếu cần.
+2. Tại trang nhóm, tạo Task hoặc chọn Task đã có.
+3. Tạo Job trong Task đã chọn, nhập số lượng object, số lượng frames và gán Annotator/QC.
+4. Quản lý thành viên ở trang riêng; trang nhóm chỉ tập trung Task, Job và phân công.
+
+
 ### Luồng A — Annotator gửi phần đã hoàn thành
 
 1. Annotator thực hiện gán nhãn bằng công cụ bên ngoài.
-2. Trong FrameRelay, chọn Group và Job được gán.
+2. Trong FrameRelay, chọn Group → Task → Job được gán.
 3. Khai báo một hoặc nhiều `Track ID` cùng khoảng frame đã làm xong; đầu range mặc định 0 và có thể nhập lại.
 4. Kiểm tra người nhận là QC đã được gán cho Job.
 5. Nhấn **Send to QC** chủ động; server từ chối phần Track/frame trùng với phần đang chờ QC, vẫn cho phép gửi riêng phần mới.

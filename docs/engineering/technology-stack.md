@@ -230,4 +230,4 @@ Các lần cập nhật tiếp theo giữ nguyên tên file, tăng version ở �
 
 ## Bổ sung UI tổng quan — 2026-11-09
 
-Recharts được thêm theo yêu cầu người dùng để hiển thị dashboard minh họa. Phiên bản exact tại [package.json](../../package.json); phạm vi UI và ý nghĩa Task tại [decision log](../decisions.md#dashboard-tổng-quan-minh-họa--đã-chốt-2026-11-09). Không thay stack dữ liệu hoặc transport.
+Recharts được thêm theo yêu cầu người dùng để hiển thị dashboard minh họa. Phiên bản exact tại [package.json](../../package.json); phạm vi UI tại [quyết định dashboard](../decisions.md#dashboard-tổng-quan-minh-họa--đã-chốt-2026-11-09); ý nghĩa Task hiện hành tại [workflow Group → Task → Job](../decisions.md#group--task--job--thay-thế-workflow-cũ-2026-11-09). Không thay stack dữ liệu hoặc transport.

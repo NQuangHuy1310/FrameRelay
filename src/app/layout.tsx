@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SessionNavigation } from "./session-navigation";
+import { RouteBreadcrumbs } from "./route-breadcrumbs";
 import { SidebarSkeleton } from "@/shared/components/layout/sidebar-skeleton";
 import type { Metadata } from "next";
 import "@fontsource/be-vietnam-pro/latin-400.css";
@@ -21,6 +22,11 @@ export default function RootLayout({
       <body>
         <Providers>
           <AppShell
+            breadcrumb={
+              <Suspense fallback={null}>
+                <RouteBreadcrumbs />
+              </Suspense>
+            }
             account={
               <Suspense fallback={<SidebarSkeleton />}>
                 <SessionNavigation />

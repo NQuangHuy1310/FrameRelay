@@ -1,6 +1,7 @@
 # Dependencies, generated files, and local artifacts
 node_modules/
 .next/
+.next-e2e/
 out/
 build/
 coverage/

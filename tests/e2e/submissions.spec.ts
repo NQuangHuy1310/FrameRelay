@@ -45,6 +45,32 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
       qcPage.getByText("30–35 (6 frame)", { exact: true }),
     ).toBeVisible();
     const submissionId = new URL(qcPage.url()).pathname.split("/").at(-1)!;
+    const breadcrumb = qcPage.getByRole("navigation", {
+      name: "Đường dẫn trang",
+    });
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+      "Lượt gửi QC",
+    );
+    await expect(qcPage.getByRole("link", { name: "← Về Job" })).toHaveCount(0);
+    await breadcrumb
+      .getByRole("link", { name: "Submission Job", exact: true })
+      .click();
+    await expect(qcPage).toHaveURL(`/jobs/${jobId}`);
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+      "Submission Job",
+    );
+    await qcPage.goBack();
+    await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+      "Lượt gửi QC",
+    );
+    expect(
+      await qcPage.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await qcPage.screenshot({
+      path: testInfo.outputPath("submission-breadcrumb.png"),
+    });
     const matrixResponse = await qcContext.request.get(
       `/api/submissions/${submissionId}/matrix?startFrame=20&endFrame=40`,
     );

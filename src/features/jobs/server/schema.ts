@@ -12,6 +12,28 @@ import {
 } from "drizzle-orm/pg-core";
 import { groups, memberships } from "@/features/groups/assignment-schema";
 
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    unique("tasks_group_id_unique").on(table.groupId, table.id),
+    index("tasks_group_created_idx").on(
+      table.groupId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
+);
+
 export const jobs = pgTable(
   "jobs",
   {
@@ -19,9 +41,11 @@ export const jobs = pgTable(
     groupId: uuid("group_id")
       .notNull()
       .references(() => groups.id),
+    taskId: uuid("task_id").notNull(),
     name: text("name").notNull(),
     frameStart: integer("frame_start").notNull().default(0),
     frameEnd: integer("frame_end").notNull(),
+    objectCount: integer("object_count"),
     annotatorMembershipId: uuid("annotator_membership_id").notNull(),
     qcMembershipId: uuid("qc_membership_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -29,6 +53,12 @@ export const jobs = pgTable(
       .notNull(),
   },
   (table) => [
+    foreignKey({
+      columns: [table.groupId, table.taskId],
+      foreignColumns: [tasks.groupId, tasks.id],
+      name: "jobs_task_group_fk",
+    }),
+    index("jobs_task_idx").on(table.taskId),
     unique("jobs_group_id_unique").on(table.groupId, table.id),
     check(
       "jobs_frame_bounds",
@@ -38,6 +68,7 @@ export const jobs = pgTable(
       "jobs_distinct_pair",
       sql`${table.annotatorMembershipId} <> ${table.qcMembershipId}`,
     ),
+    check("jobs_object_count_positive", sql`${table.objectCount} > 0`),
     foreignKey({
       columns: [table.groupId, table.annotatorMembershipId],
       foreignColumns: [memberships.groupId, memberships.id],

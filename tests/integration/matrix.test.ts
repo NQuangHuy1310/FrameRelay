@@ -79,7 +79,7 @@ async function verifyPermissions(f: WorkflowFixture, submissionId: string) {
   await assert.rejects(getMatrixRegion(other.headers, submissionId, query));
   await addMember(f.owner.headers, f.group.id, {
     email: other.email,
-    annotator: true,
+    annotator: false,
     qc: true,
   });
   await assert.rejects(getMatrixRegion(other.headers, submissionId, query), {

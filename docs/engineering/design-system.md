@@ -15,9 +15,11 @@ Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard,
 ## Header và bố cục trang nghiệp vụ
 
 - [PageLayout](../../src/shared/components/templates/page-layout.tsx) nhận header/children và className để giới hạn chiều rộng theo màn hình, giữ khoảng cách dọc 24px. Không tạo thêm main hoặc quản lý bố cục cột của feature.
-- [PageHeader](../../src/shared/components/molecules/page-header.tsx) render một h1 24px, hỗ trợ mô tả và slots navigation/metadata/actions. Tiêu đề dài được xuống dòng; actions chuyển hàng trên màn hình nhỏ. Không dùng nhãn viết hoa lặp hoặc đưa thông tin transport/lưu trữ vào tiêu đề sản phẩm.
+- [PageHeader](../../src/shared/components/molecules/page-header.tsx) render một h1 24px, hỗ trợ mô tả và slots metadata/actions. Tiêu đề dài được xuống dòng; actions chuyển hàng trên màn hình nhỏ. Không dùng nhãn viết hoa lặp hoặc đưa thông tin transport/lưu trữ vào tiêu đề sản phẩm.
 - Header của Inbox/Notifications nằm ngoài panel; query/loading/error của nội dung vẫn do feature quản lý. Account dùng cùng header, giữ giới hạn chiều rộng và mục đóng/mở. Overview dùng cùng PageHeader/PageLayout; đăng nhập giữ cách trình bày riêng.
 - Typography header dùng selector riêng `.page-header h1`, không cần ghi đè important. Shared nhận nội dung qua props, không suy ra từ pathname hoặc chứa quyền/session.
+
+- Điều hướng về cấp cha nằm trong breadcrumb trên AppShell; không lặp link quay lại trong PageHeader hoặc nội dung trang. Tầng app ghép đường dẫn từ route và query hiện có; shared chỉ render props, nhãn cuối dùng `aria-current="page"`. Breadcrumb xuống hàng trong header ở viewport hẹp, tên dài không làm tràn ngang.
 
 ## Loading trang và vùng nội dung
 
@@ -63,3 +65,9 @@ Màn hình và form nghiệp vụ nằm trong `src/features/<feature>/components
 - Shared không chứa session, quyền hoặc workflow feature. Template nhận slots; query/mutation nằm trong hook/container của feature, validation/authorization vẫn ở server. Không deep-import component private giữa các feature.
 - Server Components là mặc định, chỉ thêm `"use client"` ở ranh giới tương tác. Atomic level không quyết định component chạy phía nào.
 - Chỉ tạo thư mục cấp atomic khi có component thật. UI shared có trước quy ước này (gồm `shared/components/layout/app-shell.tsx`) giữ vị trí hiện tại cho đến khi refactor màn hình liên quan; khi di chuyển phải sửa imports/tài liệu và kiểm tra hồi quy. Lần cài bộ nền này chưa phải đợt chuyển toàn bộ UI hiện hữu.
+
+## Workspace Task và Job
+
+Trang nhóm chỉ hiển thị danh sách Task/Job. Toolbar chứa số lượng trong phạm vi được xem và nút Thêm Task; desktop dùng danh sách Task bên trái, chi tiết Job bên phải, màn hình hẹp xếp dọc. Empty state có biểu tượng trung lập, một câu hướng dẫn và hành động ở toolbar; không dùng form lớn thường trực hoặc nhiều panel lồng nhau. Thêm Task/Job dùng Dialog, Field/Input/Button hiện có, có Hủy và trạng thái pending. Job hiển thị tên, bounds frame và người phụ trách. Quản lý thành viên mở trong dialog rộng tối đa 72rem tại workspace, cố định header/nút đóng và form thêm thành viên; chỉ danh sách có vùng cuộn riêng. Form bố trí Annotator và QC theo chiều dọc; viewport rất thấp cho phép thu gọn phần thêm để giữ danh sách nhìn thấy được: thẻ thành viên có vai trò và Job/Task/frame; owner có form thêm thành viên. Thành viên đã được gán Job hiển thị lý do khóa thay cho thao tác đổi vai trò/loại/rời nhóm.
+
+Form tạo Job nhập tên, số lượng object và số lượng frames với placeholder ví dụ; số lượng để trống ban đầu và yêu cầu số nguyên dương. Assignment dùng Select shared, nhãn người được chọn hiển thị tên; mỗi role có placeholder riêng và thông báo khi chưa có thành viên phù hợp.

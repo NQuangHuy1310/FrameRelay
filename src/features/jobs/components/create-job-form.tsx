@@ -1,75 +1,69 @@
 "use client";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { z } from "zod";
+import Link from "next/link";
 import type { GroupDetail } from "@/features/groups/schemas";
 import { Button } from "@/shared/components/ui/button";
-import { requestJson } from "@/shared/lib/http-client";
-import { createJobSchema } from "../schemas";
-import { jobKeys } from "../hooks/queries";
+import { FieldError } from "@/shared/components/ui/field";
+import { useCreateJob } from "../hooks/use-create-job";
 import { JobFields } from "./job-fields";
 
-export function CreateJobForm({ group }: { group: GroupDetail }) {
-  const cache = useQueryClient();
-  const router = useRouter();
-  const form = useForm<
-    z.input<typeof createJobSchema>,
-    unknown,
-    z.output<typeof createJobSchema>
-  >({
-    resolver: zodResolver(createJobSchema),
-    defaultValues: {
-      name: "",
-      frameStart: 0,
-      frameEnd: 0,
-      annotatorId: "",
-      qcId: "",
-    },
-  });
-  const mutation = useMutation({
-    mutationFn: (values: z.output<typeof createJobSchema>) =>
-      requestJson(
-        `/api/groups/${group.groupId}/jobs`,
-        z.object({ id: z.uuid() }),
-        {
-          method: "POST",
-          body: JSON.stringify(values),
-        },
-      ),
-    onSuccess: async ({ id }) => {
-      await cache.invalidateQueries({ queryKey: jobKeys.group(group.groupId) });
-      await cache.invalidateQueries({ queryKey: ["groups", group.groupId] });
-      router.push(`/jobs/${id}`);
-    },
-  });
+export function CreateJobForm({
+  group,
+  taskId,
+  onCancel,
+}: {
+  group: GroupDetail;
+  taskId: string;
+  onCancel: () => void;
+}) {
+  const { form, mutation, onSubmit } = useCreateJob(group.groupId, taskId);
+  const hasPair =
+    group.members.some((member) => member.annotator) &&
+    group.members.some((member) => member.qc);
   return (
-    <section className="form-panel">
-      <h2>Tạo Job</h2>
-      <p className="intro">
-        Gán hai người khác nhau. Sau khi có Job, role và cặp được giữ nguyên
-        trong MVP.
-      </p>
-      <form
-        className="stack-form"
-        onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-        noValidate
-      >
-        <JobFields
-          register={form.register}
-          errors={form.formState.errors}
-          group={group}
-        />
+    <div className="min-w-0 space-y-4 pt-2">
+      {!hasPair ? (
+        <p className="text-sm">
+          Nhóm cần có Annotator và QC trước khi gán Job.{" "}
+          <Link
+            className="text-primary underline"
+            href={`/groups/${group.groupId}/members`}
+          >
+            Chọn thành viên
+          </Link>
+        </p>
+      ) : null}
+      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+        <fieldset disabled={mutation.isPending} className="min-w-0 space-y-4">
+          <JobFields
+            register={form.register}
+            control={form.control}
+            errors={form.formState.errors}
+            group={group}
+            disabled={mutation.isPending}
+          />
+        </fieldset>
         {mutation.error ? (
-          <p role="alert" className="field-error">
-            {mutation.error.message}
-          </p>
+          <FieldError>{mutation.error.message}</FieldError>
         ) : null}
-        <Button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? "Đang tạo…" : "Tạo Job"}
-        </Button>
+        <div className="flex justify-end gap-3 border-t pt-4">
+          <Button
+            className="min-h-11"
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            disabled={mutation.isPending}
+          >
+            Hủy
+          </Button>
+          <Button
+            className="min-h-11"
+            type="submit"
+            disabled={mutation.isPending || !hasPair}
+          >
+            {mutation.isPending ? "Đang tạo…" : "Tạo Job"}
+          </Button>
+        </div>
       </form>
-    </section>
+    </div>
   );
 }

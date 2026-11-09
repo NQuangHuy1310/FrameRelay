@@ -28,7 +28,7 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 
 ## Job workspace
 
-Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra group → Job/cặp → Track nhiều ranges → refresh → QC xem; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.
+Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra Group → Task → Job/cặp → Track nhiều ranges → refresh → QC xem; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.
 
 ## Submission, Inbox và durable notification
 
@@ -41,3 +41,15 @@ Lượt nghiệm thu M11: 13 unit tests, 9 integration tests và 10 E2E tests đ
 ## Lệnh dev và harness
 
 `pnpm dev` chuẩn bị DB dev Docker rồi chạy Next.js trên host. Playwright và prototype gọi `pnpm dev:next` để chỉ khởi động Next.js với DB/URL/cổng kiểm thử được chỉ định; không dùng `pnpm dev` trong harness. Hướng dẫn chạy hằng ngày và migration riêng tại [README](../../README.md#phát-triển-bằng-node).
+
+## Task và form nhóm
+
+`tasks-migration.test.ts` tạo schema giao dịch riêng trên DB test, dựng Job trước migration 0009, kiểm tra backfill theo Group và giữ ID rồi rollback toàn bộ schema kiểm thử. `jobs.test.ts` kiểm tra nhiều Job trong Task, quyền Task, composite FK và rollback flag assignment khi Task sai nhóm. `add-members.test.ts` kiểm tra batch nguyên tử, tài khoản thiếu/trùng, owner và vai trò loại trừ.
+
+Playwright truyền `FRAMERELAY_E2E=1` để Next dùng `.next-e2e` riêng, tránh khóa/cập nhật output của server dev người dùng ở `.next`. Biến này chỉ chọn thư mục output, không bỏ qua session/quyền. Server kiểm thử vẫn là process mới cổng 3109, DB test riêng và không reuse server đang có; artifacts không đưa vào Git.
+
+Giới hạn lượt M22: integration 12/12 đạt; E2E cơ bản Task/Job đạt desktop/mobile, lượt mở rộng phát hiện selector test thành viên và tràn dialog khi CSS zoom 200%. Bản sửa cuối chưa chạy lại vì người dùng duyệt giao diện và yêu cầu dừng kiểm thử mở rộng; không coi toàn bộ E2E đạt.
+
+## Dialog thành viên nhóm
+
+E2E `groups.spec.ts` kiểm tra mở/đóng giữ URL, focus/Escape và rời nhóm có xác nhận. `jobs.spec.ts` kiểm tra Job trên thẻ thành viên, metadata Task/role/frame và khóa thao tác sau assignment; đo header/form sau animation để kiểm chứng chỉ danh sách cuộn trên desktop/narrow. Integration `jobs.test.ts` tạo assignment thật rồi thử owner loại và thành viên tự rời, đều trả 409. Bằng chứng và giới hạn lượt M23 tại [kế hoạch](../plans/m23-group-members-dialog.md).

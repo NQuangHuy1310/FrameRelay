@@ -31,9 +31,11 @@ function AppSidebar({ account }: { account?: React.ReactNode }) {
 export function AppShell({
   children,
   account,
+  breadcrumb,
 }: {
   children: React.ReactNode;
   account?: React.ReactNode;
+  breadcrumb?: React.ReactNode;
 }) {
   return (
     <SidebarProvider
@@ -50,6 +52,7 @@ export function AppShell({
         <header className="topbar">
           <div className="workspace-heading">
             <SidebarTrigger aria-label="Bật/tắt điều hướng" />
+            {breadcrumb}
           </div>
         </header>
         <div className="workspace-content">

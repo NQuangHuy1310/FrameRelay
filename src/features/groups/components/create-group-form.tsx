@@ -1,19 +1,18 @@
 "use client";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import {
   Field,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet,
 } from "@/shared/components/ui/field";
 import { DialogFooter } from "@/shared/components/ui/dialog";
-import { useCreateGroup, useInitialMembers } from "../hooks/use-create-group";
-import { MemberMultiSelect } from "./member-multi-select";
+import { useCreateGroup } from "../hooks/use-create-group";
+import { MemberSelectionFields } from "./member-selection-fields";
 
 type CreateGroupState = ReturnType<typeof useCreateGroup>;
 
@@ -58,8 +57,10 @@ function InitialMemberFields({
   form,
   disabled,
 }: Pick<CreateGroupState, "form"> & { disabled: boolean }) {
-  const { annotators, reviewers, transferToAnnotator, transferToQc } =
-    useInitialMembers(form);
+  const [annotatorEmails = [], qcEmails = []] = useWatch({
+    control: form.control,
+    name: ["annotatorEmails", "qcEmails"],
+  });
   return (
     <FieldSet className="min-w-0 gap-5 border-t pt-5">
       <FieldLegend variant="label" className="float-left mb-0">
@@ -68,26 +69,24 @@ function InitialMemberFields({
       <FieldDescription>
         Mỗi thành viên đảm nhận một vai trò: Annotator hoặc QC.
       </FieldDescription>
-      <FieldGroup className="gap-6">
-        <InitialMemberField
-          form={form}
-          disabled={disabled}
-          name="annotatorEmails"
-          label="Annotator"
-          excludedEmails={reviewers}
-          excludedRole="QC"
-          onTransfer={transferToAnnotator}
-        />
-        <InitialMemberField
-          form={form}
-          disabled={disabled}
-          name="qcEmails"
-          label="QC"
-          excludedEmails={annotators}
-          excludedRole="Annotator"
-          onTransfer={transferToQc}
-        />
-      </FieldGroup>
+      <MemberSelectionFields
+        value={{ annotatorEmails, qcEmails }}
+        disabled={disabled}
+        onChange={(values) => {
+          form.setValue("annotatorEmails", values.annotatorEmails, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+          form.setValue("qcEmails", values.qcEmails, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+        }}
+        errors={{
+          annotatorEmails: form.formState.errors.annotatorEmails?.message,
+          qcEmails: form.formState.errors.qcEmails?.message,
+        }}
+      />
     </FieldSet>
   );
 }
@@ -119,47 +118,6 @@ function GroupNameField({ form }: Pick<CreateGroupState, "form">) {
             Đặt tên để các thành viên dễ nhận diện nhóm.
           </FieldDescription>
           <FieldError id="group-name-error" errors={[fieldState.error]} />
-        </Field>
-      )}
-    />
-  );
-}
-
-type InitialMemberFieldProps = Pick<CreateGroupState, "form"> & {
-  name: "annotatorEmails" | "qcEmails";
-  label: string;
-  excludedEmails: string[];
-  excludedRole: string;
-  onTransfer: (email: string) => void;
-  disabled: boolean;
-};
-
-function InitialMemberField({
-  form,
-  name,
-  label,
-  ...picker
-}: InitialMemberFieldProps) {
-  return (
-    <Controller
-      name={name}
-      control={form.control}
-      render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid} className="gap-2.5">
-          <FieldLabel htmlFor={name}>Email {label}</FieldLabel>
-          <MemberMultiSelect
-            {...picker}
-            id={name}
-            value={field.value ?? []}
-            onChange={field.onChange}
-            inputRef={field.ref}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-          <FieldDescription id={`${name}-hint`}>
-            {field.value?.length ?? 0}/50 thành viên
-          </FieldDescription>
-          <FieldError id={`${name}-error`} errors={[fieldState.error]} />
         </Field>
       )}
     />

@@ -38,7 +38,10 @@ export function SelectOptions({ options, onActionMouseDown }: Props) {
               ) : null}
             </span>
           </ComboboxItem>
-          <OptionActions option={option} onActionMouseDown={onActionMouseDown} />
+          <OptionActions
+            option={option}
+            onActionMouseDown={onActionMouseDown}
+          />
         </div>
       ))}
     </ComboboxList>

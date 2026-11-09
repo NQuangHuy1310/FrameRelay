@@ -1,14 +1,27 @@
 import { expect, test } from "@playwright/test";
-test("shell works with local assets, keyboard and narrow layouts", async ({ page, baseURL, isMobile }) => {
+test("shell works with local assets, keyboard and narrow layouts", async ({
+  page,
+  baseURL,
+  isMobile,
+}) => {
   const errors: string[] = [];
   const external: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-  page.on("request", request => { if (new URL(request.url()).origin !== new URL(baseURL!).origin) external.push(request.url()); });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== new URL(baseURL!).origin)
+      external.push(request.url());
+  });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Tổng quan không gian làm việc" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Tổng quan không gian làm việc" }),
+  ).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Đến nội dung chính" })).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "Đến nội dung chính" }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   await expect(page.getByRole("note")).toContainText("Dữ liệu minh họa");
@@ -17,10 +30,16 @@ test("shell works with local assets, keyboard and narrow layouts", async ({ page
   await expect(metrics.getByRole("article").nth(2)).toContainText("160");
   await expect(page.locator(".recharts-surface")).toHaveCount(2);
   const groupFilter = page.getByRole("combobox", { name: "Phạm vi nhóm" });
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Tất cả nhóm");
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
+    "Tất cả nhóm",
+  );
   await groupFilter.click();
-  await page.getByRole("option", { name: "Nhóm Miền Nam", exact: true }).click();
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Nhóm Miền Nam");
+  await page
+    .getByRole("option", { name: "Nhóm Miền Nam", exact: true })
+    .click();
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
+    "Nhóm Miền Nam",
+  );
   await expect(page.getByRole("status")).toHaveText("Đang xem: Nhóm Miền Nam");
   await expect(metrics.getByRole("article").nth(0)).toContainText("6");
   await expect(metrics.getByRole("article").nth(2)).toContainText("45");
@@ -35,14 +54,29 @@ test("shell works with local assets, keyboard and narrow layouts", async ({ page
   }
   await groupFilter.click();
   await page.getByRole("option", { name: "Tất cả nhóm", exact: true }).click();
-  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Tất cả nhóm");
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText(
+    "Tất cả nhóm",
+  );
   await expect(page.getByRole("rowheader")).toHaveCount(4);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.evaluate(() => { document.body.style.zoom = "2"; });
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.getByRole("heading", { name: "Tổng quan không gian làm việc" })).toBeVisible();
-  expect(errors).toEqual([]); expect(external).toEqual([]);
+  await page.evaluate(() => {
+    document.body.style.zoom = "2";
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
+  await expect(
+    page.getByRole("heading", { name: "Tổng quan không gian làm việc" }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(external).toEqual([]);
 });
 
 test("shell scrolls content while header and sidebar stay in place", async ({
@@ -62,7 +96,13 @@ test("shell scrolls content while header and sidebar stay in place", async ({
   });
   const headerBefore = await header.boundingBox();
   expect(headerBefore!.height).toBeLessThanOrEqual(60);
-  await expect(header.getByRole("link")).toHaveCount(0);
+  const breadcrumb = header.getByRole("navigation", {
+    name: "Đường dẫn trang",
+  });
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+    "Tổng quan",
+  );
+  await expect(breadcrumb.locator("a")).toHaveCount(0);
   await expect(page.getByText("CÙNG MỘT NHỊP", { exact: true })).toHaveCount(0);
   await expect(
     page.getByText("Từ từng frame đến phản hồi rõ ràng.", { exact: true }),
@@ -104,4 +144,31 @@ test("shell scrolls content while header and sidebar stay in place", async ({
       page.locator('[data-slot="sidebar"][data-state="expanded"]'),
     ).toBeAttached();
   }
+});
+
+test("breadcrumb follows navigation and returns to overview", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  const breadcrumb = page.locator(".topbar").getByRole("navigation", {
+    name: "Đường dẫn trang",
+  });
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+    "Đăng nhập / Đăng ký",
+  );
+  const overview = breadcrumb.getByRole("link", {
+    name: "Tổng quan",
+    exact: true,
+  });
+  await overview.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/");
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+    "Tổng quan",
+  );
+  await expect(breadcrumb.locator("a")).toHaveCount(0);
+  await page.goBack();
+  await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
+    "Đăng nhập / Đăng ký",
+  );
 });

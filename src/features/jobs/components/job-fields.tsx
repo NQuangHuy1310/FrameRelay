@@ -1,77 +1,59 @@
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import { JobAssignmentFields } from "./job-assignment-fields";
+import { Input } from "@/shared/components/ui/input";
+import { Field, FieldLabel, FieldError } from "@/shared/components/ui/field";
+import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
 import type { z } from "zod";
 import type { GroupDetail } from "@/features/groups/schemas";
-import type { createJobSchema } from "../schemas";
+import type { createJobFormSchema } from "../schemas";
 
-type Values = z.input<typeof createJobSchema>;
-
-export function JobFields({
-  register,
-  errors,
-  group,
-}: {
+type Values = z.input<typeof createJobFormSchema>;
+type Props = {
   register: UseFormRegister<Values>;
+  control: Control<Values, unknown, z.output<typeof createJobFormSchema>>;
   errors: FieldErrors<Values>;
   group: GroupDetail;
-}) {
+  disabled: boolean;
+};
+
+export function JobFields({ register, errors, ...assignment }: Props) {
   return (
     <>
-      <label htmlFor="job-name">Tên Job</label>
-      <input
-        id="job-name"
-        maxLength={150}
-        {...register("name")}
-        aria-describedby="job-name-error"
-      />
-      <span id="job-name-error" className="field-error" role="alert">
-        {errors.name?.message}
-      </span>
-      <div className="range-fields">
-        {(["frameStart", "frameEnd"] as const).map((field, index) => (
-          <div className="form-field" key={field}>
-            <label htmlFor={field}>
-              {index === 0 ? "Frame đầu Job" : "Frame cuối Job"}
-            </label>
-            <input
+      <Field data-invalid={!!errors.name}>
+        <FieldLabel htmlFor="job-name">Tên Job</FieldLabel>
+        <Input
+          className="h-11"
+          id="job-name"
+          placeholder="Ví dụ: Job video 01"
+          maxLength={150}
+          {...register("name")}
+          aria-invalid={!!errors.name}
+          aria-describedby="job-name-error"
+        />
+        <FieldError id="job-name-error" errors={[errors.name]} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(["objectCount", "frameCount"] as const).map((field, index) => (
+          <Field key={field} data-invalid={!!errors[field]}>
+            <FieldLabel htmlFor={field}>
+              {index === 0 ? "Số lượng object" : "Số lượng frames"}
+            </FieldLabel>
+            <Input
+              className="h-11"
               id={field}
               type="number"
-              min={0}
+              placeholder={index === 0 ? "Ví dụ: 10" : "Ví dụ: 1000"}
+              min={1}
+              step={1}
               max={2147483647}
               {...register(field, { valueAsNumber: true })}
+              aria-invalid={!!errors[field]}
               aria-describedby={`${field}-error`}
             />
-            <span id={`${field}-error`} className="field-error" role="alert">
-              {errors[field]?.message}
-            </span>
-          </div>
+            <FieldError id={`${field}-error`} errors={[errors[field]]} />
+          </Field>
         ))}
       </div>
-      {(["annotatorId", "qcId"] as const).map((field) => (
-        <div className="form-field" key={field}>
-          <label htmlFor={field}>
-            {field === "annotatorId" ? "Annotator của Job" : "QC của Job"}
-          </label>
-          <select
-            id={field}
-            {...register(field)}
-            aria-describedby={`${field}-error`}
-          >
-            <option value="">Chọn thành viên</option>
-            {group.members
-              .filter((member) =>
-                field === "annotatorId" ? member.annotator : member.qc,
-              )
-              .map((member) => (
-                <option key={member.id} value={member.userId}>
-                  {member.name}
-                </option>
-              ))}
-          </select>
-          <span id={`${field}-error`} className="field-error" role="alert">
-            {errors[field]?.message}
-          </span>
-        </div>
-      ))}
+      <JobAssignmentFields {...assignment} />
     </>
   );
 }

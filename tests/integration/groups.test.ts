@@ -24,10 +24,14 @@ test("group creation is atomic; access and lists are scoped to current membershi
     const owner = await createTestUser();
     const outsider = await createTestUser();
     users.push(owner.id, outsider.id);
-    await assert.rejects(createGroup(owner.headers, {
-      name: "Không được kiêm vai trò",
-      annotatorEmails: [owner.email.toUpperCase()], qcEmails: [owner.email],
-    }), { name: "ZodError" });
+    await assert.rejects(
+      createGroup(owner.headers, {
+        name: "Không được kiêm vai trò",
+        annotatorEmails: [owner.email.toUpperCase()],
+        qcEmails: [owner.email],
+      }),
+      { name: "ZodError" },
+    );
     const initialGroup = await createGroup(owner.headers, {
       name: "Nhóm có thành viên",
       annotatorEmails: [owner.email.toUpperCase(), owner.email],
@@ -36,12 +40,19 @@ test("group creation is atomic; access and lists are scoped to current membershi
     const initialDetail = await getGroup(owner.headers, initialGroup.id);
     assert.equal(initialDetail.members.length, 2);
     assert.equal(initialDetail.annotator, true);
-    const initialMember = initialDetail.members.find((member) => member.userId === outsider.id)!;
+    const initialMember = initialDetail.members.find(
+      (member) => member.userId === outsider.id,
+    )!;
     assert.equal(initialMember.annotator, false);
     assert.equal(initialMember.qc, true);
-    const summary = (await listGroups(outsider.headers)).find((item) => item.id === initialGroup.id)!;
-    const { listMemberOptions } = await import("../../src/features/groups/server/member-options");
-    await assert.rejects(listMemberOptions(new Headers()), { name: "AuthenticationError" });
+    const summary = (await listGroups(outsider.headers)).find(
+      (item) => item.id === initialGroup.id,
+    )!;
+    const { listMemberOptions } =
+      await import("../../src/features/groups/server/member-options");
+    await assert.rejects(listMemberOptions(new Headers()), {
+      name: "AuthenticationError",
+    });
     const options = await listMemberOptions(owner.headers);
     assert.ok(options.some((option) => option.id === owner.id));
     assert.ok(options.some((option) => option.id === outsider.id));
@@ -53,11 +64,14 @@ test("group creation is atomic; access and lists are scoped to current membershi
     assert.equal(summary.ownerName, "Test user");
     assert.ok(summary.createdAt instanceof Date);
     const before = await listGroups(owner.headers);
-    await assert.rejects(createGroup(owner.headers, {
-      name: "Không được tạo",
-      annotatorEmails: [outsider.email],
-      qcEmails: [`${crypto.randomUUID()}@example.test`],
-    }), { status: 400 });
+    await assert.rejects(
+      createGroup(owner.headers, {
+        name: "Không được tạo",
+        annotatorEmails: [outsider.email],
+        qcEmails: [`${crypto.randomUUID()}@example.test`],
+      }),
+      { status: 400 },
+    );
     assert.deepEqual(await listGroups(owner.headers), before);
     await db.delete(groups).where(eq(groups.id, initialGroup.id));
     const group = await createGroup(owner.headers, { name: " Nhóm thử " });

@@ -86,3 +86,16 @@ Mục tiêu tải realtime đã chốt ở trên; cấu hình máy đo phải đ
 ## Vai trò thành viên loại trừ nhau — cập nhật theo phản hồi 2026-11-09
 
 Người dùng yêu cầu người đã là Annotator không được chọn làm QC. Quyết định này thay khả năng kiêm hai vai trò trước đó: hai danh sách khi tạo nhóm loại trừ nhau; API tạo nhóm, thêm thành viên và đổi vai trò đều từ chối kiêm Annotator/QC. Owner vẫn có thể chưa nhận vai trò nghiệp vụ. Không tự sửa dữ liệu membership cũ hoặc các Job đã phân công; màn hình vẫn đọc được các bản ghi lịch sử đó.
+
+## Group → Task → Job — thay thế workflow cũ, 2026-11-09
+
+- Người dùng yêu cầu Group chứa nhiều Task, mỗi Task chứa nhiều Job. Task là thực thể riêng; thay mô hình Group tạo Job trực tiếp và cách gọi Submission là Task ở dashboard trước đó.
+- Owner tạo Task, sau đó chọn Task để tạo Job và gán một Annotator cùng một QC khác nhau. QA/QC trong yêu cầu dùng role `qc` hiện có; không thêm role QA riêng.
+- Trang `/groups/[groupId]` chỉ quản lý Task/Job và phân công Job. Quản lý thành viên chuyển tới `/groups/[groupId]/members`, truy cập bằng liên kết riêng. Form thêm thành viên dùng lại bộ chọn tài khoản theo vai trò của form tạo nhóm.
+- Task không có assignment riêng. Owner xem toàn bộ; thành viên chỉ thấy Task có Job được gán đúng role hiện tại và chỉ thấy Job được phép xem. Task chưa có Job chỉ hiện cho owner.
+- Job cũ được gắn vào một Task “Công việc hiện có” của mỗi Group có Job. Giữ nguyên ID, cặp người, Track, lượt gửi và thông báo; không sửa lịch sử phân công.
+- Dashboard vẫn dùng dữ liệu minh họa, đổi nhãn số lượt gửi QC cho đúng nghĩa; chưa bổ sung số lượng Task thật hoặc suy diễn trạng thái Task từ lượt gửi.
+
+## Form tạo Job nhập số lượng — 2026-11-09
+
+Theo yêu cầu người dùng, bỏ hai ô frame đầu/cuối, thay bằng số lượng object và số lượng frames; thêm placeholder và chuyển native select sang shared Select. Triển khai giữ quy ước frame bắt đầu 0: N frames ứng với 0…N−1. Lưu số lượng object khai báo riêng, không suy diễn thành các Track/ranges tồn tại. Job cũ chưa có số lượng giữ null.

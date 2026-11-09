@@ -60,6 +60,7 @@ Kế hoạch MVP sau setup:
 - [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).
 - [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
 - [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
+- [M22 — Group → Task → Job và form thành viên](plans/m22-task-job-workflow.md).
 - [M21 — Dashboard tổng quan minh họa](plans/m21-overview-dashboard.md).
 - [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).
 - [M18 — Đồng bộ và tinh gọn UI auth](plans/m18-auth-ui-cleanup.md).
@@ -102,3 +103,5 @@ Tài liệu khác dẫn link tới nguồn chính thay vì chép lại danh sác
 2. Cập nhật tài liệu bị tác động trong cùng thay đổi. Nếu thêm/di chuyển tài liệu, sửa chỉ mục này, các link tham chiếu và đường dẫn trong AGENTS.md nếu liên quan.
 3. Kiểm tra link nội bộ, anchor khi có, đường dẫn cũ, `git diff --check` và đối chiếu các mô tả hiện trạng với code liên quan. Chỉ thay Markdown thì kiểm chứng tài liệu là đủ; khi thay code, chạy các checks phù hợp theo AGENTS.md và hướng dẫn kiểm thử.
 4. Ghi kết quả kiểm chứng thực tế vào plan nếu có; không biến tài liệu hiện hành thành nhật ký phiên làm việc. Hồ sơ đã hoàn tất chỉ chuyển vào `archive/` khi đã có nguồn hiện hành thay thế, kèm ghi chú phạm vi lịch sử và link tới nguồn mới. Milestone plans tiếp tục ở `plans/` để roadmap giữ được lịch sử thiết kế.
+
+- [M23 — Dialog thành viên nhóm](plans/m23-group-members-dialog.md): vai trò, Job theo quyền và khóa loại/rời nhóm khi đã gán.

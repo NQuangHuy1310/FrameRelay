@@ -41,7 +41,9 @@ export function OverviewDashboard() {
       <div className="overview-toolbar">
         <div>
           <h2>Bức tranh chung</h2>
-          <p>Task là một lượt gửi QC, bao gồm lượt gửi lại sau sửa.</p>
+          <p>
+            Mỗi Task chứa nhiều Job. Mỗi Job được gán một Annotator và một QC.
+          </p>
         </div>
         <GroupFilter value={groupId} onChange={setGroupId} />
       </div>
@@ -106,8 +108,8 @@ function SummaryCards({ groups }: { groups: OverviewGroup[] }) {
       note: "Công việc thuộc các nhóm đã chọn",
     },
     {
-      title: "Tổng số task",
-      value: totals.tasks,
+      title: "Lượt gửi QC",
+      value: totals.submissions,
       icon: ClipboardList,
       note: "Tất cả lượt gửi QC và gửi lại",
     },
@@ -149,15 +151,15 @@ function GroupTable({ groups }: { groups: OverviewGroup[] }) {
       >
         <table className="overview-table">
           <caption className="overview-srOnly">
-            Số liệu minh họa theo nhóm; task được phân thành chờ QC, cần sửa và
-            đã QC.
+            Số liệu minh họa theo nhóm; lượt gửi được phân thành chờ QC, cần sửa
+            và đã QC.
           </caption>
           <thead>
             <tr>
               <th scope="col">Nhóm</th>
               <th scope="col">Người</th>
               <th scope="col">Job</th>
-              <th scope="col">Task</th>
+              <th scope="col">Lượt gửi QC</th>
               <th scope="col">Chờ QC</th>
               <th scope="col">Cần sửa</th>
               <th scope="col">Đã QC</th>

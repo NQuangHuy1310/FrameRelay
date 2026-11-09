@@ -45,10 +45,17 @@ export async function createWorkflow(
     await ownerPage.request.get(`/api/groups/${group.id}`)
   ).json()) as typeof detail;
   const qc = updated.members.find((member) => member.id === qcMember.id)!;
+  const task = await post(
+    ownerPage,
+    `/api/groups/${group.id}/tasks`,
+    { name: "Submission Task" },
+    origin,
+  );
   const job = await post(
     ownerPage,
     `/api/groups/${group.id}/jobs`,
     {
+      taskId: task.id,
       name: "Submission Job",
       frameStart: 0,
       frameEnd: 99,

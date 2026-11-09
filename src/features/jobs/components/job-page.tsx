@@ -3,7 +3,6 @@ import { PageHeader } from "@/shared/components/molecules/page-header";
 import { PageLayout } from "@/shared/components/templates/page-layout";
 import { PageLoading } from "@/shared/components/templates/page-loading";
 import { ContentLoading } from "@/shared/components/molecules/content-loading";
-import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import { useJob, useErrorCatalog } from "../hooks/queries";
 import { CreateTrackForm } from "./create-track-form";
@@ -37,15 +36,11 @@ export function JobPage({
         <PageHeader
           title={job.name}
           description={`Annotator: ${name(job.annotatorMembershipId)} · QC: ${name(job.qcMembershipId)}`}
-          navigation={
-            <Link className="record-link" href={`/groups/${job.groupId}`}>
-              ← Về nhóm
-            </Link>
-          }
           metadata={
             <p>
-              Frame {job.frameStart}–{job.frameEnd} ·{" "}
-              {job.frameEnd - job.frameStart + 1} frame
+              Task: {query.data.taskName} · Frame {job.frameStart}–
+              {job.frameEnd} · {job.frameEnd - job.frameStart + 1} frame
+              {job.objectCount !== null ? ` · ${job.objectCount} object` : null}
             </p>
           }
         />

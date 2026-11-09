@@ -10,7 +10,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
   const { getDatabase } = await import("../../src/shared/server/db");
   const { createGroup } =
     await import("../../src/features/groups/server/service");
-  const { addMember, changeMemberRoles } =
+  const { addMember, changeMemberRoles, removeMember } =
     await import("../../src/features/groups/server/membership-service");
   const { reserveAssignments } =
     await import("../../src/features/groups/server/assignment-contract");
@@ -18,6 +18,8 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
     await import("../../src/features/groups/assignment-schema");
   const { getJob, listJobs } =
     await import("../../src/features/jobs/server/read-service");
+  const { createTask, listTasks } =
+    await import("../../src/features/jobs/server/task-service");
   const { createJob } = await import("../../src/features/jobs/server/service");
   const { jobs, tracks } =
     await import("../../src/features/jobs/server/schema");
@@ -46,10 +48,13 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
       annotator: false,
       qc: true,
     });
+    const task = await createTask(owner.headers, group.id, { name: "Task" });
     const values = {
+      taskId: task.id,
       name: "Job",
       frameStart: 0,
       frameEnd: 99,
+      objectCount: 10,
       annotatorId: owner.id,
       qcId: qc.id,
     };
@@ -76,6 +81,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
         await tx.insert(jobs).values({
           ...pair,
           groupId: group.id,
+          taskId: task.id,
           name: "Invalid",
           frameEnd: -1,
         });
@@ -86,8 +92,56 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
       .from(memberships)
       .where(eq(memberships.groupId, group.id));
     assert.ok(before.every((member) => !member.hasAssignments));
+    await assert.rejects(
+      createTask(qc.headers, group.id, { name: "Forbidden" }),
+      { status: 403 },
+    );
+    await assert.rejects(
+      createJob(owner.headers, group.id, {
+        ...values,
+        taskId: crypto.randomUUID(),
+      }),
+      { status: 404 },
+    );
+    const foreignGroup = await createGroup(owner.headers, {
+      name: "Other group",
+    });
+    groupIds.push(foreignGroup.id);
+    const foreignTask = await createTask(owner.headers, foreignGroup.id, {
+      name: "Other task",
+    });
+    await assert.rejects(
+      createJob(owner.headers, group.id, { ...values, taskId: foreignTask.id }),
+      { status: 404 },
+    );
+    const afterInvalidTask = await db
+      .select()
+      .from(memberships)
+      .where(eq(memberships.groupId, group.id));
+    assert.ok(afterInvalidTask.every((member) => !member.hasAssignments));
     const job = await createJob(owner.headers, group.id, values);
+    await assert.rejects(
+      db
+        .insert(jobs)
+        .values({ ...job, id: crypto.randomUUID(), taskId: foreignTask.id }),
+    );
     assert.equal(job.frameEnd, 99);
+    assert.equal((await getJob(owner.headers, job.id)).job.objectCount, 10);
+    assert.equal((await listJobs(owner.headers, group.id))[0].objectCount, 10);
+    await assert.rejects(
+      db
+        .insert(jobs)
+        .values({ ...job, id: crypto.randomUUID(), objectCount: 0 }),
+    );
+    const legacy = await createJob(owner.headers, group.id, {
+      ...values,
+      objectCount: undefined,
+    });
+    assert.equal(
+      (await getJob(owner.headers, legacy.id)).job.objectCount,
+      null,
+    );
+    await db.delete(jobs).where(eq(jobs.id, legacy.id));
     assert.equal((await getJob(qc.headers, job.id)).isQc, true);
     await addMember(owner.headers, group.id, {
       email: otherQc.email,
@@ -95,6 +149,7 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
       qc: true,
     });
     assert.deepEqual(await listJobs(otherQc.headers, group.id), []);
+    assert.deepEqual(await listTasks(otherQc.headers, group.id), []);
     await assert.rejects(getJob(otherQc.headers, job.id), { status: 404 });
     const otherJob = await createJob(owner.headers, group.id, {
       ...values,
@@ -102,6 +157,20 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
       qcId: otherQc.id,
     });
     assert.equal((await listJobs(owner.headers, group.id)).length, 2);
+    assert.equal(otherJob.taskId, job.taskId);
+    assert.equal((await listTasks(qc.headers, group.id)).length, 1);
+    const emptyTask = await createTask(owner.headers, group.id, {
+      name: "Empty task",
+    });
+    assert.equal((await listTasks(owner.headers, group.id)).length, 2);
+    assert.ok(
+      !(await listTasks(qc.headers, group.id)).some(
+        (row) => row.id === emptyTask.id,
+      ),
+    );
+    await assert.rejects(listTasks(otherQc.headers, foreignGroup.id), {
+      status: 404,
+    });
     assert.deepEqual(
       (await listJobs(qc.headers, group.id)).map((item) => item.id),
       [job.id],
@@ -124,10 +193,17 @@ test("Job creation validates owner and roles; assignment lock is atomic and data
       .from(memberships)
       .where(eq(memberships.groupId, group.id));
     assert.ok(after.every((member) => member.hasAssignments));
+    await assert.rejects(removeMember(owner.headers, group.id, qcMember.id), {
+      status: 409,
+    });
+    await assert.rejects(removeMember(qc.headers, group.id, qcMember.id), {
+      status: 409,
+    });
+    assert.equal((await listJobs(qc.headers, group.id))[0].taskName, "Task");
     await assert.rejects(
       changeMemberRoles(owner.headers, group.id, qcMember.id, {
         annotator: true,
-        qc: true,
+        qc: false,
       }),
       { status: 409 },
     );

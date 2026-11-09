@@ -25,13 +25,16 @@ export default defineConfig({
           ? "pnpm exec tsx scripts/matrix-prototype.mts"
           : "pnpm dev:next --hostname 127.0.0.1 --port 3109",
         url: baseURL,
-        env: auth
-          ? {
-              DATABASE_URL: process.env.TEST_DATABASE_URL ?? "",
-              BETTER_AUTH_URL: baseURL,
-              BETTER_AUTH_SECRET: crypto.randomUUID(),
-            }
-          : undefined,
+        env: {
+          FRAMERELAY_E2E: "1",
+          ...(auth
+            ? {
+                DATABASE_URL: process.env.TEST_DATABASE_URL ?? "",
+                BETTER_AUTH_URL: baseURL,
+                BETTER_AUTH_SECRET: crypto.randomUUID(),
+              }
+            : {}),
+        },
         reuseExistingServer: false,
         timeout: 120_000,
         gracefulShutdown: prototype

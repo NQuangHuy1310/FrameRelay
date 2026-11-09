@@ -9,6 +9,7 @@ type Props = {
   inputRef: Ref<HTMLInputElement>;
   value: string[];
   excludedEmails: string[];
+  unavailableEmails?: string[];
   excludedRole: string;
   onTransfer: (email: string) => void;
   onChange: (emails: string[]) => void;

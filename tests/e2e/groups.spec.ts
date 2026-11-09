@@ -30,7 +30,10 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
       page.getByText("Bạn chưa thuộc nhóm nào.", { exact: false }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
-    const dialog = page.getByRole("dialog");
+    const dialog = page.getByRole("dialog", {
+      name: "Tạo nhóm mới",
+      exact: true,
+    });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Hủy", exact: true }).click();
     await expect(dialog).toHaveCount(0);
@@ -41,35 +44,73 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
     await dialog.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
     await expect(dialog.getByText("Nhập tên nhóm.")).toBeVisible();
     await page.getByLabel("Tên nhóm", { exact: true }).fill(groupName);
-    await page.getByRole("button", { name: "Thêm Annotator", exact: true }).click();
-    const annotatorSelect = page.getByRole("combobox", { name: "Tìm Annotator theo tên hoặc email", exact: true });
+    await page
+      .getByRole("combobox", { name: "Thêm Annotator", exact: true })
+      .click();
+    const annotatorSelect = page.getByLabel(
+      "Tìm Annotator theo tên hoặc email",
+      { exact: true },
+    );
     await annotatorSelect.click();
-    await expect(page.getByRole("option").filter({ hasText: emails[0] })).toBeVisible();
-    await expect(page.getByRole("option").filter({ hasText: emails[1] })).toBeVisible();
+    await expect(
+      page.getByRole("option").filter({ hasText: emails[0] }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("option").filter({ hasText: emails[1] }),
+    ).toBeVisible();
     await annotatorSelect.fill(`missing-${crypto.randomUUID()}@example.test`);
-    await expect(page.getByText("Không tìm thấy tài khoản. Hiện chưa hỗ trợ thêm tài khoản mới tại đây.")).toBeVisible();
+    await expect(
+      page.getByText(
+        "Không tìm thấy tài khoản. Hiện chưa hỗ trợ thêm tài khoản mới tại đây.",
+      ),
+    ).toBeVisible();
     await annotatorSelect.fill(emails[0]);
     await page.getByRole("option").filter({ hasText: emails[0] }).click();
     await annotatorSelect.fill(emails[1]);
     await page.getByRole("option").filter({ hasText: emails[1] }).click();
-    await dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true }).click();
+    await dialog
+      .getByRole("button", {
+        name: `Bỏ QC kiểm thử (${emails[1]})`,
+        exact: true,
+      })
+      .click();
     await annotatorSelect.fill(emails[1]);
-    await expect(page.getByRole("option").filter({ hasText: emails[1] })).toBeVisible();
+    await expect(
+      page.getByRole("option").filter({ hasText: emails[1] }),
+    ).toBeVisible();
     await annotatorSelect.press("Enter");
-    await expect(dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true })).toBeVisible();
-    await dialog.getByRole("button", { name: `Bỏ QC kiểm thử (${emails[1]})`, exact: true }).click();
+    await expect(
+      dialog.getByRole("button", {
+        name: `Bỏ QC kiểm thử (${emails[1]})`,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await dialog
+      .getByRole("button", {
+        name: `Bỏ QC kiểm thử (${emails[1]})`,
+        exact: true,
+      })
+      .click();
     await annotatorSelect.press("Escape");
     await expect(dialog).toBeVisible();
-    await page.getByRole("button", { name: "Thêm QC", exact: true }).click();
-    const qcSelect = page.getByRole("combobox", { name: "Tìm QC theo tên hoặc email", exact: true });
+    await expect(page.locator('[data-slot="combobox-content"]')).toHaveCount(0);
+    await page.getByRole("combobox", { name: "Thêm QC", exact: true }).click();
+    const qcSelect = page.getByLabel("Tìm QC theo tên hoặc email", {
+      exact: true,
+    });
     await qcSelect.fill(emails[0]);
-    await expect(page.getByRole("option").filter({ hasText: emails[0] })).toBeDisabled();
+    await expect(
+      page.getByRole("option").filter({ hasText: emails[0] }),
+    ).toBeDisabled();
     await qcSelect.fill(emails[1]);
     await page.getByRole("option").filter({ hasText: emails[1] }).click();
     await qcSelect.press("Escape");
     await expect(dialog).toBeVisible();
     await expect(page.locator('[data-slot="combobox-content"]')).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath("create-group-dialog.png"), fullPage: true });
+    await page.screenshot({
+      path: testInfo.outputPath("create-group-dialog.png"),
+      fullPage: true,
+    });
     await page.getByRole("button", { name: "Tạo nhóm", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: groupName, exact: true }),
@@ -89,11 +130,16 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
     ).toBe(404);
     await page.goto("/groups");
     const card = page.getByRole("listitem").filter({ hasText: groupName });
-    await expect(card.getByText("Người tạo:", { exact: false })).toContainText("Owner kiểm thử");
+    await expect(card.getByText("Người tạo:", { exact: false })).toContainText(
+      "Owner kiểm thử",
+    );
     await expect(card.getByText("Tạo ngày", { exact: false })).toBeVisible();
     await expect(card.locator("dl")).toContainText("Thành viên2Annotator1QC1");
     await expect(card).toContainText("QC kiểm thử");
-    await page.screenshot({ path: testInfo.outputPath("groups-directory.png"), fullPage: true });
+    await page.screenshot({
+      path: testInfo.outputPath("groups-directory.png"),
+      fullPage: true,
+    });
     await page.reload();
     await page.getByRole("link", { name: groupName, exact: true }).click();
     await memberPage.goto("/groups");
@@ -106,10 +152,33 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
     await expect(
       memberPage.getByRole("button", { name: "Thêm thành viên", exact: true }),
     ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Thành viên nhóm", exact: true })
+      .click();
+    await expect(page).toHaveURL(groupURL);
+    await expect(
+      page.getByRole("dialog", { name: "Thành viên nhóm", exact: true }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("dialog", { name: "Thành viên nhóm", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Thành viên nhóm", exact: true }),
+    ).toBeFocused();
+    await page
+      .getByRole("button", { name: "Thành viên nhóm", exact: true })
+      .click();
+    await memberPage
+      .getByRole("button", { name: "Thành viên nhóm", exact: true })
+      .click();
     const memberRow = page
       .getByRole("listitem")
       .filter({ hasText: "QC kiểm thử" });
-    await memberRow.getByLabel("Annotator", { exact: true }).uncheck();
+    await memberRow.getByText("Chỉnh vai trò", { exact: true }).click();
+    await memberRow
+      .getByRole("combobox", { name: /^Vai trò/ })
+      .selectOption("qc");
     await memberRow.getByRole("button", { name: "Lưu vai trò" }).click();
     await expect(memberRow.getByRole("status")).toHaveText(
       "Đã cập nhật vai trò.",
@@ -119,15 +188,25 @@ test("owner creates group, assigns roles; outsiders are blocked and leaving revo
       fullPage: true,
     });
     await page.reload();
+    await page
+      .getByRole("button", { name: "Thành viên nhóm", exact: true })
+      .click();
     await expect(
       page
         .getByRole("listitem")
         .filter({ hasText: "QC kiểm thử" })
-        .getByLabel("Annotator", { exact: true }),
-    ).not.toBeChecked();
+        .getByRole("paragraph")
+        .filter({ hasText: /^QC$/ }),
+    ).toBeVisible();
     await memberPage.reload();
     await memberPage
+      .getByRole("button", { name: "Thành viên nhóm", exact: true })
+      .click();
+    await memberPage
       .getByRole("button", { name: "Rời nhóm", exact: true })
+      .click();
+    await memberPage
+      .getByRole("button", { name: "Xác nhận rời nhóm", exact: true })
       .click();
     await expect(memberPage).toHaveURL(/\/groups$/);
     expect(
