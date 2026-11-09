@@ -7,7 +7,7 @@
 - Spacing 4/8px; panel 20–34px; sidebar desktop, header gọn ở màn hình nhỏ; content linh hoạt, không scroll ngang toàn trang.
 - Heading 26–36px; nội dung 12–16px; nhãn phụ 10–11px. Không dùng màu làm dấu hiệu trạng thái duy nhất.
 - Focus 3px; có skip link tới main; control chính tối thiểu 44px. Tôn trọng reduced motion và không chuyển động trang trí.
-- Có loading, error kèm retry và empty state thật. Không có số liệu/project/user giả, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
+- Có loading, error kèm retry và empty state thật. Dashboard tổng quan được người dùng duyệt dùng fixture minh họa có nhãn rõ, tách khỏi dữ liệu thật. Không hiển thị số liệu giả dưới dạng dữ liệu thật, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
 - Matrix sau này chỉ cuộn ngang trong vùng bảng; kiểm tra keyboard/editor với dữ liệu gần thực tế trước triển khai toàn bộ.
 
 Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard, local assets và hydration bằng browser smoke. Chưa cung cấp bộ chuyển dark mode trong foundation.

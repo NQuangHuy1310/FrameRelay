@@ -50,3 +50,10 @@
 4. Quy mô Track/frame/người dùng đồng thời, máy đích để đo prototype; nguồn danh mục lỗi ban đầu và dữ liệu thử nghiệm.
 
 Không tự mặc định các câu trả lời này trong schema/service. M07 đã chốt luồng cốt lõi nhưng chưa hoàn tất toàn bộ contract; prototype độc lập và scaffold không phụ thuộc vẫn có thể tiếp tục. Lời nhắc đã hoãn, không phải câu hỏi đang mở của MVP.
+
+## Dashboard tổng quan minh họa — đã chốt 2026-11-09
+
+- Người dùng yêu cầu bổ sung tổng quan số người, Job, Task và Group bằng Recharts; đã duyệt dữ liệu minh họa để xem trước UI trước khi nối backend.
+- Task trong dashboard là một lượt gửi QC (Submission), bao gồm lượt gửi lại sau sửa; không thêm thực thể Task riêng.
+- Phạm vi bổ sung này thay quyết định hoãn toàn bộ dashboard ở yêu cầu cũ, chỉ áp dụng giao diện tổng quan minh họa. Thống kê năng suất, tỷ lệ lỗi và KPI nâng cao vẫn hoãn.
+- Trạng thái mẫu “Chờ QC”, “Cần sửa”, “Đã QC” chưa xác lập state machine nghiệp vụ. “Đã QC” không đồng nghĩa Job hoàn tất hoặc không lỗi. Dữ liệu thật phải tuân thủ session, membership và đếm user phân biệt; không suy ra quyền global admin từ dashboard.

@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay hiện có foundation Next.js với màn hình tổng quan tĩnh, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay hiện có foundation Next.js với dashboard tổng quan dùng dữ liệu minh họa, Query provider, cấu hình môi trường và Drizzle/PostgreSQL infrastructure. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -15,8 +15,13 @@ src/
       matrix-types.ts           # Kiểu dữ liệu hiển thị
       components/               # AG Grid Community và editor nhiều mã
       prototype/                # Fixture/UI trong bộ nhớ, không nối workflow chính
-    overview/components/
-      overview-page.tsx          # Màn hình tổng quan và các section riêng của nó
+    overview/
+      overview-data.ts          # Fixture và phép tổng hợp số liệu minh họa
+      components/
+        overview-page.tsx       # Server Component heading
+        overview-dashboard.tsx  # Client filter, thẻ thống kê và bảng
+        overview-charts.tsx     # Recharts cho Job/Task
+        overview.css            # Styles riêng dashboard
   shared/
     components/
       layout/app-shell.tsx      # Khung điều hướng dùng chung
@@ -40,26 +45,29 @@ flowchart TD
   Layout --> Shell[shared/components/layout/app-shell.tsx]
   Shell --> Route[app/page.tsx]
   Route --> Overview[features/overview/components/overview-page.tsx]
-  Overview --> UI[shared/components/ui/button.tsx]
+  Overview --> Dashboard[overview/components/overview-dashboard.tsx]
+  Dashboard --> Charts[overview/components/overview-charts.tsx]
+  Dashboard --> Fixture[overview/overview-data.ts]
+  Charts --> Fixture
   DB[shared/server/db/index.ts] --> Env[shared/server/env.ts]
   Env --> Schema[shared/config/env-schema.ts]
   DB --> Tables[shared/server/db/schema.ts]
   DB --> PG[(PostgreSQL)]
 ```
 
-[Root layout](../src/app/layout.tsx) ghép providers và app shell. [Route tổng quan](../src/app/page.tsx) render [OverviewPage](../src/features/overview/components/overview-page.tsx). Màn hình này không gọi database. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+[Root layout](../src/app/layout.tsx) ghép providers và app shell. [Route tổng quan](../src/app/page.tsx) render [OverviewPage](../src/features/overview/components/overview-page.tsx). Màn hình này không gọi database. [Dashboard](../src/features/overview/components/overview-dashboard.tsx) là Client Component lọc Group; thẻ, bảng và [biểu đồ Recharts](../src/features/overview/components/overview-charts.tsx) dùng chung [fixture và phép tổng hợp](../src/features/overview/overview-data.ts). Nhãn minh họa luôn hiển thị. Task trong giao diện tương ứng một lượt gửi QC, kể cả lượt gửi lại. Số người mẫu không trùng giữa các Group; chưa có phép đếm user thật hoặc authorization nghiệp vụ. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
 
 [getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; không kiểm tra cấu hình ở startup của shell tĩnh. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
 
 ## Ranh giới module
 
-Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) import UI shared bằng module cụ thể; không có barrel trộn server/client.
+Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) ghép dashboard từ module cụ thể trong feature; không có barrel trộn server/client.
 
-[DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); styling hiện chưa tách theo feature.
+[DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); dashboard có CSS với tiền tố `overview-` riêng theo feature.
 
 ## Contracts và invariants đang thực thi
 
-- Route `/` là màn hình foundation, không đăng nhập hoặc truy vấn nghiệp vụ. Empty state là nội dung tĩnh, không phải kết quả truy vấn danh sách nhóm.
+- Route `/` là màn hình foundation, không đăng nhập hoặc truy vấn nghiệp vụ. Các số liệu là fixture minh họa, không phải kết quả truy vấn nghiệp vụ. Bộ lọc Group chỉ lọc fixture trong bộ nhớ.
 - Bảng [infrastructure_checks](../src/shared/server/db/schema.ts) có key primary key và created_at mặc định now(). [Migration đầu tiên](../drizzle/0000_minor_vampiro.sql) tạo bảng này; [migration script](../scripts/migrate.mjs) dùng SQL đã quản lý trong Git.
 - Browser không import runtime DB/env. Font được import từ package local trong [layout](../src/app/layout.tsx).
 - Unit tests env không đọc .env hoặc kết nối DB. [Integration test](../tests/integration/database.test.ts) yêu cầu URL database test riêng và từ chối URL trùng database dev.

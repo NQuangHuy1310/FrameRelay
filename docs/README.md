@@ -57,6 +57,7 @@ Kế hoạch MVP sau setup:
 - [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).
 - [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
 - [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
+- [M15 — Dashboard tổng quan minh họa](plans/m15-overview-dashboard.md).
 
 Hồ sơ foundation ban đầu gồm [kế hoạch setup](archive/setup/Development-Setup-Plan.md) và [báo cáo nghiệm thu](archive/setup/setup-report.md); đọc để tra cứu lịch sử, không dùng làm chỉ dẫn lặp lại setup.
 

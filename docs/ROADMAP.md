@@ -153,3 +153,10 @@ Người dùng xác nhận Group → nhiều Job, mỗi Job một Annotator và 
 ## Xác nhận bổ sung — 2026-11-09
 
 Người dùng đã đồng ý range đóng hai đầu (20–40 = 21 frame), hoãn lời nhắc khỏi MVP, quyền thêm thành viên/tạo Job/gán cặp thuộc người tạo nhóm. Không gửi trùng Track/frame đang chờ QC; được gửi phần mới và gửi lại sau sửa. Ghi chú này thay các mục còn mở tương ứng trong cập nhật trước. M07 vẫn còn chi tiết membership/đổi người, phạm vi Track và quyền xem/mức chi tiết log; M08 có thể bắt đầu khảo sát kỹ thuật độc lập.
+
+## Bổ sung theo yêu cầu — M15 Dashboard tổng quan minh họa
+
+Kế hoạch: [M15](plans/m15-overview-dashboard.md). Người dùng đã duyệt dữ liệu minh họa và Task = Submission. M15 không thay thứ tự hoặc mức hoàn thành các module nghiệp vụ M07–M14.
+
+- [x] **T1 — UI (Hoàn tất 2026-11-09):** **WHAT** thẻ số người/Job/Task/Group, lọc Group, Recharts và bảng; **WHERE** `src/features/overview/`, manifest và lockfile; **VERIFY** lint/typecheck/build, unit tổng hợp và browser desktop/mobile.
+- [x] **T2 — Tài liệu (Hoàn tất 2026-11-09):** **WHAT** ghi rõ phạm vi minh họa và nghĩa Task; **WHERE** yêu cầu, quyết định, kiến trúc và hướng dẫn liên quan; **VERIFY** đối chiếu source và kiểm tra links/diff.
