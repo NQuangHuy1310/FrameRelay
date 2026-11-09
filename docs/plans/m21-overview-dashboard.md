@@ -33,3 +33,13 @@ Không sửa schema, migration, auth hoặc SSE. Khi các feature nghiệp vụ 
 - `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (20 tests) và `pnpm build`: đạt.
 - `pnpm test:e2e`: 4 tests desktop/narrow đạt trên dev server riêng cổng 3109 từ source đã merge, gồm dashboard và sidebar; 16 tests auth/prototype bỏ qua theo cấu hình mặc định. Không chạy integration DB vì không đổi hành vi database.
 - `git diff --cached --check`: đạt.
+
+## Sửa route tổng quan sau đăng nhập — 2026-11-09
+
+Route `/` render dashboard minh họa cho cả người đã và chưa đăng nhập; danh sách nhóm giữ tại `/groups` với session guard hiện có. Bỏ nhánh chọn GroupsPage theo session ở trang chủ. E2E auth kiểm tra dashboard khi đã đăng nhập và vẫn mở được trang nhóm.
+
+Bộ lọc Group dùng `Select` tại `src/shared/components/ui/select.tsx` theo yêu cầu; giữ nhãn liên kết với trigger, giá trị có tên nhóm, chiều cao chạm 44px và lọc fixture như trước. E2E chọn nhóm bằng chuột/chạm và mở/đóng popup bằng bàn phím, kiểm tra trả focus về trigger.
+
+Overview dùng `PageHeader` và `PageLayout` chung như các màn hình nghiệp vụ; bỏ heading/eyebrow riêng để đồng bộ kiểu chữ và khoảng cách.
+
+Kiểm chứng bản sửa: lint/typecheck, 20 unit tests và production build đạt. E2E có `AUTH_E2E=1`, DB test cổng 5433 và `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3109`, chạy `auth.spec.ts`/`foundation.spec.ts` với `--grep 'signed-in overview|shell' --workers=1`: 6 tests đạt trên desktop/narrow, gồm route khi đã đăng nhập và bộ lọc Select. Server test dùng build hiện tại, tách khỏi dev server cổng 3000. Lượt E2E toàn bộ chạy song song trước đó có lỗi đăng ký và timeout ở các hành trình auth; chưa nghiệm thu lại toàn bộ suite, kết quả 6 tests chỉ xác nhận phạm vi sửa này.

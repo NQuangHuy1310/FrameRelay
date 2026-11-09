@@ -80,3 +80,24 @@ test("two accounts retain independent sessions; validation, login and logout", a
     await pool.end();
   }
 });
+
+
+test("signed-in overview shows dashboard and keeps groups accessible", async ({ page }) => {
+  const email = `e2e-${crypto.randomUUID()}@example.test`;
+  const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  try {
+    await register(page, email, crypto.randomUUID());
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Tổng quan không gian làm việc" }),
+    ).toBeVisible();
+    await expect(page.getByRole("note")).toContainText("Dữ liệu minh họa");
+    await page.goto("/groups");
+    await expect(
+      page.getByRole("heading", { name: "Nhóm của bạn", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await pool.query("DELETE FROM auth_users WHERE email = $1", [email]);
+    await pool.end();
+  }
+});

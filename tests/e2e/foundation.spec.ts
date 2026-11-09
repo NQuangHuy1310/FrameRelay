@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-test("shell works with local assets, keyboard and narrow layouts", async ({ page, baseURL }) => {
+test("shell works with local assets, keyboard and narrow layouts", async ({ page, baseURL, isMobile }) => {
   const errors: string[] = [];
   const external: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -16,12 +16,26 @@ test("shell works with local assets, keyboard and narrow layouts", async ({ page
   await expect(metrics.getByRole("article").nth(0)).toContainText("24");
   await expect(metrics.getByRole("article").nth(2)).toContainText("160");
   await expect(page.locator(".recharts-surface")).toHaveCount(2);
-  await page.getByLabel("Phạm vi nhóm").selectOption("south");
+  const groupFilter = page.getByRole("combobox", { name: "Phạm vi nhóm" });
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Tất cả nhóm");
+  await groupFilter.click();
+  await page.getByRole("option", { name: "Nhóm Miền Nam", exact: true }).click();
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Nhóm Miền Nam");
   await expect(page.getByRole("status")).toHaveText("Đang xem: Nhóm Miền Nam");
   await expect(metrics.getByRole("article").nth(0)).toContainText("6");
   await expect(metrics.getByRole("article").nth(2)).toContainText("45");
   await expect(page.getByRole("rowheader")).toHaveText(["Nhóm Miền Nam"]);
-  await page.getByLabel("Phạm vi nhóm").selectOption("all");
+  if (!isMobile) {
+    await groupFilter.focus();
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(groupFilter).toBeFocused();
+  }
+  await groupFilter.click();
+  await page.getByRole("option", { name: "Tất cả nhóm", exact: true }).click();
+  await expect(groupFilter.locator('[data-slot="select-value"]')).toHaveText("Tất cả nhóm");
   await expect(page.getByRole("rowheader")).toHaveCount(4);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });

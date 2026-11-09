@@ -16,7 +16,7 @@ Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard,
 
 - [PageLayout](../../src/shared/components/templates/page-layout.tsx) nhận header/children và className để giới hạn chiều rộng theo màn hình, giữ khoảng cách dọc 24px. Không tạo thêm main hoặc quản lý bố cục cột của feature.
 - [PageHeader](../../src/shared/components/molecules/page-header.tsx) render một h1 24px, hỗ trợ mô tả và slots navigation/metadata/actions. Tiêu đề dài được xuống dòng; actions chuyển hàng trên màn hình nhỏ. Không dùng nhãn viết hoa lặp hoặc đưa thông tin transport/lưu trữ vào tiêu đề sản phẩm.
-- Header của Inbox/Notifications nằm ngoài panel; query/loading/error của nội dung vẫn do feature quản lý. Account dùng cùng header, giữ giới hạn chiều rộng và mục đóng/mở. Overview và đăng nhập giữ cách trình bày riêng.
+- Header của Inbox/Notifications nằm ngoài panel; query/loading/error của nội dung vẫn do feature quản lý. Account dùng cùng header, giữ giới hạn chiều rộng và mục đóng/mở. Overview dùng cùng PageHeader/PageLayout; đăng nhập giữ cách trình bày riêng.
 - Typography header dùng selector riêng `.page-header h1`, không cần ghi đè important. Shared nhận nội dung qua props, không suy ra từ pathname hoặc chứa quyền/session.
 
 ## Loading trang và vùng nội dung

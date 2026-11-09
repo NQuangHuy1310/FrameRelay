@@ -60,11 +60,11 @@ flowchart TD
   Nav --> Auth[auth/session]
   Layout --> Shell[shared AppShell với account slot]
   Shell --> Route[app/page]
-  Route --> Auth
-  Route --> Overview[Dashboard minh họa vô danh]
+  Route --> Overview[Dashboard minh họa]
   Overview --> Dashboard[Dashboard và biểu đồ Recharts]
   Dashboard --> Fixture[Fixture tổng quan]
-  Route --> Groups[UI nhóm khi có session]
+  GroupsRoute[app/groups/page] --> Auth
+  GroupsRoute --> Groups[UI nhóm khi có session]
   Groups --> API[app/api groups/jobs]
   API --> Services[Feature services và quyền]
   Inbox[Inbox/notifications UI] --> ReadAPI[app/api submissions/notifications]
@@ -74,7 +74,7 @@ flowchart TD
   DB --> PG[(PostgreSQL)]
 ```
 
-[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền slot điều hướng theo session từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. AppShell ghép các primitive từ `ui/sidebar.tsx` qua SidebarProvider: sidebar cố định trên desktop, mở dạng Sheet trên màn hình nhỏ; header nằm ngoài vùng cuộn `.workspace-content` chứa main và footer. AppShell vẫn là Server Component, nhận nội dung và account qua slots. Slot account chứa menu theo session và khối tài khoản ở cuối sidebar. Session navigation tạo mảng liên kết; [SidebarNavigation](../src/shared/components/molecules/sidebar-navigation.tsx) render bằng `map`, đánh dấu route active và đóng Sheet khi chọn liên kết trên mobile. [SidebarSkeleton](../src/shared/components/layout/sidebar-skeleton.tsx) thay nội dung khi session đang tải. Topbar chỉ chứa nút bật/tắt sidebar. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) dùng dữ liệu minh họa khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền slot điều hướng theo session từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. AppShell ghép các primitive từ `ui/sidebar.tsx` qua SidebarProvider: sidebar cố định trên desktop, mở dạng Sheet trên màn hình nhỏ; header nằm ngoài vùng cuộn `.workspace-content` chứa main và footer. AppShell vẫn là Server Component, nhận nội dung và account qua slots. Slot account chứa menu theo session và khối tài khoản ở cuối sidebar. Session navigation tạo mảng liên kết; [SidebarNavigation](../src/shared/components/molecules/sidebar-navigation.tsx) render bằng `map`, đánh dấu route active và đóng Sheet khi chọn liên kết trên mobile. [SidebarSkeleton](../src/shared/components/layout/sidebar-skeleton.tsx) thay nội dung khi session đang tải. Topbar chỉ chứa nút bật/tắt sidebar. [Route tổng quan](../src/app/page.tsx) render [OverviewPage](../src/features/overview/components/overview-page.tsx) dùng dữ liệu minh họa cho cả người đã và chưa đăng nhập. Danh sách nhóm nằm ở `/groups`, được bảo vệ bằng session. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
 
 [Dashboard](../src/features/overview/components/overview-dashboard.tsx) lọc Group trong bộ nhớ; thẻ, bảng và biểu đồ Recharts dùng chung [fixture và phép tổng hợp](../src/features/overview/overview-data.ts). Nhãn minh họa luôn hiển thị; Task là một lượt gửi QC, kể cả lượt gửi lại. Dashboard chưa đếm dữ liệu thật hoặc áp dụng authorization nghiệp vụ. Styles riêng dùng tiền tố `overview-`.
 
@@ -84,7 +84,7 @@ flowchart TD
 
 [PageLayout](../src/shared/components/templates/page-layout.tsx) nhận header và children, chuẩn hóa khoảng cách nội dung mà không tạo main lồng nhau. [PageHeader](../src/shared/components/molecules/page-header.tsx) có title và các slot description/navigation/metadata/actions; tiêu đề nghiệp vụ 24px có selector riêng trong global stylesheet. Cả hai không khai báo use client, không đọc session hay dữ liệu nghiệp vụ; khi import từ feature client, chúng thuộc cây client của feature đó.
 
-Các màn hình Groups, Group, Job, Submission, Inbox, Notifications và Account dùng cấu trúc này. Feature tiếp tục sở hữu query, nội dung và quyền hiển thị; Inbox/Notifications đặt header ngoài panel. Account giữ giới hạn chiều rộng và hai mục đóng/mở. Overview và đăng nhập giữ bố cục riêng. [PageLoading](../src/shared/components/templates/page-loading.tsx) dùng PageLayout cho biến thể workspace và skeleton tiêu đề gọn. Routes và AppShell không thay đổi trách nhiệm.
+Các màn hình Overview, Groups, Group, Job, Submission, Inbox, Notifications và Account dùng cấu trúc này. Feature tiếp tục sở hữu query, nội dung và quyền hiển thị; Inbox/Notifications đặt header ngoài panel. Account giữ giới hạn chiều rộng và hai mục đóng/mở. Đăng nhập giữ bố cục riêng. [PageLoading](../src/shared/components/templates/page-loading.tsx) dùng PageLayout cho biến thể workspace và skeleton tiêu đề gọn. Routes và AppShell không thay đổi trách nhiệm.
 
 ## Ranh giới module
 
@@ -94,7 +94,7 @@ Chiều phụ thuộc là app → features → shared; app cũng có thể dùng
 
 ## Contracts và invariants đang thực thi
 
-- Route `/` chọn nội dung theo session. `/groups`, `/groups/[groupId]` và `/account` kiểm tra session server; services/API kiểm tra lại session và membership. Empty/loading/error nhóm dùng kết quả HTTP thật qua TanStack Query.
+- Route `/` luôn hiển thị dashboard minh họa. `/groups`, `/groups/[groupId]` và `/account` kiểm tra session server; services/API kiểm tra lại session và membership. Empty/loading/error nhóm dùng kết quả HTTP thật qua TanStack Query.
 - Bảng [infrastructure_checks](../src/shared/server/db/schema.ts) có key primary key và created_at mặc định now(). [Migration đầu tiên](../drizzle/0000_minor_vampiro.sql) tạo bảng này; [migration script](../scripts/migrate.mjs) dùng SQL đã quản lý trong Git.
 - Browser không import runtime DB/env. Font được import từ package local trong [layout](../src/app/layout.tsx).
 - Unit tests env không đọc .env hoặc kết nối DB. [Integration test](../tests/integration/database.test.ts) yêu cầu URL database test riêng và từ chối URL trùng database dev.
