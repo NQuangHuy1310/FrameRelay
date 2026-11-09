@@ -34,9 +34,10 @@ src/
     components/
       layout/app-shell.tsx      # Khung điều hướng dùng chung
       templates/page-layout.tsx # Bố cục nội dung trang nhận header/children
-      templates/page-loading.tsx # Skeleton trang workspace/form
+      templates/page-loading.tsx # Vùng loading trang không phụ thuộc bố cục
       molecules/page-header.tsx # Tiêu đề, mô tả, điều hướng và actions trung lập domain
       molecules/content-loading.tsx # Loading vùng nội dung, không phụ thuộc query
+      atoms/loading-mark.tsx    # Biểu tượng tải màu dùng CSS, hỗ trợ reduced motion
       molecules/multi-select.tsx # UI chọn nhiều giá trị qua props, không gọi API
       ui/                       # Bộ component shadcn base-nova (Base UI)
     hooks/                      # Hook viewport, code highlighting và tương tác multi-select
@@ -85,7 +86,7 @@ flowchart TD
 
 [PageLayout](../src/shared/components/templates/page-layout.tsx) nhận header và children, chuẩn hóa khoảng cách nội dung mà không tạo main lồng nhau. [PageHeader](../src/shared/components/molecules/page-header.tsx) có title và các slot description/metadata/actions; tiêu đề nghiệp vụ 24px có selector riêng trong global stylesheet. Cả hai không khai báo use client, không đọc session hay dữ liệu nghiệp vụ; khi import từ feature client, chúng thuộc cây client của feature đó.
 
-Các màn hình Overview, Groups, Group, Job, Submission, Inbox, Notifications và Account dùng cấu trúc này. Feature tiếp tục sở hữu query, nội dung và quyền hiển thị; Inbox/Notifications đặt header ngoài panel. Account giữ giới hạn chiều rộng và hai mục đóng/mở. Đăng nhập giữ bố cục riêng. [PageLoading](../src/shared/components/templates/page-loading.tsx) dùng PageLayout cho biến thể workspace và skeleton tiêu đề gọn. Routes và AppShell không thay đổi trách nhiệm.
+Các màn hình Overview, Groups, Group, Job, Submission, Inbox, Notifications và Account dùng cấu trúc này. Feature tiếp tục sở hữu query, nội dung và quyền hiển thị; Inbox/Notifications đặt header ngoài panel. Account giữ giới hạn chiều rộng và hai mục đóng/mở. Đăng nhập giữ bố cục riêng. [PageLoading](../src/shared/components/templates/page-loading.tsx) bố trí vùng tải trung tâm, dùng cùng [ContentLoading](../src/shared/components/molecules/content-loading.tsx) và [LoadingMark](../src/shared/components/atoms/loading-mark.tsx) với fallback điều hướng; không mô phỏng bố cục từng trang. Routes và AppShell không thay đổi trách nhiệm.
 
 ## Ranh giới module
 

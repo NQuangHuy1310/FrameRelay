@@ -60,6 +60,7 @@ Kế hoạch MVP sau setup:
 - [M12 — Matrix thật, feedback và cập nhật đã sửa](plans/m12-qc-feedback.md).
 - [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
 - [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
+- [M24 — Loading dùng chung](plans/m24-shared-loading.md).
 - [M22 — Group → Task → Job và form thành viên](plans/m22-task-job-workflow.md).
 - [M21 — Dashboard tổng quan minh họa](plans/m21-overview-dashboard.md).
 - [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).

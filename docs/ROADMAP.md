@@ -226,3 +226,10 @@ Kế hoạch: [M21](plans/m21-overview-dashboard.md). Người dùng đã duyệ
 
 - [x] **T1:** **WHAT** Chuyển quản lý thành viên sang dialog và bổ sung Job theo quyền; **WHERE** groups UI, GET nhóm và jobs read contract; **VERIFY** mở/đóng giữ URL, thêm người, đổi role trước assignment và danh sách Job đúng scope.
 - [x] **T2:** **WHAT** Xác minh khoá loại/rời nhóm sau assignment; **WHERE** membership service, integration và E2E; **VERIFY** Job thật chặn owner xoá và thành viên tự rời, desktop/narrow và checks dự án.
+
+## M24 — Loading dùng chung
+
+[Kế hoạch M24](plans/m24-shared-loading.md), hoàn tất 2026-11-09 theo yêu cầu giao diện loading; giới hạn kiểm chứng ghi trong kế hoạch.
+
+- [x] **T1:** **WHAT** Thay skeleton bố cục cố định bằng biểu tượng tải màu tái sử dụng; **WHERE** shared atoms/molecules/templates và fallback điều hướng; **VERIFY** nhãn trạng thái, hideLabel, reduced motion và hiển thị desktop/mobile.
+- [x] **T2:** **WHAT** Kiểm tra hồi quy và đồng bộ tài liệu; **WHERE** pnpm checks, design system và architecture; **VERIFY** static checks, unit, build và E2E nguồn hiện tại.

@@ -6,7 +6,7 @@
 - Font Be Vietnam Pro 400/600 có Latin và Vietnamese, đóng gói qua `@fontsource`; icon Lucide SVG local.
 - Spacing 4/8px; panel 20–34px; sidebar desktop, header gọn ở màn hình nhỏ; content linh hoạt, không scroll ngang toàn trang.
 - Heading trang nghiệp vụ 24px; heading giới thiệu 26–36px; nội dung 12–16px; nhãn phụ 10–11px. Không dùng màu làm dấu hiệu trạng thái duy nhất.
-- Focus 3px; có skip link tới main; control chính tối thiểu 44px. Tôn trọng reduced motion và không chuyển động trang trí.
+- Focus 3px; có skip link tới main; control chính tối thiểu 44px. Tôn trọng reduced motion; chuyển động chỉ dùng cho phản hồi trạng thái và tương tác.
 - Có loading, error kèm retry và empty state thật. Dashboard tổng quan được người dùng duyệt dùng fixture minh họa có nhãn rõ, tách khỏi dữ liệu thật. Không hiển thị số liệu giả dưới dạng dữ liệu thật, nút chức năng chưa triển khai hoặc nhãn realtime khi chưa kết nối.
 - Matrix sau này chỉ cuộn ngang trong vùng bảng; kiểm tra keyboard/editor với dữ liệu gần thực tế trước triển khai toàn bộ.
 
@@ -23,10 +23,10 @@ Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard,
 
 ## Loading trang và vùng nội dung
 
-- [PageLoading](../../src/shared/components/templates/page-loading.tsx) là fallback dùng chung cho route và trang chi tiết đang lấy dữ liệu. Biến thể `workspace` dùng PageLayout với skeleton tiêu đề gọn và hai panel; biến thể `form` dành cho cài đặt mật khẩu, theo chiều rộng form thật.
-- [ContentLoading](../../src/shared/components/molecules/content-loading.tsx) thay phần danh sách đang tải trong panel, giữ tiêu đề, bộ lọc và form đã sẵn sàng. Feature truyền nhãn tiếng Việt theo dữ liệu đang lấy; query/error/empty state vẫn do feature quản lý.
-- Trang hồ sơ dùng `hideLabel` để ẩn dòng chữ loading và spinner khỏi phần nhìn thấy, giữ thông báo `role="status"` cho trình đọc màn hình. Skeleton giữ nguyên.
-- Ghép `Skeleton` và `Spinner` hiện có, dùng semantic tokens và không hiển thị phần trăm tiến độ giả. Các hình khối được ẩn khỏi trình đọc màn hình; mỗi vùng tải có một thông báo `role="status"`. Quy tắc reduced motion toàn cục tắt animation khi người dùng yêu cầu.
+- [PageLoading](../../src/shared/components/templates/page-loading.tsx) là fallback dùng chung cho route và trang chi tiết đang lấy dữ liệu. Chỉ bố trí vùng tải ở giữa nội dung với chiều cao theo viewport; không dựng tiêu đề, panel hay form giả cho mọi trang.
+- [ContentLoading](../../src/shared/components/molecules/content-loading.tsx) ghép [LoadingMark](../../src/shared/components/atoms/loading-mark.tsx) và nhãn trạng thái. Dùng lại trong panel, với `compact` cho vùng nhỏ như fallback điều hướng. Feature truyền nhãn tiếng Việt; tiêu đề/bộ lọc đã sẵn sàng vẫn hiển thị, query/error/empty state do feature quản lý.
+- LoadingMark dùng icon Layers3 đồng bộ thương hiệu, vòng gradient xanh mint–xanh dương–tím và nền sáng nhẹ (104px mặc định, 72px compact); màu nhấn nằm trong stylesheet toàn cục, giới hạn bằng tiền tố `loading-mark`. Chỉ vòng ngoài xoay bằng transform; không dùng phần trăm tiến độ giả, không thêm dependency hoặc JavaScript điều khiển animation.
+- `hideLabel` ẩn nhãn nhìn thấy trên hồ sơ, vẫn giữ biểu tượng và một thông báo `role="status"` cho trình đọc màn hình. Biểu tượng trang trí có `aria-hidden`; reduced motion tắt animation và giữ dấu hiệu tải tĩnh.
 
 ## QC Matrix — quy tắc đã kiểm tra kỹ thuật
 
