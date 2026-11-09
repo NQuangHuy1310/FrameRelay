@@ -21,7 +21,7 @@
 1. Cho phép **Annotation và QC làm việc song song**, không cần chờ hoàn thành toàn bộ video/task.
 2. Gửi **thông báo realtime hai chiều** khi có phần công việc sẵn sàng kiểm tra hoặc khi QC đã phản hồi.
 3. Quản lý **QC Matrix trực tiếp trong app**, thay thế thao tác ghi lỗi trên Excel.
-4. Xây dựng dữ liệu có cấu trúc để **có thể bổ sung thống kê sau**, nhưng chưa làm dashboard thống kê ở MVP.
+4. Xây dựng dữ liệu có cấu trúc để **có thể bổ sung thống kê sau**, dashboard tổng quan minh họa được bổ sung theo yêu cầu ngày 2026-11-09; KPI nâng cao vẫn hoãn.
 
 ## 2. Phạm vi đã chốt
 
@@ -40,7 +40,7 @@
 | Thông báo                  | Realtime khi Annotator gửi công việc hoặc QC gửi phản hồi                      |
 | Nhóm                       | Quyền theo nhóm: người tạo nhóm, Annotator, QC; membership được owner quản lý theo email, được kiêm role |
 | Quản lý version Annotation | **Không thuộc phạm vi MVP**                                                    |
-| Thống kê                   | Để giai đoạn sau                                                               |
+| Thống kê                   | Tổng quan minh họa bằng Recharts; KPI nâng cao để giai đoạn sau                                                               |
 
 
 ## 3. Người dùng và quyền hạn
@@ -190,6 +190,10 @@ Thao tác đánh dấu vùng không lỗi phải chủ động, hiển thị ph�
 ## 8. Gửi chủ động; hoãn cấu hình nhắc
 
 Người dùng xác nhận ngày 2026-11-09: MVP chỉ cần nút gửi chủ động. Hoãn lời nhắc theo ngưỡng Object/frame và cấu hình Group defaults/Project hoặc Job override. Không tạo UI/schema lời nhắc để phục vụ phạm vi hiện tại; OR/AND và cách đếm frame cho lời nhắc sẽ được bàn khi có nhu cầu sau MVP.
+
+## Bổ sung tổng quan — 2026-11-09
+
+Người dùng duyệt UI dashboard với dữ liệu minh họa có nhãn rõ: số người, Job, Task, Group; bộ lọc Group, biểu đồ Job theo Group, phân bố trạng thái Task và bảng đối chiếu. **Task là lượt gửi QC (Submission), kể cả lượt gửi lại sau sửa**. Không thêm tầng Task riêng. Phạm vi này chưa bao gồm backend thống kê hoặc KPI năng suất; xem [quyết định](../decisions.md#dashboard-tổng-quan-minh-họa--đã-chốt-2026-11-09).
 
 ## 9. Các màn hình chính đề xuất cho MVP
 

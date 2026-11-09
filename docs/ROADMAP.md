@@ -203,3 +203,10 @@ Kết quả M15: đủ 64 module UI có file trong registry `base-nova`, helpers
 
   - [x] **T1 (2026-11-09):** **WHAT** Khai báo ba custom roles và smoke bàn giao; **WHERE** `.codex/agents/`, `docs/agents/README.md`; **VERIFY** parse TOML và nhận kết quả native sub-agent; phân biệt tự động phát hiện role với truyền instructions trực tiếp.
   - [ ] **T2:** **WHAT** Cài hai skills Better Auth/Postgres còn thiếu theo nguồn chính thức; **WHERE** `.agents/skills/`, `docs/agents/skills.md`; **VERIFY** revision, frontmatter, references và smoke đọc rules. Hiện bị gateway mạng chặn tải GitHub.
+
+## Bổ sung theo yêu cầu — M21 Dashboard tổng quan minh họa
+
+Kế hoạch: [M21](plans/m21-overview-dashboard.md). Người dùng đã duyệt dữ liệu minh họa và Task = Submission. M21 không thay thứ tự hoặc mức hoàn thành các module nghiệp vụ M07–M14.
+
+- [x] **T1 — UI (Hoàn tất 2026-11-09):** **WHAT** thẻ số người/Job/Task/Group, lọc Group, Recharts và bảng; **WHERE** `src/features/overview/`, manifest và lockfile; **VERIFY** lint/typecheck/build, unit tổng hợp và browser desktop/mobile.
+- [x] **T2 — Tài liệu (Hoàn tất 2026-11-09):** **WHAT** ghi rõ phạm vi minh họa và nghĩa Task; **WHERE** yêu cầu, quyết định, kiến trúc và hướng dẫn liên quan; **VERIFY** đối chiếu source và kiểm tra links/diff.

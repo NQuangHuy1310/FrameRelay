@@ -23,8 +23,13 @@ src/
       matrix-types.ts           # Kiểu dữ liệu hiển thị
       components/               # AG Grid Community và editor nhiều mã
       prototype/                # Fixture/UI trong bộ nhớ, không nối workflow chính
-    overview/components/
-      overview-page.tsx          # Màn hình tổng quan và các section riêng của nó
+    overview/
+      overview-data.ts          # Fixture và phép tổng hợp số liệu minh họa
+      components/
+        overview-page.tsx       # Server Component heading
+        overview-dashboard.tsx  # Client filter, thẻ thống kê và bảng
+        overview-charts.tsx     # Recharts cho Job/Task
+        overview.css            # Styles riêng dashboard
   shared/
     components/
       layout/app-shell.tsx      # Khung điều hướng dùng chung
@@ -56,7 +61,9 @@ flowchart TD
   Layout --> Shell[shared AppShell với account slot]
   Shell --> Route[app/page]
   Route --> Auth
-  Route --> Overview[Overview vô danh]
+  Route --> Overview[Dashboard minh họa vô danh]
+  Overview --> Dashboard[Dashboard và biểu đồ Recharts]
+  Dashboard --> Fixture[Fixture tổng quan]
   Route --> Groups[UI nhóm khi có session]
   Groups --> API[app/api groups/jobs]
   API --> Services[Feature services và quyền]
@@ -67,7 +74,9 @@ flowchart TD
   DB --> PG[(PostgreSQL)]
 ```
 
-[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền slot điều hướng theo session từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. AppShell ghép các primitive từ `ui/sidebar.tsx` qua SidebarProvider: sidebar cố định trên desktop, mở dạng Sheet trên màn hình nhỏ; header nằm ngoài vùng cuộn `.workspace-content` chứa main và footer. AppShell vẫn là Server Component, nhận nội dung và account qua slots. Slot account chứa menu theo session và khối tài khoản ở cuối sidebar. Session navigation tạo mảng liên kết; [SidebarNavigation](../src/shared/components/molecules/sidebar-navigation.tsx) render bằng `map`, đánh dấu route active và đóng Sheet khi chọn liên kết trên mobile. [SidebarSkeleton](../src/shared/components/layout/sidebar-skeleton.tsx) thay nội dung khi session đang tải. Topbar chỉ chứa nút bật/tắt sidebar. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) giới thiệu khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+[Root layout](../src/app/layout.tsx) ghép providers và app shell, truyền slot điều hướng theo session từ [session navigation](../src/app/session-navigation.tsx) sau Suspense. Shared shell không import feature. AppShell ghép các primitive từ `ui/sidebar.tsx` qua SidebarProvider: sidebar cố định trên desktop, mở dạng Sheet trên màn hình nhỏ; header nằm ngoài vùng cuộn `.workspace-content` chứa main và footer. AppShell vẫn là Server Component, nhận nội dung và account qua slots. Slot account chứa menu theo session và khối tài khoản ở cuối sidebar. Session navigation tạo mảng liên kết; [SidebarNavigation](../src/shared/components/molecules/sidebar-navigation.tsx) render bằng `map`, đánh dấu route active và đóng Sheet khi chọn liên kết trên mobile. [SidebarSkeleton](../src/shared/components/layout/sidebar-skeleton.tsx) thay nội dung khi session đang tải. Topbar chỉ chứa nút bật/tắt sidebar. [Route tổng quan](../src/app/page.tsx) render danh sách nhóm khi có session, hoặc [OverviewPage](../src/features/overview/components/overview-page.tsx) dùng dữ liệu minh họa khi vô danh. [Query provider](../src/shared/providers/query-provider.tsx) là Client Component, tạo QueryClient theo instance bằng lazy useState; mặc định staleTime 30 giây, retry một lần.
+
+[Dashboard](../src/features/overview/components/overview-dashboard.tsx) lọc Group trong bộ nhớ; thẻ, bảng và biểu đồ Recharts dùng chung [fixture và phép tổng hợp](../src/features/overview/overview-data.ts). Nhãn minh họa luôn hiển thị; Task là một lượt gửi QC, kể cả lượt gửi lại. Dashboard chưa đếm dữ liệu thật hoặc áp dụng authorization nghiệp vụ. Styles riêng dùng tiền tố `overview-`.
 
 [getDatabase](../src/shared/server/db/index.ts) tạo client lazy; pg pool tối đa 10 connections/process, connection timeout 5 giây. [getServerEnv](../src/shared/server/env.ts) parse process.env khi được gọi; được instrumentation gọi trước khi server Node nhận request. [Env schema](../src/shared/config/env-schema.ts) yêu cầu PostgreSQL URL, secret tối thiểu 32 ký tự và auth URL hợp lệ. Module schema thuần không đọc env hay tạo pool.
 
@@ -79,7 +88,7 @@ Các màn hình Groups, Group, Job, Submission, Inbox, Notifications và Account
 
 ## Ranh giới module
 
-Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) import UI shared bằng module cụ thể; không có barrel trộn server/client.
+Chiều phụ thuộc là app → features → shared; app cũng có thể dùng shared. Shared không tham chiếu feature; feature không tham chiếu App Router. [OverviewPage](../src/features/overview/components/overview-page.tsx) ghép dashboard từ module cụ thể trong feature; không có barrel trộn server/client.
 
 [DB client](../src/shared/server/db/index.ts) và [server env](../src/shared/server/env.ts) có server-only guard. [DB schema](../src/shared/server/db/schema.ts) chỉ mô tả bảng, được CLI đọc độc lập. UI dùng class/theme từ [global stylesheet](../src/app/globals.css); auth dùng Tailwind trong các component bọc [AccountSection](../src/features/auth/components/account-section.tsx), [AuthFormLayout](../src/features/auth/components/auth-form-layout.tsx) và `AuthFormActions`; nội dung truyền qua children, không có stylesheet riêng.
 

@@ -75,3 +75,10 @@ Người dùng xác nhận các phương án sau trong phiên triển khai M09 t
 - Seed danh mục lỗi tham khảo trong yêu cầu MVP làm dữ liệu khởi đầu, không hard-code logic theo mã.
 
 Mục tiêu tải realtime đã chốt ở trên; cấu hình máy đo phải được ghi trước phép đo M13. Không coi kết quả prototype Matrix là số đo SSE.
+
+## Dashboard tổng quan minh họa — đã chốt 2026-11-09
+
+- Người dùng yêu cầu bổ sung tổng quan số người, Job, Task và Group bằng Recharts; đã duyệt dữ liệu minh họa để xem trước UI trước khi nối backend.
+- Task trong dashboard là một lượt gửi QC (Submission), bao gồm lượt gửi lại sau sửa; không thêm thực thể Task riêng.
+- Phạm vi bổ sung này thay quyết định hoãn toàn bộ dashboard ở yêu cầu cũ, chỉ áp dụng giao diện tổng quan minh họa. Thống kê năng suất, tỷ lệ lỗi và KPI nâng cao vẫn hoãn.
+- Trạng thái mẫu “Chờ QC”, “Cần sửa”, “Đã QC” chưa xác lập state machine nghiệp vụ. “Đã QC” không đồng nghĩa Job hoàn tất hoặc không lỗi. Dữ liệu thật phải tuân thủ session, membership và đếm user phân biệt; không suy ra quyền global admin từ dashboard.

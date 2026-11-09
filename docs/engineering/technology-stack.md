@@ -227,3 +227,7 @@ Chỉ bổ sung khi xuất hiện nhu cầu nằm ngoài khả năng hoặc ph�
 | v0.1 | 08/11/2026 | Tạo tài liệu stack MVP chạy local bằng Docker; ghi nhận lựa chọn UI, database, authentication, realtime và lưu trữ. |
 
 Các lần cập nhật tiếp theo giữ nguyên tên file, tăng version ở đầu tài liệu và bổ sung lịch sử thay đổi tại đây.
+
+## Bổ sung UI tổng quan — 2026-11-09
+
+Recharts được thêm theo yêu cầu người dùng để hiển thị dashboard minh họa. Phiên bản exact tại [package.json](../../package.json); phạm vi UI và ý nghĩa Task tại [decision log](../decisions.md#dashboard-tổng-quan-minh-họa--đã-chốt-2026-11-09). Không thay stack dữ liệu hoặc transport.
