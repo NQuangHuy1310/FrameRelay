@@ -46,6 +46,8 @@ export const jobs = pgTable(
     frameStart: integer("frame_start").notNull().default(0),
     frameEnd: integer("frame_end").notNull(),
     objectCount: integer("object_count"),
+    qcBatchSize: integer("qc_batch_size").default(1).notNull(),
+    workflowRevision: integer("workflow_revision").default(1).notNull(),
     annotatorMembershipId: uuid("annotator_membership_id").notNull(),
     qcMembershipId: uuid("qc_membership_id").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -68,6 +70,8 @@ export const jobs = pgTable(
       "jobs_distinct_pair",
       sql`${table.annotatorMembershipId} <> ${table.qcMembershipId}`,
     ),
+    check("jobs_batch_size_valid", sql`${table.qcBatchSize} between 1 and 50`),
+    check("jobs_workflow_revision_valid", sql`${table.workflowRevision} > 0`),
     check("jobs_object_count_positive", sql`${table.objectCount} > 0`),
     foreignKey({
       columns: [table.groupId, table.annotatorMembershipId],
@@ -98,11 +102,27 @@ export const tracks = pgTable(
       .references(() => jobs.id),
     trackKey: text("track_key").notNull(),
     className: text("class_name").default("").notNull(),
+    annotationState: text("annotation_state", {
+      enum: ["draft", "done", "submitted"],
+    })
+      .default("draft")
+      .notNull(),
+    revision: integer("revision").default(1).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
   },
   (table) => [
+    check(
+      "tracks_annotation_state_valid",
+      sql`${table.annotationState} in ('draft', 'done', 'submitted')`,
+    ),
+    check("tracks_revision_valid", sql`${table.revision} > 0`),
+    index("tracks_job_state_idx").on(
+      table.jobId,
+      table.annotationState,
+      table.id,
+    ),
     unique("tracks_job_key_unique").on(table.jobId, table.trackKey),
     unique("tracks_job_id_unique").on(table.jobId, table.id),
     index("tracks_job_cursor_idx").on(table.jobId, table.id),

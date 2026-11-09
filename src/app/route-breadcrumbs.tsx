@@ -30,19 +30,35 @@ function GroupBreadcrumbs({ id }: { id: string }) {
 }
 
 function JobBreadcrumbs({ id }: { id: string }) {
-  const { data } = useJob(id);
-  const items: AppBreadcrumbItem[] = [overview, groups];
-  if (data) {
-    items.push(
-      { label: "Nhóm", href: `/groups/${data.job.groupId}` },
-      {
-        label: data.taskName,
-        href: `/groups/${data.job.groupId}?task=${data.job.taskId}`,
-      },
-    );
-  }
-  items.push({ label: data?.job.name ?? "Job" });
-  return <AppBreadcrumbs items={items} />;
+  const query = useJob(id);
+  if (!query.data)
+    return <AppBreadcrumbs items={[overview, groups, { label: "Job" }]} />;
+  return <JobBreadcrumbTrail data={query.data} />;
+}
+
+function JobBreadcrumbTrail({
+  data,
+}: {
+  data: NonNullable<ReturnType<typeof useJob>["data"]>;
+}) {
+  const group = useGroup(data.job.groupId);
+  return (
+    <AppBreadcrumbs
+      items={[
+        overview,
+        groups,
+        {
+          label: group.data?.name ?? "Nhóm",
+          href: `/groups/${data.job.groupId}`,
+        },
+        {
+          label: data.taskName,
+          href: `/groups/${data.job.groupId}?task=${data.job.taskId}`,
+        },
+        { label: data.job.name },
+      ]}
+    />
+  );
 }
 
 function SubmissionBreadcrumbs({ id }: { id: string }) {
@@ -53,7 +69,7 @@ function SubmissionBreadcrumbs({ id }: { id: string }) {
       { label: "Nhóm", href: `/groups/${data.submission.groupId}` },
       {
         label: data.submission.jobName,
-        href: `/jobs/${data.submission.jobId}`,
+        href: `/groups/${data.submission.groupId}/jobs/${data.submission.jobId}`,
       },
     );
   }
@@ -64,11 +80,11 @@ function SubmissionBreadcrumbs({ id }: { id: string }) {
 export function RouteBreadcrumbs() {
   const pathname = usePathname();
   const params = useParams();
-  if (typeof params.groupId === "string") {
-    return <GroupBreadcrumbs id={params.groupId} />;
-  }
   if (typeof params.jobId === "string") {
     return <JobBreadcrumbs id={params.jobId} />;
+  }
+  if (typeof params.groupId === "string") {
+    return <GroupBreadcrumbs id={params.groupId} />;
   }
   if (typeof params.submissionId === "string") {
     return <SubmissionBreadcrumbs id={params.submissionId} />;

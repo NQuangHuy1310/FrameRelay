@@ -270,3 +270,15 @@ Thứ tự triển khai và trạng thái từng mốc được quản lý tại
 ---
 
 **Nguyên tắc sản phẩm:** FrameRelay phải giúp hai bên biết **“phần nào đã làm, phần nào có thể QC, phần nào đang có lỗi, phần nào đã sửa”** với ít thao tác nhất — **không biến thành một công cụ Annotation thứ hai**.
+
+
+## Bổ sung hoàn thành ID và ngưỡng gửi — đã xác nhận 2026-11-09
+
+Theo yêu cầu bổ sung, Annotator được gán đánh dấu Done toàn bộ một ID; các ID đã Done chưa gửi được gom theo ngưỡng riêng từng Job. Owner cấu hình số ID, mặc định 1; Annotator có nút gửi sớm khi còn ít hơn ngưỡng. QC chỉ được ghi lỗi trên ID đã hoàn thành và gửi tới mình. Người không thuộc cặp chỉ xem theo quyền Job, không thao tác kết quả.
+
+Annotator báo đã sửa từng frame có lỗi, giữ mã lỗi QC cũ; QC xác nhận lại. Done, thay đổi kết quả, báo sửa/xác nhận và thay ngưỡng có log người/thời gian/trước–sau. Bổ sung này mở lại ngưỡng theo số ID; ngưỡng frame, OR/AND, kế thừa cấu hình và công cụ chỉnh Annotation vẫn ngoài phạm vi. Trạng thái chưa QC, không lỗi, còn lỗi, đã sửa chờ QC và QC xác nhận phải phân biệt rõ và giữ sau refresh.
+
+
+### Điều chỉnh bảng Job — 2026-11-09
+
+Theo yêu cầu mới: bỏ cột Class trên Job, ID hiển thị từ 1 đến số lượng object; cuối mỗi hàng là checkbox Hoàn thành cho Annotator và trạng thái chờ gửi/đã gửi QC. Bỏ bộ chọn ID và checkbox hoàn thành dưới bảng. Giữ gửi theo ngưỡng và nút gửi sớm cuối bảng. ID mới mặc định áp dụng toàn bộ frame Job, ID đã có ranges/kết quả được giữ lại; Job legacy không khai báo objectCount vẫn dùng Track thật.

@@ -94,6 +94,14 @@ test("shell scrolls content while header and sidebar stay in place", async ({
   await page.locator("main").evaluate((element) => {
     element.style.minHeight = "1800px";
   });
+  const footer = page.locator(".workspace > footer");
+  await expect(footer).toBeInViewport();
+  const footerBefore = await footer.boundingBox();
+  expect(
+    Math.abs(
+      footerBefore!.y + footerBefore!.height - page.viewportSize()!.height,
+    ),
+  ).toBeLessThanOrEqual(1);
   const headerBefore = await header.boundingBox();
   expect(headerBefore!.height).toBeLessThanOrEqual(60);
   const breadcrumb = header.getByRole("navigation", {
@@ -115,6 +123,7 @@ test("shell scrolls content while header and sidebar stay in place", async ({
     .poll(() => content.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(0);
   expect(await header.boundingBox()).toEqual(headerBefore);
+  expect(await footer.boundingBox()).toEqual(footerBefore);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   if (isMobile) {
     await trigger.click();

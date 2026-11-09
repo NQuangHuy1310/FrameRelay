@@ -99,3 +99,26 @@ Người dùng yêu cầu người đã là Annotator không được chọn là
 ## Form tạo Job nhập số lượng — 2026-11-09
 
 Theo yêu cầu người dùng, bỏ hai ô frame đầu/cuối, thay bằng số lượng object và số lượng frames; thêm placeholder và chuyển native select sang shared Select. Triển khai giữ quy ước frame bắt đầu 0: N frames ứng với 0…N−1. Lưu số lượng object khai báo riêng, không suy diễn thành các Track/ranges tồn tại. Job cũ chưa có số lượng giữ null.
+
+
+## Gỡ giao diện Job cũ và đưa đường dẫn vào Group — 2026-11-09
+
+Người dùng yêu cầu mở Job trong ngữ cảnh Groups và loại bỏ toàn bộ giao diện cũ của `/jobs/[id]` để chuẩn bị giao diện mới. Đường dẫn chính chuyển thành `/groups/[groupId]/jobs/[jobId]`; URL cũ chuyển tiếp, giữ dữ liệu và API. Tạm thời trang Job chỉ có khung ứng dụng/breadcrumb, chưa có form gửi QC, lịch sử hoặc quản lý Track. Giao diện thay thế cần yêu cầu tiếp theo của người dùng.
+
+## Ma trận thông tin Job — 2026-11-09
+
+Người dùng yêu cầu thay trang trống bằng bảng theo ảnh, có ID, Class và các cột frame tính từ số lượng nhập khi tạo Job. Hiển thị 12 mã S/K/Z/H/J/T/D/F/M/P/A/O theo mô tả người dùng; trước mắt danh mục hard-code, chuyển sang database ở bước sau. Thay lựa chọn dùng catalog DB cho chú giải của màn hình này; không thay dữ liệu catalog đang lưu hoặc API cũ. UI chỉ đọc Track/ranges thật, phân biệt chưa QC với không lỗi; không tự tạo Track từ số lượng object.
+
+
+## Hoàn thành ID, ngưỡng gửi QC và sửa lỗi theo phân công — đã chốt 2026-11-09
+
+Theo yêu cầu và phản hồi người dùng, Annotator được gán đánh dấu Done toàn bộ một ID. Các ID Done được gom; đạt ngưỡng theo Job mới gửi sang QC. Owner đặt ngưỡng, mặc định 1 ID; Annotator có nút gửi sớm phần chưa đủ ngưỡng. Bổ sung này thay quyết định hoãn toàn bộ ngưỡng cho phạm vi số ID; không thêm ngưỡng frame, OR/AND hoặc kế thừa cấu hình.
+
+QC được gán chỉ ghi lỗi trên ID Done đã gửi. Annotator báo đã sửa từng ô, giữ nguyên mã lỗi; QC xác nhận lại. Người không thuộc cặp không có action ghi kết quả; owner vẫn quản lý ngưỡng đã được xác nhận. Mỗi thao tác thay đổi trạng thái/kết quả có log người/thời gian/trước–sau lưu cùng transaction. Không suy quyền thao tác từ role ở Job khác.
+
+Danh mục lỗi của màn hình chuyển từ nháp hard-code sang catalog DB để lưu kết quả với FK. Giữ 12 mã hiện tại, seed bổ sung O cho nhóm cũ và mới; không dùng mã cụ thể làm điều kiện phân quyền hoặc workflow.
+
+
+## 2026-11-09 — ID theo objectCount và check cuối hàng
+
+Theo yêu cầu mới, bảng Job bỏ Class, dùng dãy ID 1…objectCount, checkbox Hoàn thành ghim bên phải mỗi hàng; gửi các ID đã xong bằng workflow ngưỡng/gửi sớm hiện hữu. Quyết định này thay phần M26/M28 không tạo ID từ objectCount và checkbox/footer Select. ID mới mặc định toàn bộ frame Job, ID/ranges/kết quả đã có giữ nguyên; Job cũ thiếu objectCount vẫn dùng Track thật. Khởi tạo lười theo trang hữu hạn trong transaction đã kiểm tra quyền, không tạo toàn bộ số lượng lớn khi tạo Job.

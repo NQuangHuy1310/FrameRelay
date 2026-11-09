@@ -24,7 +24,7 @@ Auth/groups sở hữu schema/service riêng; shared chỉ chứa hạ tầng. S
 
 Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migrate lặp lại. Các file DB tests chạy tuần tự tránh tranh migrate. Cách chạy unit/integration/E2E tại [testing](testing.md); không đưa network hoặc credentials thật vào unit tests.
 
-Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Revision ô, feedback/kiểm tra lại và SSE chưa triển khai; transport không sở hữu quy tắc nghiệp vụ.
+Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Ô Job có revision, báo sửa/xác nhận trực tiếp trên lượt pending; full feedback/resubmission và SSE chưa triển khai; transport không sở hữu quy tắc nghiệp vụ.
 
 ## Task, Job và Track
 
@@ -41,3 +41,12 @@ Inbox/sent/Job history phân trang, chỉ xuất DTO cần thiết. Seek cursor 
 GET adapters đọc request headers trước error boundary để framework tự xử lý request-time/prerender; boundary nghiệp vụ chỉ làm sạch lỗi ứng dụng. Không import Next navigation vào domain helpers hoặc Node DB tests.
 
 Task list chỉ trả Task có Job được gán cho actor, trừ owner xem toàn bộ. Composite FK group/task của Job bảo vệ cả ghi trực tiếp DB. Batch thêm thành viên tại `/api/groups/[groupId]/members/batch` nhận `annotatorEmails`/`qcEmails`, khóa Group, xác minh owner và ghi nguyên tử; trùng membership hoặc thiếu tài khoản làm cả request thất bại.
+
+
+## Hoàn thành ID và QC trên Job
+
+Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán đổi Track draft → done, đủ ngưỡng hoặc gửi sớm thì workflow tạo submission đầy đủ ranges thật và đổi Track sang submitted; khóa Job ngăn gửi trùng giữa các tab. Done lặp không tạo thêm log, gửi sớm dùng idempotency key. Không đánh dấu dữ liệu cũ hoàn thành tự động.
+
+Writer QC kiểm tra lại assignment, trạng thái ID đã gửi, lượt pending, frame trong ranges và catalog DB. QC ghi review/mã lỗi; Annotator chỉ báo fixed cho ô có lỗi; QC xác nhận verified. Mã lỗi được giữ khi fix/verify, revision cũ khác trạng thái trả 409. Domain writes và log commit/rollback cùng nhau; gửi QC ghi thêm notification hiện có. Chưa triển khai Send feedback hoặc liên kết resubmission.
+
+API lịch sử theo Job xác minh quyền, cursor cùng scope, giới hạn tối đa 50 entries; timestamp/UUID seek lấy từ PostgreSQL gốc. Owner chỉ xem kết quả nếu không thuộc cặp, vẫn có quyền cấu hình ngưỡng riêng.

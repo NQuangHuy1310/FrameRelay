@@ -105,7 +105,17 @@ test("submission retry, pending overlap and concurrent writes are atomic", async
         idempotencyKey: crypto.randomUUID(),
         items: [{ trackId: f.track.id, ranges: [{ start: 30, end: 50 }] }],
       }),
-      { status: 409 },
+      {
+        status: 409,
+        code: "PENDING_OVERLAP",
+        details: {
+          submissionId: first.id,
+          trackId: f.track.id,
+          trackKey: f.track.trackKey,
+          startFrame: 30,
+          endFrame: 40,
+        },
+      },
     );
     await createSubmission(f.owner.headers, f.job.id, {
       idempotencyKey: crypto.randomUUID(),

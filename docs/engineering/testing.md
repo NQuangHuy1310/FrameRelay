@@ -2,7 +2,7 @@
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`: static checks và production output.
 - `pnpm test`: Vitest kiểm tra boundary môi trường (URL PostgreSQL và secret), không chạy integration ngầm.
-- `pnpm test:e2e`: Playwright Chromium desktop và viewport hẹp, kiểm tra skip link, dashboard minh họa/bộ lọc Group, không tràn ngang, không pageerror/CDN request. Mặc định tự chạy dev server.
+- `pnpm test:e2e`: Playwright Chromium desktop và viewport hẹp, kiểm tra skip link, dashboard minh họa/bộ lọc Group, không tràn ngang, không pageerror/CDN request, footer giữ ở đáy viewport khi cuộn nội dung. Mặc định tự chạy dev server.
 - Với production: `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm test:e2e` sau `docker compose up -d`.
 - `docker compose -f compose.test.yaml up -d --wait`, rồi `TEST_DATABASE_URL=postgresql://framerelay_test:test_only_password@127.0.0.1:5433/framerelay_test pnpm test:integration`: migration lặp lại, uniqueness và roundtrip PostgreSQL thật. Từ chối URL trùng DB dev hoặc tên DB không có `test`.
 - Không tạo test nghiệp vụ khi chưa có nghiệp vụ. Khi triển khai auth/realtime phải bổ sung hai tài khoản, tách nhóm, reconnect, retry và conflict revision theo kế hoạch.
@@ -28,11 +28,11 @@ Unit tests theo feature đặt cạnh module dưới `src/features/`; tests shar
 
 ## Job workspace
 
-Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra Group → Task → Job/cặp → Track nhiều ranges → refresh → QC xem; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.
+Cùng lệnh auth E2E với DB test, `jobs.spec.ts` kiểm tra Group → Task → Job/cặp trên URL trong Group, chuyển tiếp URL cũ, breadcrumb và ma trận ID/Class/frame sau refresh → QC xem; bảng dùng Track/ranges thật, giữ khoảng trống và phân biệt chưa QC; Annotator chỉ chọn ID/Done, không có editor lỗi; thử ghi Track trực tiếp bằng QC và kiểm tra assignment khóa role. Unit range không dùng DB; integration kiểm tra composite FK, transaction rollback, quyền từng Job, bounds, uniqueness và cursor Track.
 
 ## Submission, Inbox và durable notification
 
-Auth E2E còn kiểm tra gửi nhiều Track/ranges, lỗi pending overlap, gửi phần mới, QC mở Inbox/deep link đúng phạm vi và mark-read giữ sau refresh. Chưa kiểm tra feedback/Matrix nghiệp vụ/SSE vì chưa có các tính năng đó.
+Auth E2E chuẩn bị submission qua API (form gửi QC đã gỡ khỏi Job), kiểm tra nhiều Track/ranges, lỗi pending overlap, gửi phần mới, QC mở Inbox/deep link đúng phạm vi và mark-read giữ sau refresh. Chưa kiểm tra feedback/Matrix nghiệp vụ/SSE vì chưa có các tính năng đó.
 
 DB integration kiểm tra rollback khi notification insert lỗi, retry/double-click cùng key, hai request khác key trùng phạm vi, cursor timestamp microseconds, recipient/role checks và replay contract. Các thay đổi/constraint giả lập lỗi chỉ áp dụng DB test và được gỡ trong finally. Không chạy auth E2E và integration đồng thời trên cùng DB test vì bài LISTEN nhận tín hiệu toàn channel.
 
@@ -53,3 +53,28 @@ Giới hạn lượt M22: integration 12/12 đạt; E2E cơ bản Task/Job đạ
 ## Dialog thành viên nhóm
 
 E2E `groups.spec.ts` kiểm tra mở/đóng giữ URL, focus/Escape và rời nhóm có xác nhận. `jobs.spec.ts` kiểm tra Job trên thẻ thành viên, metadata Task/role/frame và khóa thao tác sau assignment; đo header/form sau animation để kiểm chứng chỉ danh sách cuộn trên desktop/narrow. Integration `jobs.test.ts` tạo assignment thật rồi thử owner loại và thành viên tự rời, đều trả 409. Bằng chứng và giới hạn lượt M23 tại [kế hoạch](../plans/m23-group-members-dialog.md).
+
+
+## Hồi quy hydration trang nhóm
+
+Hành trình `jobs.spec.ts` thu thập `pageerror` ở cả Annotator và QC, yêu cầu danh sách lỗi rỗng sau tạo nhóm, mở Job, reload, chuyển tiếp URL cũ và quay về nhóm qua breadcrumb Task. Bài kiểm tra này bắt được lỗi server render loading nhưng query cache client render ngay PageLayout; không chỉ kiểm tra giao diện vẫn thao tác được sau khi React phục hồi.
+
+
+## Action theo phân công Job
+
+`job-role-actions.test.ts` chạy trên DB test: owner/Annotator/QC/người ngoài; chặn QC trước khi Done được gửi; ngưỡng 2 ID tạo một submission/notification, retry/cạnh tranh không trùng; gửi sớm phần còn lại; mã/frame/cursor sai; revision stale; fix/verify giữ mã lỗi; không suy ô trống là reviewed; trigger lỗi log làm rollback Done. Trigger chỉ tạo trong DB test và gỡ ở finally.
+
+E2E `job-role-actions.spec.ts` dùng ba session owner chỉ xem, Annotator và QC, kiểm tra cấu hình, checkbox, tự gửi/gửi sớm, editor nhiều mã, Escape, refresh, báo sửa và xác nhận, dialog lịch sử; desktop/narrow. Checkbox kiểm tra bằng click rồi chờ kết quả lưu vì request bất đồng bộ. `jobs.spec.ts` giữ hành trình điều hướng/layout, xác nhận Annotator không mở editor lỗi.
+
+## Feedback lỗi Job Matrix
+
+Unit `job-action-feedback.test.ts` kiểm tra ID/frame 0, link theo context đã validate, context malformed và lỗi mạng/server không khẳng định rollback khi chưa rõ kết quả. Integration submissions kiểm tra code/details xung đột là khoảng giao nhau đúng Track/Job. E2E `job-error-feedback.spec.ts` tạo pending thật trên DB test, thử Done trùng, kiểm tra Alert nhìn thấy/không có success cũ, link lượt gửi/nút đóng trong viewport và checkbox trở lại chưa Done; sau đó hoàn thành ID khác thành công trên desktop/narrow.
+
+## Ma trận object và hoàn thành cuối hàng
+
+`job-role-actions.test.ts` bổ sung Job 120 object: đọc đồng thời không trùng UUID, thứ tự số 1–50/51–100/101–120, ranges ban đầu toàn Job, quyền người ngoài và gửi QC sau Done ở trang cuối. E2E role actions dùng Job có objectCount, kiểm tra bỏ Class, cột Hoàn thành ghim phải, đổi trang và checkbox theo từng hàng; hành trình legacy giữ ranges thật và feedback overlap không đổi.
+
+
+## Cuộn tải thêm Matrix
+
+Unit merge trong `job-matrix-rows.test.ts` kiểm tra giữ hàng/ô các trang trước, UUID và Track/frame không trùng, frame 0 và trạng thái mới nhất. E2E `job-role-actions.spec.ts` cuộn 50→100→120 ID, giả lập 503 khi tải thêm rồi thử lại, giữ scroll và dữ liệu cũ; đếm UUID hàng DOM < 50, columnheader < 100 với 120 ID × 200 frame, quay về ID đầu và tiếp tục toàn bộ workflow QC. Đây là kiểm tra virtual hóa DOM, không khẳng định bộ nhớ query không tăng theo dữ liệu đã tải.

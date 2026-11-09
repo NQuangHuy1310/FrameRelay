@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gte, lte, or } from "drizzle-orm";
 import type { DatabaseTransaction } from "@/shared/server/db/types";
 import { RequestError } from "@/shared/server/errors";
+import { trackReference } from "@/features/jobs/scope-schema";
 import { containsRange } from "@/features/jobs/ranges";
 import type { readJobScope } from "@/features/jobs/server/scope-contract";
 import type { normalizeItems } from "../schemas";
@@ -43,11 +44,15 @@ export async function rejectPendingOverlap(
   );
   const [overlap] = await tx
     .select({
+      submissionId: submissions.id,
+      trackId: submissionRanges.trackId,
+      trackKey: trackReference.trackKey,
       start: submissionRanges.frameStart,
       end: submissionRanges.frameEnd,
     })
     .from(submissionRanges)
     .innerJoin(submissions, eq(submissions.id, submissionRanges.submissionId))
+    .innerJoin(trackReference, eq(trackReference.id, submissionRanges.trackId))
     .where(
       and(
         eq(submissionRanges.jobId, jobId),
@@ -56,9 +61,36 @@ export async function rejectPendingOverlap(
       ),
     )
     .limit(1);
-  if (overlap)
-    throw new RequestError(
-      409,
-      `Phần Track/frame ${overlap.start}–${overlap.end} đang chờ QC. Hãy gửi riêng phần mới.`,
+  if (overlap) rejectOverlap(overlap, items);
+}
+
+function rejectOverlap(
+  overlap: {
+    submissionId: string;
+    trackId: string;
+    trackKey: string;
+    start: number;
+    end: number;
+  },
+  items: Items,
+): never {
+  const range = items
+    .find((item) => item.trackId === overlap.trackId)
+    ?.ranges.find(
+      (range) => range.start <= overlap.end && range.end >= overlap.start,
     );
+  const startFrame = Math.max(overlap.start, range?.start ?? overlap.start);
+  const endFrame = Math.min(overlap.end, range?.end ?? overlap.end);
+  throw new RequestError(
+    409,
+    `ID ${overlap.trackKey}: frame ${startFrame}–${endFrame} đang chờ QC.`,
+    "PENDING_OVERLAP",
+    {
+      submissionId: overlap.submissionId,
+      trackId: overlap.trackId,
+      trackKey: overlap.trackKey,
+      startFrame,
+      endFrame,
+    },
+  );
 }

@@ -76,7 +76,7 @@ test("group creation is atomic; access and lists are scoped to current membershi
     await db.delete(groups).where(eq(groups.id, initialGroup.id));
     const group = await createGroup(owner.headers, { name: " Nhóm thử " });
     assert.equal(group.name, "Nhóm thử");
-    assert.equal((await getErrorCatalog(owner.headers, group.id)).length, 11);
+    assert.equal((await getErrorCatalog(owner.headers, group.id)).length, 12);
     await assert.rejects(getErrorCatalog(outsider.headers, group.id), {
       status: 404,
     });

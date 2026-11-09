@@ -1,0 +1,87 @@
+.matrix-grid {
+  width: 100%;
+  height: 560px;
+  min-width: 0;
+}
+.matrix-editor {
+  min-inline-size: 0;
+  width: 100%;
+  max-width: 340px;
+  max-height: var(--matrix-editor-height, min(440px, 70vh));
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--ring);
+  background: white;
+  color: var(--foreground);
+  box-shadow: 0 8px 24px #172c3926;
+}
+.matrix-editor legend {
+  font-weight: 600;
+  background: white;
+  padding: 4px;
+}
+.matrix-editor p {
+  font-size: 12px;
+  margin-block: 4px 8px;
+}
+.matrix-editor label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 4px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.matrix-editor input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+}
+.matrix-prototype :is(input, select, button):focus-visible,
+.matrix-editor :is(input, button):focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.matrix-grid-spreadsheet .ag-cell {
+  text-align: center;
+}
+.matrix-grid-spreadsheet .ag-cell[col-id="track"],
+.matrix-grid-spreadsheet .ag-cell[col-id="className"] {
+  text-align: left;
+}
+.matrix-grid-spreadsheet .matrix-pending {
+  background: #edf3f8;
+  color: #344d62;
+}
+.matrix-grid-spreadsheet .matrix-clear {
+  background: #e2efd9;
+}
+.matrix-grid-spreadsheet .matrix-single {
+  background: #ffe699;
+  font-weight: 600;
+}
+.matrix-grid-spreadsheet .matrix-multiple {
+  background: #f4b084;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .matrix-grid-spreadsheet {
+    height: 460px;
+  }
+}
+.matrix-editor button {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: white;
+}
+
+.matrix-fixed {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+.matrix-verified {
+  background: #e2efd9;
+  color: #174d45;
+}

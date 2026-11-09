@@ -61,6 +61,7 @@ Kế hoạch MVP sau setup:
 - [M13 — SSE và phục hồi thông báo](plans/m13-realtime-recovery.md).
 - [M14 — Nghiệm thu và bàn giao MVP local](plans/m14-mvp-release.md).
 - [M24 — Loading dùng chung](plans/m24-shared-loading.md).
+- [M25 — Điều hướng Job trong nhóm và gỡ giao diện cũ](plans/m25-job-navigation-reset.md).
 - [M22 — Group → Task → Job và form thành viên](plans/m22-task-job-workflow.md).
 - [M21 — Dashboard tổng quan minh họa](plans/m21-overview-dashboard.md).
 - [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).
@@ -106,3 +107,11 @@ Tài liệu khác dẫn link tới nguồn chính thay vì chép lại danh sác
 4. Ghi kết quả kiểm chứng thực tế vào plan nếu có; không biến tài liệu hiện hành thành nhật ký phiên làm việc. Hồ sơ đã hoàn tất chỉ chuyển vào `archive/` khi đã có nguồn hiện hành thay thế, kèm ghi chú phạm vi lịch sử và link tới nguồn mới. Milestone plans tiếp tục ở `plans/` để roadmap giữ được lịch sử thiết kế.
 
 - [M23 — Dialog thành viên nhóm](plans/m23-group-members-dialog.md): vai trò, Job theo quyền và khóa loại/rời nhóm khi đã gán.
+
+- [M26 — Ma trận thông tin Job](plans/m26-job-matrix.md): bảng ID/Class/frame, danh mục lỗi mặc định và phạm vi chỉ đọc.
+- [M27 — Tinh gọn feature Jobs](plans/m27-jobs-refactor.md): hooks API/tương tác, constants và UI dùng chung.
+- [M28 — Action theo phân công Job](plans/m28-job-role-actions.md): hoàn thành ID, QC/sửa lỗi và log.
+- [M29 — Ma trận theo số lượng object](plans/m29-object-matrix.md): ID 1…objectCount và hoàn thành cuối hàng.
+- [M30 — Cuộn tải thêm và virtual hóa](plans/m30-matrix-infinite-scroll.md): tải ID theo viewport và giới hạn DOM.
+
+- [M31 — Gom component Jobs theo trách nhiệm](plans/m31-jobs-component-folders.md): thư mục Task/form/Matrix và các component con.

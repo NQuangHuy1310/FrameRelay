@@ -32,7 +32,7 @@ Kiểm tra desktop, 375–390px, zoom 200%, tiếng Việt/chữ dài, keyboard,
 
 - Grid có vùng cuộn ngang/dọc riêng, ID hàng theo Track và ID cột theo frame; không làm tràn ngang trang. Danh mục mã lỗi truyền bằng dữ liệu vào custom editor Community; không dùng Enterprise range selection hoặc rich select.
 - Enter/F2 mở editor; ↑/↓ di chuyển qua mã/nút không lỗi, Space chọn/bỏ; Enter commit, Escape hủy nháp và trả focus về ô; Tab/Shift+Tab commit rồi sang ô. Grid phải nhường xử lý phím cho editor. Bản nháp khác dữ liệu đã commit; mở lại và cuộn phải giữ dữ liệu đã commit.
-- Trạng thái bằng chữ/ký hiệu: `— Không tồn tại`, `○ Chưa QC`, `✓ Không lỗi`, `! P, T`. Không suy diễn thiếu kết quả là đã QC; phạm vi tồn tại lấy từ ranges. Chưa cung cấp workflow Fixed hoặc quyền sửa ô thật.
+- Trạng thái bằng chữ/ký hiệu: `— Không tồn tại`, `○ Chưa QC`, `✓ Không lỗi`, `! P, T`. Không suy diễn thiếu kết quả là đã QC; phạm vi tồn tại lấy từ ranges. Prototype giữ nháp; Job có action sửa/xác nhận và quyền server như phần dưới.
 - Nhãn tiếng Việt dài được xuống dòng trong editor; viewport nhỏ hoặc CSS zoom > 1 dùng popup cố định trong viewport, tính kích thước theo zoom để giữ control/focus nhìn thấy được. Desktop thông thường popup bám ô. Đã kiểm tra 1440px, 375px, 390px (keyboard) và CSS zoom 200%; đây chưa thay kiểm tra browser zoom/thiết bị thật khi tích hợp M12.
 - Có loading, error/retry, empty mô phỏng trong prototype. Blur ra ngoài popup commit theo AG Grid; Escape hủy trước khi chuyển vùng nếu cần. Thay vùng đóng editor còn mở và focus ô đầu khi grid sẵn sàng; dữ liệu đã commit trong phiên bộ nhớ vẫn giữ khi quay lại vùng, refresh xóa. Fixture không được dùng trên route sản phẩm.
 - M12 dùng [contract đọc vùng](matrix-region-contract.md): mặc định 100 frame, tối đa 200 frame và 50 Track/lần tải. Không áp giới hạn tổng Track/frame của Job từ giới hạn UI. Việc đọc DB, kiểm tra quyền và lưu/revision phải được bổ sung khi tích hợp thật.
@@ -71,3 +71,24 @@ Màn hình và form nghiệp vụ nằm trong `src/features/<feature>/components
 Trang nhóm chỉ hiển thị danh sách Task/Job. Toolbar chứa số lượng trong phạm vi được xem và nút Thêm Task; desktop dùng danh sách Task bên trái, chi tiết Job bên phải, màn hình hẹp xếp dọc. Empty state có biểu tượng trung lập, một câu hướng dẫn và hành động ở toolbar; không dùng form lớn thường trực hoặc nhiều panel lồng nhau. Thêm Task/Job dùng Dialog, Field/Input/Button hiện có, có Hủy và trạng thái pending. Job hiển thị tên, bounds frame và người phụ trách. Quản lý thành viên mở trong dialog rộng tối đa 72rem tại workspace, cố định header/nút đóng và form thêm thành viên; chỉ danh sách có vùng cuộn riêng. Form bố trí Annotator và QC theo chiều dọc; viewport rất thấp cho phép thu gọn phần thêm để giữ danh sách nhìn thấy được: thẻ thành viên có vai trò và Job/Task/frame; owner có form thêm thành viên. Thành viên đã được gán Job hiển thị lý do khóa thay cho thao tác đổi vai trò/loại/rời nhóm.
 
 Form tạo Job nhập tên, số lượng object và số lượng frames với placeholder ví dụ; số lượng để trống ban đầu và yêu cầu số nguyên dương. Assignment dùng Select shared, nhãn người được chọn hiển thị tên; mỗi role có placeholder riêng và thông báo khi chưa có thành viên phù hợp.
+
+## Không gian Matrix Job và action theo phân công
+
+Workspace Job dùng toàn chiều rộng vùng nội dung, khoảng đệm 24px desktop/12px mobile; chỉ AG Grid cuộn dữ liệu theo hai chiều. Main/workspace/panel/bảng dùng flex và min-height:0. Toolbar có điều hướng vùng Frame bằng icon có aria-label/Tooltip và nút Chú giải; số ID đã tải thay điều hướng trang Track. Cuộn gần cuối bảng tự tải thêm 50 ID, giữ hàng cũ và vị trí cuộn khi nối trang. Vùng trạng thái báo tải thêm/hết dữ liệu/lỗi có nút thử lại; rowBuffer 5 và row/column virtualization giới hạn DOM theo viewport. Cột ID ghim trái, Hoàn thành ghim phải (ẩn Class trên Job), frame 48px, tối đa 200 frame/vùng; popup editor gắn body và giữ bàn phím Enter/Escape/Tab.
+
+Cuối mỗi hàng có checkbox “Hoàn thành toàn bộ ID” cho Annotator và trạng thái chờ gửi/đã gửi QC; không còn Select ID bên dưới. Checkbox khóa trong lúc lưu, chỉ checked sau khi server xác nhận; Done đã lưu không bỏ chọn ngược. Checkbox áp dụng toàn bộ ranges của ID, không chỉ vùng frame hiển thị. Nút gửi sớm hiển thị cho Annotator, owner mở dialog cấu hình ngưỡng. QC chỉ có editor với ID đã gửi và lượt đang mở; khoảng trống ngoài ranges luôn khóa trên Job. Owner không thuộc cặp không có editor hoặc checkbox nghiệp vụ.
+
+Chọn ô lỗi cho Annotator action “Đã sửa frame …”; giữ nguyên mã lỗi, dùng ↻/màu xanh dương cho chờ QC. QC có “Xác nhận đã sửa frame …”, dùng ✓/màu xanh lá và giữ mã lỗi trong kết quả/log. Ô chưa QC vẫn ○, chủ động không lỗi mới là ✓. Vùng action có chiều cao tối đa 22dvh và cuộn riêng, dành vùng nhìn thấy cho grid trên màn hình hẹp. Lịch sử mở trong dialog, có phân trang, người/thời điểm/ID/frame và thay đổi dễ đọc.
+
+Grid Job dùng readOnlyEdit để chỉ nhận kết quả đã lưu từ API, có pending/error rõ ràng; refresh giữ kết quả. Prototype tiếp tục bản nháp cục bộ, không ghi DB.
+
+AppShell giữ footer bên ngoài vùng cuộn nội dung, dưới header và main trong flex shell cao theo viewport. Footer có padding dọc 10px, không che nội dung; padding ngang ở Job đồng bộ 24px desktop/12px mobile với workspace.
+
+Chú giải Matrix dùng definition list theo mã: desktop hai cột, mobile một cột; badge mã 28px màu xanh nhẹ, nhãn 13px/line-height 1.6. Header popover tách mô tả và số lượng; trạng thái ô ở khối nền riêng với ký hiệu + màu. Popover có chiều cao tối đa và cuộn nội dung riêng để không đẩy trang Job.
+
+
+Feedback lỗi Job dùng Alert thay vùng action trong lúc thao tác thất bại; tối đa 28dvh, phần nội dung cuộn còn các nút xử lý luôn nhìn thấy. Lỗi overlap nêu đúng ID/frame, trạng thái chưa Done và link lượt đang chờ QC; nút Đóng trả lại controls. Lỗi kết nối/server chưa xác định kết quả yêu cầu tải lại dữ liệu, không khẳng định rollback. Feedback chỉ theo thao tác mới nhất, không đồng thời hiển thị thành công cũ.
+
+Toolbar Job Matrix đặt ngưỡng QC (chỉ owner) và lịch sử ở bên phải bằng nút icon có aria-label/tooltip; touch target 44px trên thiết bị con trỏ coarse. Tóm tắt ID chờ gửi, ngưỡng và hướng dẫn theo vai trò nằm cạnh trạng thái frame/ID ở đầu bảng; không chiếm footer riêng. Không hiện dòng đã tải hết ID. Footer chỉ xuất hiện khi có thao tác nghiệp vụ hoặc feedback lưu/lỗi.
+
+Chỉnh ngưỡng QC dùng popover neo vào nút icon, canh phải và giới hạn chiều rộng/chiều cao theo viewport. Form giữ Lưu/Hủy, Escape đóng và trả focus về trigger; mở lại lấy ngưỡng đã lưu, bỏ nháp chưa lưu. Lịch sử tiếp tục dùng dialog.

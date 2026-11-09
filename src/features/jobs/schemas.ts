@@ -71,6 +71,8 @@ export const jobDetailsSchema = z.object({
   taskName: z.string(),
   job: jobSummarySchema.extend({
     groupId: z.uuid(),
+    qcBatchSize: z.number().int().min(1).max(50),
+    workflowRevision: z.number().int().positive(),
     annotatorMembershipId: z.uuid(),
     qcMembershipId: z.uuid(),
   }),

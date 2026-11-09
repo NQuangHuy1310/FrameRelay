@@ -5,6 +5,7 @@ import type { ErrorCodeOption } from "../matrix-types";
 
 type EditorProps = CustomCellEditorProps<unknown, CellResult> & {
   catalog: ErrorCodeOption[];
+  persisted?: boolean;
 };
 
 function handleEditorKey(
@@ -65,7 +66,7 @@ export function ErrorCodeEditor(props: EditorProps) {
       className="matrix-editor"
       onKeyDown={(event) => handleEditorKey(props, event)}
     >
-      <legend>Mã lỗi · bản nháp</legend>
+      <legend>{props.persisted ? "Mã lỗi QC" : "Mã lỗi · bản nháp"}</legend>
       <p>
         ↑/↓ chọn mục · Space bật/tắt · Enter lưu · Esc hủy · Tab lưu và sang ô
       </p>
@@ -90,7 +91,7 @@ export function ErrorCodeEditor(props: EditorProps) {
           first.current?.focus({ preventScroll: true });
         }}
       >
-        Đã QC không lỗi (bản nháp)
+        {props.persisted ? "Đã QC không lỗi" : "Đã QC không lỗi (bản nháp)"}
       </button>
     </fieldset>
   );

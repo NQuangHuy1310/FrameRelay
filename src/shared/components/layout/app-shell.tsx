@@ -59,10 +59,10 @@ export function AppShell({
           <main id="main" tabIndex={-1}>
             {children}
           </main>
-          <footer>
-            FrameRelay <span>Annotation & QC collaboration</span>
-          </footer>
         </div>
+        <footer>
+          FrameRelay <span>Annotation & QC collaboration</span>
+        </footer>
       </div>
     </SidebarProvider>
   );

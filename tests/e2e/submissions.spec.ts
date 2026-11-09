@@ -20,17 +20,25 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
   try {
     await register(page, emails[0], crypto.randomUUID(), "Annotator gửi QC");
     await register(qcPage, emails[1], crypto.randomUUID(), "QC nhận việc");
-    const { jobId, trackId } = await createWorkflow(page, emails[1], baseURL!);
-    await page.goto(`/jobs/${jobId}`);
-    await page.getByLabel("Gửi Track 5", { exact: true }).check();
-    await page.getByLabel("Gửi Track 7", { exact: true }).check();
-    await page
-      .getByLabel("Đến frame · Track 5 · range 1", { exact: true })
-      .fill("40");
-    await page.getByRole("button", { name: "Send to QC", exact: true }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Đã gửi phần việc tới QC." }),
-    ).toBeVisible();
+    const { groupId, jobId, trackId, otherTrackId } = await createWorkflow(
+      page,
+      emails[1],
+      baseURL!,
+    );
+    const submit = (start: number, end: number, includeOther = false) =>
+      page.request.post(`/api/jobs/${jobId}/submissions`, {
+        headers: { origin: baseURL! },
+        data: {
+          idempotencyKey: crypto.randomUUID(),
+          items: [
+            { trackId, ranges: [{ start, end }] },
+            ...(includeOther
+              ? [{ trackId: otherTrackId, ranges: [{ start: 30, end: 35 }] }]
+              : []),
+          ],
+        },
+      });
+    expect((await submit(20, 40, true)).status()).toBe(200);
     await qcPage.goto("/inbox");
     await qcPage
       .getByRole("link", { name: "Submission Job · Mở lượt gửi", exact: true })
@@ -55,7 +63,7 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
     await breadcrumb
       .getByRole("link", { name: "Submission Job", exact: true })
       .click();
-    await expect(qcPage).toHaveURL(`/jobs/${jobId}`);
+    await expect(qcPage).toHaveURL(`/groups/${groupId}/jobs/${jobId}`);
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText(
       "Submission Job",
     );
@@ -113,31 +121,10 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
         })
       ).status(),
     ).toBe(403);
-    await page.getByLabel("Gửi Track 5", { exact: true }).check();
-    await page
-      .getByLabel("Từ frame · Track 5 · range 1", { exact: true })
-      .fill("30");
-    await page
-      .getByLabel("Đến frame · Track 5 · range 1", { exact: true })
-      .fill("50");
-    await page.getByRole("button", { name: "Send to QC", exact: true }).click();
-    await expect(
-      page.getByRole("alert").filter({ hasText: "đang chờ QC" }),
-    ).toBeVisible();
-    await page.screenshot({
-      path: testInfo.outputPath("submission-validation.png"),
-      fullPage: true,
-    });
-    await page
-      .getByLabel("Từ frame · Track 5 · range 1", { exact: true })
-      .fill("41");
-    await page
-      .getByLabel("Đến frame · Track 5 · range 1", { exact: true })
-      .fill("45");
-    await page.getByRole("button", { name: "Send to QC", exact: true }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "Đã gửi phần việc tới QC." }),
-    ).toBeVisible();
+    const overlap = await submit(30, 50);
+    expect(overlap.status()).toBe(409);
+    expect((await overlap.json()).error).toContain("đang chờ QC");
+    expect((await submit(41, 45)).status()).toBe(200);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

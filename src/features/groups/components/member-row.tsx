@@ -35,7 +35,7 @@ export function MemberRow({
           </p>
         </div>
       </div>
-      <MemberJobs member={member} />
+      <MemberJobs member={member} groupId={group.groupId} />
       {member.hasAssignments ? (
         <p className="flex items-start gap-3 rounded-lg border border-primary/25 border-l-4 border-l-primary bg-primary/10 p-3 text-sm font-medium leading-relaxed text-primary">
           <LockKeyhole aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
@@ -62,7 +62,13 @@ export function MemberRow({
   );
 }
 
-function MemberJobs({ member }: { member: GroupMember }) {
+function MemberJobs({
+  member,
+  groupId,
+}: {
+  member: GroupMember;
+  groupId: string;
+}) {
   return (
     <div className="space-y-2">
       <p className="text-xs font-medium text-muted-foreground">
@@ -73,7 +79,7 @@ function MemberJobs({ member }: { member: GroupMember }) {
           {member.jobs.map((job) => (
             <Link
               key={job.id}
-              href={`/jobs/${job.id}`}
+              href={`/groups/${groupId}/jobs/${job.id}`}
               className="grid min-h-11 gap-1 rounded-lg border p-3 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
             >
               <span className="font-medium text-primary">{job.name}</span>

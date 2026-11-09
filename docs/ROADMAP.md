@@ -233,3 +233,65 @@ Kế hoạch: [M21](plans/m21-overview-dashboard.md). Người dùng đã duyệ
 
 - [x] **T1:** **WHAT** Thay skeleton bố cục cố định bằng biểu tượng tải màu tái sử dụng; **WHERE** shared atoms/molecules/templates và fallback điều hướng; **VERIFY** nhãn trạng thái, hideLabel, reduced motion và hiển thị desktop/mobile.
 - [x] **T2:** **WHAT** Kiểm tra hồi quy và đồng bộ tài liệu; **WHERE** pnpm checks, design system và architecture; **VERIFY** static checks, unit, build và E2E nguồn hiện tại.
+
+
+## M25 — Điều hướng Job trong nhóm và gỡ giao diện cũ
+
+[Kế hoạch M25](plans/m25-job-navigation-reset.md), hoàn tất 2026-11-09 trong phạm vi điều hướng và gỡ UI; lỗi hydration trang nhóm đã sửa và kiểm chứng hồi quy tại phần bổ sung của kế hoạch.
+
+- [x] **T1:** **WHAT** Đưa URL Job vào Group, cập nhật liên kết và gỡ nội dung cũ; **WHERE** app routes/breadcrumbs, jobs và groups UI; **VERIFY** mở từ Groups, chuyển tiếp URL cũ, quay lại Task và nội dung trống.
+- [x] **T2:** **WHAT** Cập nhật hành trình kiểm thử và tài liệu; **WHERE** E2E jobs/submissions, architecture và decisions; **VERIFY** lint, typecheck, unit, build và E2E nguồn hiện tại.
+
+## M26 — Ma trận thông tin Job
+
+[Kế hoạch M26](plans/m26-job-matrix.md), hoàn tất 2026-11-09 trong phạm vi chỉ đọc; giới hạn kiểm chứng ghi tại kế hoạch.
+
+- [x] **T1:** **WHAT** Tái sử dụng QC Matrix cho bảng ID/Class/frame và chú giải 12 mã lỗi; **WHERE** jobs components và route Job trong nhóm; **VERIFY** dữ liệu Track/ranges thật, bounds và empty/loading/error.
+- [x] **T2:** **WHAT** Kiểm tra và đồng bộ tài liệu; **WHERE** unit, E2E Job và tài liệu hiện trạng; **VERIFY** lint/typecheck/unit/build và browser desktop/narrow từ source hiện tại.
+
+- [x] **M26/T3 (Hoàn tất 2026-11-09):** **WHAT** Mở rộng bảng và cho thử chọn nhiều mã lỗi trong ô; **WHERE** Job workspace và QC Matrix dùng chung; **VERIFY** 200 frame/vùng, nháp qua đổi vùng, hủy/refresh và desktop/mobile; [chi tiết](plans/m26-job-matrix.md#điều-chỉnh-theo-phản-hồi--2026-11-09).
+
+- [x] **M26/T4 (Hoàn tất 2026-11-09):** **WHAT** Padding bảng, mở editor ở ô trống trong nháp và footer cố định; **WHERE** Job/QC Matrix, AppShell và CSS; **VERIFY** click nhiều mã ở ô ngoài range, nháp qua đổi vùng/refresh và footer đứng yên khi cuộn desktop/mobile; [chi tiết](plans/m26-job-matrix.md#sửa-padding-và-thao-tác-ô-trống--2026-11-09).
+
+- [x] **M26/T5 (Hoàn tất 2026-11-09):** **WHAT** Job vừa khung màn hình, chỉ cuộn dữ liệu trong bảng; **WHERE** Job Matrix CSS/chú giải và popup grid; **VERIFY** nhiều Track trên desktop/mobile, outer không overflow và header/footer đứng yên; [chi tiết](plans/m26-job-matrix.md#chỉ-cuộn-trong-bảng--2026-11-09).
+
+- [x] **M26/T6 (Hoàn tất 2026-11-09):** **WHAT** Chú giải ở góc phải, icon điều hướng nhỏ kèm tooltip; **WHERE** Job Matrix toolbar/popover/navigation button; **VERIFY** popover, Escape trả focus, tooltip, desktop/mobile và bố cục không cuộn toàn trang; [chi tiết](plans/m26-job-matrix.md#toolbar-gọn-và-chú-giải-góc-phải--2026-11-09).
+
+## M27 — Tinh gọn feature Jobs — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m27-jobs-refactor.md).
+
+- [x] **T1:** **WHAT** tách API/form/tương tác, gom constants và bỏ code thừa; **WHERE** `src/features/jobs/`, import consumer; **VERIFY** lint, typecheck, unit và build.
+- [x] **T2:** **WHAT** kiểm chứng hồi quy và tài liệu; **WHERE** UI Task/Job/Matrix, docs; **VERIFY** E2E nguồn hiện tại, ghi rõ giới hạn DB test.
+
+## M28 — Action theo phân công Job — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m28-job-role-actions.md).
+
+- [x] **T1:** **WHAT** quyền/action hoàn thành ID, QC/sửa lỗi và lịch sử; **WHERE** jobs, qc-matrix, activity và API adapters; **VERIFY** contract xác nhận, revision/retry, log nguyên tử và authorization server.
+- [x] **T2:** **WHAT** giao diện theo người được gán và kiểm chứng; **WHERE** Job Matrix/hooks, tests; **VERIFY** lint/typecheck/unit/build, integration DB test và E2E desktop/narrow.
+
+- [x] **M28/T3 — Bổ sung feedback lỗi (hoàn tất 2026-11-09):** **WHAT** cảnh báo dễ thấy, ID/frame bị trùng và trạng thái thao tác gần nhất; **WHERE** Job Matrix, HTTP error contract, submission validation; **VERIFY** lint/typecheck/unit/build, conflict integration và E2E desktop/narrow.
+
+
+## M29 — Ma trận theo số lượng object — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m29-object-matrix.md).
+
+- [x] **T1:** **WHAT** ID số theo objectCount và giữ dữ liệu cũ; **WHERE** jobs object-page/review contract; **VERIFY** trang 1–50/51–100/101–120, concurrency/quyền và trạng thái gửi QC.
+- [x] **T2:** **WHAT** bỏ Class và check cuối hàng; **WHERE** Job Matrix/Grid và tests; **VERIFY** lint/typecheck/unit/build/integration và E2E desktop/narrow.
+
+
+## M30 — Cuộn tải thêm ID và virtual hóa Matrix — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m30-matrix-infinite-scroll.md).
+
+- [x] **T1:** **WHAT** thay phân trang ID bằng infinite query và tải theo viewport; **WHERE** jobs model, qc-matrix query/grid; **VERIFY** nối trang đủ ID, không trùng request, giữ dữ liệu khi lỗi và thử lại.
+- [x] **T2:** **WHAT** giới hạn DOM hàng/cột và kiểm chứng hồi quy; **WHERE** MatrixGrid, unit/E2E và tài liệu; **VERIFY** số row/cột DOM hữu hạn trên desktop/narrow, workflow QC và pnpm checks.
+
+## M31 — Gom component Jobs theo trách nhiệm — hoàn tất 2026-11-09
+
+[Kế hoạch](plans/m31-jobs-component-folders.md).
+
+- [x] **T1:** **WHAT** gom thư mục và tách các phần UI của Task/form; **WHERE** jobs components, import app và link tài liệu; **VERIFY** lint/typecheck/unit/build và không còn import đường dẫn cũ.
+- [x] **T2:** **WHAT** kiểm chứng hồi quy; **WHERE** E2E source hiện tại và tài liệu; **VERIFY** ghi rõ checks đã chạy, kết quả và phạm vi skip.

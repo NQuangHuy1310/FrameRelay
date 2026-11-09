@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { requestJson } from "@/shared/lib/http-client";
 import {
-  errorCatalogSchema,
   jobDetailsSchema,
   jobSummarySchema,
   trackPageSchema,
 } from "../schemas";
 
-import { jobKeys } from "../query-keys";
-export { jobKeys } from "../query-keys";
+import { jobKeys, taskKeys } from "../const/query-keys";
+import { taskSummarySchema } from "../task-schemas";
 
 export function useJobs(groupId: string) {
   return useQuery({
@@ -35,11 +34,10 @@ export function useTracks(jobId: string, after?: string) {
       ),
   });
 }
-export function useErrorCatalog(groupId?: string) {
+export function useTasks(groupId: string) {
   return useQuery({
-    queryKey: ["error-catalog", groupId],
-    enabled: !!groupId,
+    queryKey: taskKeys.group(groupId),
     queryFn: () =>
-      requestJson(`/api/groups/${groupId}/error-codes`, errorCatalogSchema),
+      requestJson(`/api/groups/${groupId}/tasks`, z.array(taskSummarySchema)),
   });
 }

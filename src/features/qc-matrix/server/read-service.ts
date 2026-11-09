@@ -12,7 +12,8 @@ import {
   matrixResponseSchema,
   type MatrixQuery,
 } from "../schemas";
-import { qcCells, qcCellErrors } from "./schema";
+import { readCellErrors } from "./cell-errors";
+import { qcCells } from "./schema";
 
 export async function getMatrixRegion(
   headers: Headers,
@@ -73,25 +74,10 @@ async function readCells(
     )
     .orderBy(qcCells.trackId, qcCells.frame)
     .limit(MATRIX_LIMITS.frames * MATRIX_LIMITS.tracks + 1);
-  const errors = rows.length
-    ? await tx
-        .select()
-        .from(qcCellErrors)
-        .where(
-          inArray(
-            qcCellErrors.cellId,
-            rows.map((row) => row.id),
-          ),
-        )
-        .orderBy(qcCellErrors.code)
-        .limit(MATRIX_LIMITS.frames * MATRIX_LIMITS.tracks * 32 + 1)
-    : [];
-  const codes = new Map<string, string[]>();
-  for (const error of errors) {
-    const list = codes.get(error.cellId) ?? [];
-    list.push(error.code);
-    codes.set(error.cellId, list);
-  }
+  const codes = await readCellErrors(
+    tx,
+    rows.map((row) => row.id),
+  );
   return rows.map((row) => ({
     trackId: row.trackId,
     frame: row.frame,

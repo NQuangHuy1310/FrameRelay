@@ -1,15 +1,19 @@
+"use client";
+
 import { useMemo } from "react";
 import { AgGridReact } from "ag-grid-react";
 import {
   AllCommunityModule,
   themeQuartz,
-  type ColDef,
   type GridApi,
+  type ColDef,
   type PostProcessPopupParams,
 } from "ag-grid-community";
 import type { CellResult } from "../region-contract";
 import type { MatrixRow, ErrorCodeOption } from "../matrix-types";
-import { ErrorCodeEditor } from "./error-code-editor";
+import { useMatrixLoadMore } from "../hooks/use-matrix-load-more";
+import { matrixColumns } from "../matrix-columns";
+import "./matrix.css";
 
 const modules = [AllCommunityModule];
 const theme = themeQuartz.withParams({
@@ -19,21 +23,32 @@ const theme = themeQuartz.withParams({
   headerHeight: 44,
   accentColor: "#174d45",
 });
-export function cellLabel(value: CellResult | undefined) {
-  if (!value) return "— Không tồn tại";
-  if (value.review === "pending") return "○ Chưa QC";
-  return value.errorCodes.length
-    ? `! ${value.errorCodes.join(", ")}`
-    : "✓ Không lỗi";
-}
+const spreadsheetTheme = theme.withParams({
+  rowHeight: 34,
+  cellHorizontalPadding: 6,
+  headerHeight: 40,
+  headerBackgroundColor: "#24577f",
+  headerTextColor: "#ffffff",
+  borderColor: "#dce3e5",
+  columnBorder: true,
+  rowBorder: true,
+});
 
 type Props = {
   catalog: ErrorCodeOption[];
   rows: MatrixRow[];
   start: number;
   end: number;
-  onCommit: (track: string, frame: string, result: CellResult) => void;
-  onReady: (api: GridApi<MatrixRow> | null) => void;
+  presentation?: "default" | "spreadsheet";
+  readOnly?: boolean;
+  allowAbsentDrafts?: boolean;
+  persisted?: boolean;
+  hideClass?: boolean;
+  trailingColumns?: ColDef<MatrixRow>[];
+  onFocusCell?: (trackId: string, frame: number | null) => void;
+  onCommit?: (track: string, frame: string, result: CellResult) => void;
+  onLoadMore?: () => void;
+  onReady?: (api: GridApi<MatrixRow> | null) => void;
 };
 export function MatrixGrid({
   catalog,
@@ -42,65 +57,100 @@ export function MatrixGrid({
   end,
   onCommit,
   onReady,
+  presentation = "default",
+  readOnly = false,
+  allowAbsentDrafts = false,
+  persisted = false,
+  onFocusCell,
+  hideClass = false,
+  trailingColumns,
+  onLoadMore,
 }: Props) {
-  const columns = useMemo<ColDef<MatrixRow>[]>(
+  const loading = useMatrixLoadMore(rows.length, onLoadMore);
+  const columns = useMemo(
     () => [
-      {
-        field: "label",
-        colId: "track",
-        headerName: "Track",
-        width: 190,
-        editable: false,
-      },
-      ...Array.from(
-        { length: end - start + 1 },
-        (_, index): ColDef<MatrixRow> => {
-          const frame = String(start + index);
-          return {
-            colId: frame,
-            headerName: `F${frame}`,
-            width: 140,
-            cellDataType: false,
-            valueGetter: ({ data }) => data?.cells[frame],
-            valueSetter: ({ data, newValue }) => {
-              data.cells[frame] = newValue;
-              return true;
-            },
-            editable: ({ data }) => data?.cells[frame] !== undefined,
-            valueFormatter: ({ value }) => cellLabel(value),
-            suppressKeyboardEvent: ({ editing }) => editing,
-            cellEditor: ErrorCodeEditor,
-            cellEditorParams: { catalog },
-            cellEditorPopup: true,
-            cellEditorPopupPosition: "under",
-          };
-        },
-      ),
+      ...matrixColumns({
+        start,
+        end,
+        catalog,
+        readOnly,
+        presentation,
+        allowAbsentDrafts,
+        persisted,
+        hideClass,
+      }),
+      ...(trailingColumns ?? []),
     ],
-    [start, end, catalog],
+    [
+      start,
+      end,
+      catalog,
+      readOnly,
+      presentation,
+      allowAbsentDrafts,
+      persisted,
+      hideClass,
+      trailingColumns,
+    ],
   );
   return (
-    <div className="matrix-grid" aria-label="QC Matrix thử nghiệm">
+    <div
+      className={`matrix-grid matrix-grid-${presentation}`}
+      aria-label={
+        presentation === "spreadsheet"
+          ? "Ma trận Track theo frame"
+          : "QC Matrix thử nghiệm"
+      }
+    >
       <AgGridReact<MatrixRow>
         modules={modules}
-        theme={theme}
+        theme={presentation === "spreadsheet" ? spreadsheetTheme : theme}
         rowData={rows}
+        rowBuffer={5}
+        suppressRowVirtualisation={false}
+        suppressColumnVirtualisation={false}
+        onViewportChanged={loading.checkViewport}
+        onModelUpdated={loading.checkViewport}
+        onGridSizeChanged={loading.checkViewport}
+        onCellEditingStopped={loading.checkViewport}
+        readOnlyEdit={persisted}
+        onCellClicked={({ data, column }) => {
+          const id = column.getColId();
+          if (data)
+            onFocusCell?.(data.id, /^\d+$/.test(id) ? Number(id) : null);
+        }}
+        onCellEditRequest={({ data, column, newValue }) =>
+          onCommit?.(data.id, column.getColId(), newValue)
+        }
+        onCellFocused={({ api, rowIndex, column }) => {
+          if (rowIndex === null || !column) return;
+          const row = api.getDisplayedRowAtIndex(rowIndex)?.data;
+          const id = typeof column === "string" ? column : column.getColId();
+          if (row) onFocusCell?.(row.id, /^\d+$/.test(id) ? Number(id) : null);
+        }}
         columnDefs={columns}
-        onGridPreDestroyed={() => onReady(null)}
+        onGridPreDestroyed={() => onReady?.(null)}
         getRowId={({ data }) => data.id}
-        onGridReady={({ api }) => onReady(api)}
+        onGridReady={({ api }) => {
+          api.setGridOption("popupParent", document.body);
+          loading.setApi(api);
+          onReady?.(api);
+        }}
         defaultColDef={{
           sortable: false,
           resizable: true,
           suppressMovable: true,
         }}
         onCellValueChanged={({ data, column, newValue }) =>
-          onCommit(data.id, column.getColId(), newValue)
+          onCommit?.(data.id, column.getColId(), newValue)
         }
         postProcessPopup={positionEditorPopup}
+        overlayNoRowsTemplate="<span>Chưa có Track trong Job này.</span>"
+        enableBrowserTooltips
+        singleClickEdit={presentation === "spreadsheet"}
         stopEditingWhenCellsLoseFocus
         onFirstDataRendered={({ api }) => {
-          if (!api.getEditingCells().length)
+          if (!readOnly && rows.length && !api.getEditingCells().length)
             api.setFocusedCell(0, String(start));
         }}
       />

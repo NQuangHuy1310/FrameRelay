@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { trackPageSchema } from "@/features/jobs/schemas";
-import { jobKeys } from "@/features/jobs/query-keys";
+import { jobKeys } from "@/features/jobs/const/query-keys";
 import { Button } from "@/shared/components/ui/button";
 import { requestJson } from "@/shared/lib/http-client";
 import { submissionFormSchema } from "../schemas";

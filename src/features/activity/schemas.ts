@@ -9,6 +9,9 @@ export const activityInputSchema = z
     subjectId: z.uuid(),
     action: z.enum([
       "submission.sent",
+      "track.completed",
+      "job.batch.updated",
+      "qc.correction.verified",
       "qc.cell.updated",
       "feedback.sent",
       "correction.reported",
@@ -24,3 +27,24 @@ export const activityInputSchema = z
     "Activity exceeds 16 KiB",
   );
 export type ActivityInput = z.infer<typeof activityInputSchema>;
+
+export const activityPageQuerySchema = z
+  .object({
+    after: z.uuid().optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .strict();
+
+export const activityPageSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        ...activityInputSchema.shape,
+        id: z.uuid(),
+        actorName: z.string(),
+        createdAt: z.iso.datetime(),
+      }),
+    )
+    .max(50),
+  next: z.uuid().nullable(),
+});

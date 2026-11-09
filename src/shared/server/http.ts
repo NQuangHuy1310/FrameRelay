@@ -28,7 +28,12 @@ export async function respond(action: () => Promise<unknown>) {
         errorType: error instanceof Error ? error.name : "Unknown",
       });
     return Response.json(
-      { error: message },
+      {
+        error: message,
+        ...(error instanceof RequestError && status < 500 && error.code
+          ? { code: error.code, details: error.details }
+          : {}),
+      },
       { status, headers: { "cache-control": "no-store" } },
     );
   }

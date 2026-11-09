@@ -11,4 +11,5 @@ export const DEFAULT_ERROR_CODES = [
   { code: "M", label: "Missing (frame bị thiếu)" },
   { code: "P", label: "Sai vị trí (box lệch khỏi/cắt vào lidar point)" },
   { code: "A", label: "Sai Attribute" },
+  { code: "O", label: "Chồng lấn (mã của tool, giữ nguyên)" },
 ] as const;
