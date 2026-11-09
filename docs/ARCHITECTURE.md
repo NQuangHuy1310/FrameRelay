@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-FrameRelay có Next.js App Router, tài khoản/session Better Auth, nhóm/membership, Job/Track và submission gửi QC lưu PostgreSQL. Inbox, thông báo đã đọc và deep link hoạt động qua HTTP/refetch với quyền server. Feature QC Matrix có contract thuần và bộ UI thử kỹ thuật, chưa được nối vào route sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
+FrameRelay có Next.js App Router, tài khoản/session Better Auth, nhóm/membership, Job/Track và submission gửi QC lưu PostgreSQL. Inbox, thông báo đã đọc và deep link hoạt động qua HTTP/refetch với quyền server. Feature QC Matrix có API đọc vùng theo submission và schema ô thưa; UI vẫn là prototype, chưa nối vào màn hình sản phẩm. Code ứng dụng được tổ chức theo feature; App Router giữ các entry points của framework.
 
 ## Bản đồ module hiện tại
 
@@ -17,6 +17,8 @@ src/
     notifications/              # Durable notification/counter và transactional writer
     submissions/                # Submission/ranges và service gửi QC nguyên tử
     qc-matrix/
+      server/                   # Schema ô thưa/mã lỗi và đọc vùng theo submission
+      schemas.ts                # Zod query/response API nghiệp vụ
       region-contract.ts        # Zod query/response đọc vùng hữu hạn
       matrix-types.ts           # Kiểu dữ liệu hiển thị
       components/               # AG Grid Community và editor nhiều mã
@@ -98,7 +100,7 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 
 ## QC Matrix kỹ thuật độc lập
 
-[Contract đọc vùng](../src/features/qc-matrix/region-contract.ts) kiểm tra query range đóng, tối đa 200 frame/50 Track, payload JSON 2 MiB, thứ tự Track/cursor, ranges trong cửa sổ và ô thưa hợp lệ. [Mô tả contract](engineering/matrix-region-contract.md) phân biệt phạm vi tồn tại với kết quả kiểm tra. Không có API đọc/lưu Matrix, authorization, migration hoặc kết nối DB cho feature này.
+[Contract đọc vùng](../src/features/qc-matrix/region-contract.ts) kiểm tra query range đóng, tối đa 200 frame/50 Track, payload JSON 2 MiB, thứ tự Track/cursor, ranges trong cửa sổ và ô thưa hợp lệ. [Mô tả contract](engineering/matrix-region-contract.md) phân biệt phạm vi tồn tại với kết quả kiểm tra. Contract này vẫn dùng cho prototype; API đọc nghiệp vụ được mô tả bên dưới. Chưa có API ghi Matrix.
 
 [MatrixGrid](../src/features/qc-matrix/components/matrix-grid.tsx) dùng AG Grid Community, ID Track ổn định và column ID theo frame. [Editor](../src/features/qc-matrix/components/error-code-editor.tsx) nhận danh mục qua props, lựa chọn nháp qua controlled editor API; Enter commit, Escape cancel, Tab/Shift+Tab commit rồi chuyển ô. Keyboard suppression tránh AG Grid xử lý phím trước React popup. CSS cho lần thử nằm trong `prototype/`, chưa là stylesheet của workflow sản phẩm.
 
@@ -161,3 +163,15 @@ Biến môi trường khai báo trong [.env.example](../.env.example); validatio
 [Replay contract](../src/features/notifications/server/replay-contract.ts) đọc tối đa 50 event từ cursor, chụp high watermark đã commit theo recipient rồi seek tăng dần tới watermark. Khi còn dữ liệu dùng cursor event cuối; khi hết trang tiến tới watermark, kể cả event không còn quyền xem. Event version 1 chỉ có ID/cursor/kind và scope group/Job/submission. Cursor vượt store trả conflict để caller tải lại từ đầu. Đây là contract đọc, không phải SSE.
 
 Role SQL predicates do groups/jobs công khai chỉ được gọi với actor lấy từ session; Inbox, HTTP notifications/mark-read và replay cùng kiểm tra assignment/role mới nhất ở DB. Query keys riêng của jobs/submissions/notifications là module thuần; chưa có EventSource hoặc invalidate theo stream.
+
+## Đọc Matrix theo submission
+
+[GET Matrix](../src/app/api/submissions/[submissionId]/matrix/route.ts) chuyển query frame/cursor tới [read service](../src/features/qc-matrix/server/read-service.ts). Service xác minh session và dùng transaction read-only repeatable-read; [public scope contract](../src/features/submissions/server/matrix-scope.ts) kiểm tra quyền Job/membership hiện tại, cursor thuộc submission, bounds Job và chỉ trả Track/ranges giao cửa sổ trong lượt gửi. Matrix không import repository/schema riêng của submissions; các FK dùng references công khai thuần.
+
+[Schema Matrix](../src/features/qc-matrix/server/schema.ts) lưu `qc_cells` duy nhất theo submission/Track/frame với review, resolution và revision dương. `qc_cell_errors` lưu mã riêng, có composite FK bảo đảm đúng nhóm/cell/catalog. [Migration 0008](../drizzle/0008_yellow_retro_girl.sql) bổ sung bảng và indexes; Drizzle config liệt kê schema feature. Không tạo trước ô chưa QC. Kết quả lượt mới tách khỏi lượt cũ. T1.1 chưa triển khai liên kết gửi kiểm tra lại hoặc chuyển trạng thái feedback.
+
+[API schemas](../src/features/qc-matrix/schemas.ts) giới hạn 200 frame × 50 Track, tối đa 32 mã/ô; response quá 2 MiB bị từ chối 413, không tự bỏ ô. Không có quyền ghi từ API này. Phạm vi frame bên trong Job nhưng ngoài ranges lượt gửi trả trang không có ô; frame ngoài Job bị từ chối. Catalog hiện được đọc qua API groups hiện có. Chưa có UI Matrix sản phẩm, mutation revision/Fixed, feedback hoặc SSE.
+
+## Dữ liệu demo local
+
+[Seed demo](../scripts/seed-demo.mts) nhận email tài khoản đã có và chỉ chấp nhận DB local. Script dùng Better Auth tạo hai cộng tác viên demo với mật khẩu ngẫu nhiên không xuất ra, tạo nhóm nghiệp vụ riêng trong transaction có advisory lock và không thêm nhóm trùng khi chạy lại. Group/membership/catalog, 3 Job, 12 Track/24 ranges và 5 submission pending dùng cùng assignment, scope validation và transactional notification/activity contracts. Không thay tài khoản hiện có hoặc xóa dữ liệu; không seed feedback/Matrix giả vào màn hình chưa triển khai.

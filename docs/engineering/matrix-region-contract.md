@@ -1,6 +1,6 @@
 # Contract đọc vùng QC Matrix
 
-Contract kỹ thuật đã kiểm tra bằng fixture tại [region-contract.ts](../../src/features/qc-matrix/region-contract.ts). Chưa có HTTP endpoint, truy vấn DB hay cấp quyền; M12 phải bổ sung session/membership, quyền Job và nguồn ranges nghiệp vụ sau M07. Các trạng thái dưới đây chỉ đủ để thử đọc/editor; không định nghĩa chuyển trạng thái Fixed hoặc quyền sửa.
+Contract kỹ thuật đã kiểm tra bằng fixture tại [region-contract.ts](../../src/features/qc-matrix/region-contract.ts). Đã có API đọc nghiệp vụ riêng theo submission tại M12/T1.1; phần JSON bên dưới mô tả contract prototype. Các trạng thái dưới đây chỉ đủ để thử đọc/editor; không định nghĩa chuyển trạng thái Fixed hoặc quyền sửa.
 
 ## Đầu vào và giới hạn
 
@@ -44,3 +44,9 @@ Có thể gửi rõ `{ "review":"pending", "errorCodes":[] }`; không chấp nh�
 - Đề xuất B-tree `tracks(job_id, id)` cho keyset, unique `qc_cells(job_id, track_id, frame)` cho đọc vùng/định danh ô; lookup mã lỗi theo ID ô. Nếu ranges tách bảng, kiểm chứng index theo `(track_id, start_frame)` cùng filter `end_frame >= startFrame` bằng EXPLAIN trên DB test, rồi mới chọn GiST nếu dữ liệu thực cần. Đây chưa phải migration hay index đã đo trên PostgreSQL.
 - Khi Job hoặc danh mục thay đổi, cần snapshot/revision phù hợp, quyền đọc/sửa ở server và Zod cho cả request/response. Response validator không thay authorization, kiểm tra frame bound của Job hoặc kiểm tra mã hợp lệ.
 - Giữ [grid](../../src/features/qc-matrix/components/matrix-grid.tsx), [editor](../../src/features/qc-matrix/components/error-code-editor.tsx) và contract làm cơ sở tích hợp; CSS hiện thuộc prototype, phải áp dụng lại khi dựng UI thật. Giới hạn sửa trong bộ nhớ và mô phỏng trạng thái chỉ nằm trong `prototype/`.
+
+## API nghiệp vụ M12/T1.1
+
+GET `/api/submissions/[submissionId]/matrix?startFrame=20&endFrame=119&trackLimit=50` yêu cầu session; owner hoặc cặp được gán hiện tại được đọc. Query strict từ chối trường lạ, query key lặp, UUID cursor không thuộc submission và bounds ngoài Job. Response có `submissionId`, `jobId`, `query`, `tracks`, `cells`, `nextTrackId`; mỗi cell thêm `revision` và `resolution`. Các Track/ranges chỉ thuộc submission và giao cửa sổ, không dùng toàn bộ Track của Job. Cursor thuộc submission được giữ khi đổi cửa sổ. Không có ô lưu nghĩa là chưa QC; vùng không giao submission trả tracks/cells rỗng. Tối đa 200 frame/50 Track/32 mã mỗi ô và 2 MiB; response quá lớn trả 413. Các lỗi validation hiện dùng HTTP 400 và thông báo đã sanitize theo HTTP helper chung, chưa có mã lỗi chuỗi riêng.
+
+Dữ liệu đọc trong cùng transaction read-only repeatable-read. Unique `qc_cells(submission_id, track_id, frame)` phục vụ đọc và định danh kết quả từng lượt; indexes FK hỗ trợ scope và catalog. FK giữ đúng Job/Track/submission/group/catalog; kiểm tra frame thuộc ranges và chuyển trạng thái ghi sẽ do mutation service T2/T3 đảm nhiệm. Chưa có API ghi hoặc UI Matrix nghiệp vụ.

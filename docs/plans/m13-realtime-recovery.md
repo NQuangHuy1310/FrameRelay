@@ -46,7 +46,7 @@ Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, k�
 
 ## Task chi tiết trước triển khai — 2026-11-09
 
-Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng riêng; chỉ commit/push khi người dùng yêu cầu. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
@@ -58,4 +58,4 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 ## Chuẩn bị trước triển khai — 2026-11-09
 
-M11 đã có durable store và [contract replay](../../src/features/notifications/server/replay-contract.ts), chưa có SSE/listener/EventSource. Chờ M12 và xác nhận mục tiêu tải tại [decision log](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan); phương án 10 người/20 tab/2 giây mới là đề xuất, chưa đo hoặc nghiệm thu.
+M11 đã có durable store và [contract replay](../../src/features/notifications/server/replay-contract.ts), chưa có SSE/listener/EventSource. Chờ hoàn tất M12. Người dùng đã xác nhận mục tiêu 10 người/20 tab, ít nhất 95% thông báo trong 2 giây từ commit đến hiển thị UI; offline/restart tải bù, không mất hoặc hiển thị trùng, đúng quyền và tài nguyên hữu hạn. Ghi cấu hình máy, số lượng/tần suất và điều kiện chạy trước khi đo. Chưa đo hoặc nghiệm thu. Xem [decision log](../decisions.md#mục-tiêu-nghiệm-thu-realtime--đã-chốt-2026-11-09).

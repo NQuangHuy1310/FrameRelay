@@ -21,4 +21,4 @@ Kết quả gồm `events`, `cursor`, `hasMore`. Nếu còn trang thì cursor l�
 - SSE xác thực session/recipient, kiểm tra lại logout/hết hạn/role và membership; bounded connections/buffers, heartbeat, cancellation và cleanup cho client chậm/đóng tab.
 - Subscribe/fetch phải khép khoảng trống cạnh tranh; cursor tải bù, dedup, reconnect và restart không làm mất event hợp lệ. DB là nguồn bền vững, NOTIFY không thay thế store.
 - EventSource nhỏ ở client, invalidate TanStack Query theo scope; business rules vẫn ở feature service.
-- Đo tải/độ trễ trên máy và mục tiêu đã thống nhất; test hai chiều, tách nhóm, offline/reconnect, restart, retry, slow client và cleanup. Mức 10 người/20 tab, 2 giây đang được đề xuất, chưa được người dùng xác nhận.
+- Đo tải/độ trễ trên máy và mục tiêu đã thống nhất; test hai chiều, tách nhóm, offline/reconnect, restart, retry, slow client và cleanup. Mục tiêu đã xác nhận: 10 người/20 tab, ít nhất 95% thông báo hiển thị trong 2 giây kể từ commit; ghi cấu hình máy và tải phát sinh trước phép đo. Chưa đo/nghiệm thu.

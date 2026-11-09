@@ -1,6 +1,6 @@
 # M12 — Matrix thật, feedback và cập nhật đã sửa
 
-Trạng thái: Phase 5; chưa bắt đầu. Ngày lập: 2026-11-09.
+Trạng thái: Phase 5; đang triển khai T1.1 sau xác nhận nghiệp vụ. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
@@ -46,16 +46,27 @@ Trước nghiệm thu, ghi tại đây file thay đổi, checks đã chạy, k�
 
 ## Task chi tiết trước triển khai — 2026-11-09
 
-Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng và commit local riêng sau khi hoàn tất; không push. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
+Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một đơn vị kiểm chứng riêng; chỉ commit/push khi người dùng yêu cầu. Task UI/backend chưa kiểm chứng không được đánh dấu xong. Cập nhật bằng chứng ngay dưới bảng khi hoàn tất.
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T1.1 | Schema ô thưa, mã lỗi, revision và API đọc vùng | `features/qc-matrix/server; app/api; drizzle` | Giới hạn M08; membership; bounds; uniqueness | Chưa bắt đầu |
+| T1.1 | Schema ô thưa, mã lỗi, revision và API đọc vùng | `features/qc-matrix/server; app/api; drizzle` | Giới hạn M08; membership; bounds; uniqueness | Hoàn tất 2026-11-09 |
 | T1.2 | Nối Matrix/editor vào submission thật | `features/qc-matrix/components; hooks; app` | Loading/error/empty, keyboard/narrow/zoom và refetch | Chưa bắt đầu |
 | T2.1 | Lưu kết quả QC có revision và activity | `features/qc-matrix/server` | Concurrent tạo/sửa; mã lỗi hợp lệ; rollback | Chưa bắt đầu |
 | T2.2 | Annotator báo đã sửa, bảo toàn lỗi và log | `features/qc-matrix; tests/integration` | Đúng người/quyền, giữ lỗi cũ, chưa xác nhận đạt | Chưa bắt đầu |
 | T3.1 | Feedback idempotent và gửi kiểm tra lại | `features/qc-matrix; submissions; notifications` | Vòng hai người hoàn chỉnh; retry; checks DB/E2E | Chưa bắt đầu |
 
-## Điểm chờ trước triển khai — 2026-11-09
+## Quyết định và thiết kế T1.1 — 2026-11-09
 
-M09–M11 đã hoàn tất. Chờ người dùng xác nhận thời điểm gửi feedback/chuyển trạng thái tại [decision log](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). Phương án đã gửi: QC kiểm tra hết phần gửi mới feedback; không lỗi chấp nhận, có lỗi yêu cầu sửa; Annotator báo Fixed giữ lỗi rồi gửi kiểm tra lại. Chưa ghi nhận đây là quyết định đã chốt; chưa có code hoặc migration Matrix nghiệp vụ.
+Người dùng đã xác nhận workflow tại [decision log](../decisions.md#matrix-feedback-và-kiểm-tra-lại--đã-chốt-2026-11-09). Không còn gate xác nhận M12. Khóa kết quả QC sau feedback; trạng thái xử lý do Annotator cập nhật riêng, giữ mã lỗi. Lượt kiểm tra lại mới liên kết lượt cũ, có thể gửi một phần; bổ sung liên kết và workflow tại T3.1.
+
+T1.1 bổ sung GET `/api/submissions/[submissionId]/matrix` với query frame/Track hữu hạn. Phạm vi lấy từ submission, không lấy toàn bộ Track của Job. `qc_cells` duy nhất theo submission/Track/frame, tách review/resolution/revision; `qc_cell_errors` lưu mã lỗi chuẩn hóa có FK danh mục nhóm. Ranges/cursor/quyền đi qua public contract `submissions/server/matrix-scope.ts`; Matrix không đọc repository riêng của submissions. Schema FK dùng public references thuần. Mỗi lần đọc dùng transaction read-only repeatable-read để scope và kết quả cùng snapshot. Chưa thêm mutation, UI hoặc SSE ở T1.1.
+
+Giữ giới hạn M08: tối đa 200 frame × 50 Track, 32 mã/ô và response 2 MiB; không bỏ dữ liệu khi vượt giới hạn. Cursor thuộc submission, được giữ khi đổi cửa sổ frame. Bounds ngoài Job bị từ chối; frame trong Job ngoài ranges submission trả vùng không có ô. Không tạo trước ô chưa QC. Kiểm chứng integration quyền, bounds/cursor, phân trang, ô thưa, FK/uniqueness/revision và query plan trên DB test; E2E xác nhận HTTP trên source hiện tại.
+
+## Bằng chứng đang triển khai
+
+- T1.1: thêm schema/API, public scope contracts và migration `0008_yellow_retro_girl`; chưa áp migration lên DB dev. Lint/typecheck, 17 unit và 10 integration tests trên DB test riêng đạt, gồm read authorization hiện tại, pagination/ranges, sparse cells, isolation giữa lượt, uniqueness/FK/revision, 413 khi payload vượt 2 MiB và EXPLAIN dùng `qc_cells_region_unique`. Chưa đo lại hiệu năng tổng thể như M08.
+- Người dùng chuyển sang yêu cầu dữ liệu xem thử: thêm `scripts/seed-demo.mts`, hướng dẫn README và seed DB local cho tài khoản đã có. Xác minh chạy lại không nhân đôi nhóm; 3 Job, 12 Track, 24 ranges, 5 lượt gửi; chủ tài khoản có 2 thông báo chưa đọc và 1 đã đọc. Không fake feedback hoặc UI Matrix.
+- Kiểm chứng cuối: production build đạt; 4 E2E foundation desktop/narrow và 2 hành trình submission desktop/narrow (gồm GET Matrix/no-store/validation) đạt trên build nguồn hiện tại, DB test riêng. Lượt ghép ban đầu mobile bị chặn đăng ký sau desktop; chạy mobile cách ly bằng server mới đạt, không đổi chính sách auth. Server kiểm thử đã dừng; server dev giữ nguyên. Lint/typecheck và 17 unit đạt sau thêm seed. Không commit/push.
+- Giới hạn: chưa có UI Matrix nghiệp vụ, API ghi, kiểm tra concurrency mutation hoặc feedback/kiểm tra lại. T1.2–T3.1 còn nguyên trạng thái chưa bắt đầu; chưa đóng M12.

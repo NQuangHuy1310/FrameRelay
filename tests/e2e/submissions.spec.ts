@@ -44,6 +44,23 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
     await expect(
       qcPage.getByText("30–35 (6 frame)", { exact: true }),
     ).toBeVisible();
+    const submissionId = new URL(qcPage.url()).pathname.split("/").at(-1)!;
+    const matrixResponse = await qcContext.request.get(
+      `/api/submissions/${submissionId}/matrix?startFrame=20&endFrame=40`,
+    );
+    expect(matrixResponse.status()).toBe(200);
+    expect(matrixResponse.headers()["cache-control"]).toBe("no-store");
+    const matrix = await matrixResponse.json();
+    expect(matrix.submissionId).toBe(submissionId);
+    expect(matrix.tracks).toHaveLength(2);
+    expect(matrix.cells).toEqual([]);
+    expect(
+      (
+        await qcContext.request.get(
+          `/api/submissions/${submissionId}/matrix?startFrame=20&endFrame=220`,
+        )
+      ).status(),
+    ).toBe(400);
     await qcPage.goto("/notifications");
     await qcPage
       .getByRole("button", { name: "Đánh dấu đã đọc", exact: true })

@@ -42,12 +42,27 @@
 - Người tạo nhóm được thêm thành viên, tạo Job và gán cặp Annotator–QC. Không suy rộng thành quyền global admin, quyền xóa dữ liệu hoặc quyền thay kết quả QC. Quyền sửa assignment đã tồn tại, kiêm role và cơ chế thêm thành viên cụ thể còn mở.
 - Tác động: cập nhật yêu cầu, roadmap và milestone plans. Không có thay đổi source, schema hoặc runtime.
 
+## Matrix, feedback và kiểm tra lại — đã chốt 2026-11-09
+
+Người dùng xác nhận phương án đề xuất; thay các điểm còn mở của M12:
+
+- QC được gán lưu dần kết quả khi lượt đang pending, chỉ gửi feedback khi toàn bộ ô trong phạm vi lượt gửi đã được kiểm tra. Không lỗi thì accepted; còn lỗi thì changes_requested. Ô vắng kết quả là chưa QC, không tự suy ra không lỗi.
+- Cho phép đánh dấu vùng được chọn là không lỗi bằng thao tác chủ động; không âm thầm xóa mã lỗi đã ghi. UI dùng lựa chọn phạm vi rõ ràng, không phụ thuộc tính năng chọn vùng Enterprise của AG Grid.
+- Annotator được gán báo đã sửa sau feedback, giữ nguyên mã lỗi cũ. Đã sửa chưa phải QC xác nhận đạt. Owner xem mọi Job/log; chỉ thao tác nghiệp vụ nếu là người được gán phù hợp. Thành viên khác không truy cập Job không được gán.
+- Sau feedback khóa kết quả QC của lượt đó; Annotator vẫn được cập nhật trạng thái xử lý theo quyền. Kiểm tra lại tạo submission mới liên kết lượt trước, giữ lịch sử kết quả từng lượt; không phải version nội dung Annotation.
+- Cho gửi kiểm tra lại một phần đã sửa, phần lỗi chưa sửa vẫn cần xử lý. Phần đang chờ QC/kiểm tra lại tiếp tục chặn gửi trùng; không tự cắt overlap.
+- Activity lưu người, thời điểm và thay đổi trước/sau. Ghi ô không gửi notification; các hành động gửi QC/kiểm tra lại/feedback ghi dữ liệu và thông báo nguyên tử, có idempotency.
+
+## Mục tiêu nghiệm thu realtime — đã chốt 2026-11-09
+
+- Mục tiêu 10 người dùng × 2 tab, tổng 20 kết nối trên máy local. Ít nhất 95% thông báo hiển thị trong 2 giây, đo từ thời điểm transaction commit đến khi UI người nhận hiển thị.
+- Offline/restart phải tự tải bù, không mất thông báo hợp lệ hoặc hiển thị trùng. Kiểm tra tách người nhận/quyền Job, thu hồi kết nối khi đóng tab và bộ đệm hữu hạn cho client chậm.
+- Ghi cấu hình máy, số lượng/tần suất thông báo và điều kiện chạy trước phép đo. Đây là mục tiêu kiểm thử đã chốt, chưa phải năng lực đã đo hoặc nghiệm thu.
+- Giữ HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. M13 triển khai sau M12; SSE hiện chưa hoạt động.
+
 ## Chưa chốt — chặn phần nghiệp vụ liên quan
 
-1. **M12 — quyền ô và thời điểm feedback:** đang xin xác nhận phương án QC được gán sửa kết quả trong phần pending; chỉ gửi feedback khi đã QC toàn bộ lượt; không lỗi thì chấp nhận, có lỗi thì yêu cầu sửa. Annotator báo đã sửa sau feedback, giữ mã lỗi cũ và gửi lại phần đã sửa; owner chỉ xem nếu không thuộc cặp. Lựa chọn thay thế đã gửi là cho feedback khi còn ô chưa QC. Chưa có câu trả lời cho lựa chọn này, chưa triển khai chuyển trạng thái.
-2. **M13 — mục tiêu tải realtime:** đang xin xác nhận 10 người dùng × 2 tab trên máy local, thông báo bình thường trong 2 giây và tải bù sau offline/restart; lựa chọn nhỏ hơn là 2 người × 2 tab. Chưa đo hoặc coi ngưỡng là đã chốt.
-
-Các câu hỏi cũ về tài khoản/membership, bounds/ranges và quyền/mức chi tiết log đã được thay bằng xác nhận phía dưới. Không tự mặc định các quyết định còn mở; tiếp tục phần kỹ thuật độc lập khi không phụ thuộc chúng.
+Không còn quyết định đang mở trong phạm vi M07/M12/M13 đã rà soát. M07 cần đối chiếu acceptance và ghi bằng chứng trước khi đóng milestone; quyết định đã chốt không đồng nghĩa feature đã triển khai.
 
 ## Tài khoản, membership và dữ liệu Job — đã chốt 2026-11-09
 
@@ -59,4 +74,4 @@ Người dùng xác nhận các phương án sau trong phiên triển khai M09 t
 - Activity lưu người, thời điểm, hành động và trước/sau mã lỗi/trạng thái. Người tạo nhóm xem mọi Job; Annotator/QC chỉ xem Job được gán và log của Job đó.
 - Seed danh mục lỗi tham khảo trong yêu cầu MVP làm dữ liệu khởi đầu, không hard-code logic theo mã.
 
-Quy mô tải realtime/máy đích vẫn cần được xác định trước phép đo M13; không coi kết quả prototype Matrix là số đo SSE.
+Mục tiêu tải realtime đã chốt ở trên; cấu hình máy đo phải được ghi trước phép đo M13. Không coi kết quả prototype Matrix là số đo SSE.

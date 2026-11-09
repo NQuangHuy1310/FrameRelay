@@ -159,16 +159,20 @@ Ví dụ minh họa:
 
 > Các mã là **dữ liệu tham khảo**, không nên hard-code logic app theo riêng bộ mã này.
 
-### Trạng thái ô đề xuất (chưa chốt chi tiết)
+### Trạng thái ô và workflow — đã chốt 2026-11-09
 
 Cần quản lý riêng **trạng thái kiểm tra** và **danh sách mã lỗi**, tránh nhập nhằng:
 
 - `Not reviewed`: Chưa QC.
 - `Reviewed — no issue`: Đã QC và không phát hiện lỗi.
 - `Has issue`: QC đã ghi một hoặc nhiều mã lỗi.
-- `Fixed` (tên kỹ thuật đề xuất): Annotator báo đã sửa, còn cần QC kiểm tra lại; phải phân biệt với kết quả QC xác nhận đạt. Tên và chuyển trạng thái chi tiết cần được chốt.
+- `Fixed` (tên kỹ thuật đề xuất): Annotator báo đã sửa, còn cần QC kiểm tra lại; phải phân biệt với kết quả QC xác nhận đạt. Chỉ QC được gán xác nhận kết quả qua lượt kiểm tra lại.
 
-**Lựa chọn thiết kế đề xuất:** Không xóa ngay mã lỗi cũ chỉ để biểu thị "đã sửa"; nên giữ mã lỗi và đổi `resolution status` để sau này có thể thống kê lỗi từng xuất hiện. Chưa cần versioning phức tạp.
+**Quy tắc đã chốt:** Không xóa ngay mã lỗi cũ chỉ để biểu thị "đã sửa"; nên giữ mã lỗi và đổi `resolution status` để sau này có thể thống kê lỗi từng xuất hiện. Chưa cần versioning phức tạp.
+
+QC được gán chỉ sửa kết quả khi lượt đang chờ QC. Chỉ gửi feedback sau khi mọi ô thuộc lượt gửi được kiểm tra: không lỗi → chấp nhận; có lỗi → yêu cầu sửa. Sau feedback khóa kết quả QC của lượt, Annotator vẫn cập nhật trạng thái đã sửa; gửi lại tạo lượt mới liên kết lượt trước, được gửi một phần đã sửa. Lỗi chưa sửa tiếp tục cần xử lý. Owner chỉ xem nếu không thuộc cặp được gán.
+
+Thao tác đánh dấu vùng không lỗi phải chủ động, hiển thị phạm vi rõ ràng và không âm thầm xóa mã lỗi. Không yêu cầu tính năng chọn vùng AG Grid Enterprise.
 
 ## 7. Quy tắc nghiệp vụ MVP
 
@@ -208,7 +212,7 @@ Người dùng xác nhận ngày 2026-11-09: MVP chỉ cần nút gửi chủ đ
 | `Track`           | Job, Track ID, Class và phạm vi xuất hiện nếu dùng |
 | `Submission`      | Người gửi, QC nhận, thời điểm gửi, trạng thái                                |
 | `SubmissionRange` | Submission, Track ID, frame bắt đầu/kết thúc                                 |
-| `QCCell`          | Job, Track ID, frame, trạng thái QC, danh sách mã lỗi, trạng thái xử lý |
+| `QCCell`          | Job, submission, Track ID, frame, revision, trạng thái QC, danh sách mã lỗi, trạng thái xử lý |
 | `Notification`    | Người nhận, loại thông báo, liên kết đến công việc, trạng thái đã đọc        |
 | `Activity`        | Người thao tác, hành động, đối tượng, thời điểm (tối thiểu)                  |
 
@@ -238,7 +242,11 @@ Người dùng xác nhận ngày 2026-11-09: MVP chỉ cần nút gửi chủ đ
 - Lời nhắc theo ngưỡng Object/frame và cấu hình defaults/override liên quan (đã thống nhất hoãn 2026-11-09).
 - Import/export Excel hai chiều (có thể cân nhắc sau; file Excel hiện tại chỉ là mẫu tham khảo).
 
-## 13. Các quyết định còn mở (không chặn bắt đầu thiết kế UI)
+## Mục tiêu realtime đã chốt
+
+10 người dùng × 2 tab trên máy local; ít nhất 95% thông báo hiển thị trong 2 giây kể từ transaction commit. Offline/restart tải bù, không mất hoặc hiển thị trùng; đúng quyền, cleanup kết nối và bộ đệm hữu hạn. Ghi cấu hình máy, số lượng/tần suất thông báo và điều kiện đo. Đây là mục tiêu nghiệm thu M13, chưa phải kết quả triển khai.
+
+## 13. Theo dõi quyết định
 
 Danh sách cần chốt được quản lý tại [decision log — các quyết định còn mở](../decisions.md#chưa-chốt--chặn-phần-nghiệp-vụ-liên-quan). Khi có câu trả lời, cập nhật decision log và các yêu cầu liên quan trong tài liệu này; không tự mặc định quyền hoặc quy ước range khi triển khai.
 
