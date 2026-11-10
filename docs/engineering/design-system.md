@@ -113,3 +113,10 @@ Trang auth độc lập phủ toàn viewport, desktop chia hai phần 50/50; gi�
 ## Quy ước Tailwind
 
 UI mới hoặc được refactor dùng Tailwind utilities trực tiếp trong JSX/TSX và `cn` cho class có điều kiện. Không tạo file CSS/CSS Module/Sass riêng cho component hoặc feature, không dùng style tag/inline style để thay thế. `globals.css` chỉ dành cho imports framework, theme tokens dùng chung và base rules thật sự toàn cục. Giữ imports stylesheet bắt buộc của thư viện; CSS legacy ngoài phạm vi được chuyển khi refactor component tương ứng. Ngoại lệ mới cần người dùng cho phép rõ ràng; xem [AGENTS.md](../../AGENTS.md#styling).
+
+
+## Thông báo trên header
+
+Chuông cạnh nút theme chỉ hiện khi có session; badge là tổng chưa đọc còn quyền xem. Popover có header/footer cố định và danh sách cuộn riêng, chiều rộng/chiều cao giới hạn theo viewport. Item là dòng phân cách nhẹ, nội dung/thời gian bên trái, icon check ở cuối để đánh dấu đã đọc; nút icon có aria-label/title và vùng bấm 44px trên thiết bị cảm ứng. Chưa đọc dùng chấm màu và chữ đậm kèm nhãn, đã đọc dùng chữ thường. Feed và trang đầy đủ dùng cùng item, tự nối trang khi cuộn gần cuối, có tải thêm/thử lại và giữ dữ liệu cũ khi lỗi.
+
+Thông báo luôn nêu hành động và tên Job; phần phụ nêu Task/nhóm cùng Annotator/QC bằng tên hiển thị. Tên dài xuống dòng, không hiện UUID/email. Trang đầy đủ và popover dùng cùng nội dung; nút check giữ ở cạnh phải, không nằm dưới metadata.

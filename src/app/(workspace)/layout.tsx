@@ -1,3 +1,4 @@
+import { SessionNotifications } from "../session-notifications";
 import { Suspense } from "react";
 import { SessionNavigation } from "../session-navigation";
 import { RouteBreadcrumbs } from "../route-breadcrumbs";
@@ -9,6 +10,11 @@ export default function WorkspaceLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <AppShell
+      actions={
+        <Suspense fallback={null}>
+          <SessionNotifications />
+        </Suspense>
+      }
       breadcrumb={
         <Suspense fallback={null}>
           <RouteBreadcrumbs />

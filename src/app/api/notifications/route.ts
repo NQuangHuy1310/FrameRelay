@@ -1,10 +1,10 @@
-import { listNotifications } from "@/features/notifications/server/service";
+import { getNotificationFeed } from "@/app/notification-feed";
 import { respond } from "@/shared/server/http";
 
 export function GET(request: Request) {
   const headers = request.headers;
   return respond(() =>
-    listNotifications(
+    getNotificationFeed(
       headers,
       Object.fromEntries(new URL(request.url).searchParams),
     ),

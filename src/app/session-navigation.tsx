@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { Bell, Inbox, LayoutGrid, LogIn, UsersRound } from "lucide-react";
+import { Inbox, LayoutGrid, LogIn, UsersRound } from "lucide-react";
 import { getSession } from "@/features/auth/server/session";
 import { UserDropdown } from "@/features/auth/components/user-dropdown";
 import { SidebarNavigation } from "@/shared/components/molecules/sidebar-navigation";
@@ -24,11 +24,6 @@ export async function SessionNavigation() {
             href: "/inbox",
             label: "Hàng đợi QC",
             icon: <Inbox aria-hidden="true" />,
-          },
-          {
-            href: "/notifications",
-            label: "Thông báo",
-            icon: <Bell aria-hidden="true" />,
           },
         ]
       : [

@@ -116,3 +116,10 @@ Bộ lọc người thực hiện: integration kiểm tra actorId/action kết h
 ## Trang auth độc lập
 
 Foundation E2E kiểm tra trang login dùng SplitLayout/AuthLayout ngoài AppShell, main phủ viewport, desktop hai phần bằng nhau, mobile xếp dọc; chuyển đăng ký, validation Field/Controller, reset lỗi, zoom và quay lại workspace. Theme E2E kiểm tra persistence khi đổi giữa workspace và auth. Có thể đặt `--output=scratch/m40-layout-e2e` để tách artefact khỏi các lượt kiểm thử khác. Luồng xác thực DB thật vẫn cần `AUTH_E2E=1` và TEST_DATABASE_URL riêng.
+
+
+## Thông báo trên header
+
+`AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/notifications.spec.ts tests/e2e/submissions.spec.ts --workers=2` kiểm tra desktop/narrow trên source mới. Notification E2E dùng session thật và HTTP fixture 45 item để kiểm chứng nối trang, 503/retry, icon check, tổng chưa đọc, reload, Escape/focus và responsive; submission E2E dùng DB thật để kiểm tra mark-read/deep link, đồng thời bắt pageerror. Integration `inbox.test.ts` kiểm tra unreadCount độc lập cursor, retry idempotent và thu hồi quyền. Kết quả/giới hạn tại [M41](../plans/m41-header-notifications.md).
+
+`notification-context.test.ts` kiểm tra metadata của hai Job/Task, tên Annotator/QC, giữ metadata sau mark-read và không trả context cho người ngoài/role đã thu hồi. Notification E2E kiểm tra nội dung Cần QC/Cần sửa và tên dài trên cả trang đầy đủ/popover; Cần sửa dùng HTTP fixture vì workflow thật chưa phát sinh `feedback.ready`.

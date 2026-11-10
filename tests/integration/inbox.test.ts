@@ -22,11 +22,13 @@ configureTestEnvironment();
 async function verifyRecipient(f: WorkflowFixture) {
   const notifications = await listNotifications(f.qc.headers, { limit: 1 });
   assert.equal(notifications.items.length, 1);
+  assert.equal(notifications.unreadCount, 3);
   assert.ok(notifications.next);
   const older = await listNotifications(f.qc.headers, {
     limit: 1,
     before: notifications.next,
   });
+  assert.equal(older.unreadCount, 3);
   assert.ok(older.items[0].cursor < notifications.items[0].cursor);
   assert.deepEqual((await listNotifications(f.owner.headers, {})).items, []);
   const id = notifications.items[0].id;
@@ -37,6 +39,8 @@ async function verifyRecipient(f: WorkflowFixture) {
   const retry = await markNotificationRead(f.qc.headers, id);
   assert.ok(read.readAt);
   assert.equal(read.readAt, retry.readAt);
+  assert.equal((await listNotifications(f.qc.headers, {})).unreadCount, 2);
+  assert.equal((await listNotifications(f.owner.headers, {})).unreadCount, 0);
   const outsider = await f.newUser();
   await addMember(f.owner.headers, f.group.id, {
     email: outsider.email,
@@ -77,6 +81,7 @@ async function verifyRecipient(f: WorkflowFixture) {
     .where(eq(memberships.userId, f.qc.id));
   assert.deepEqual((await listInbox(f.qc.headers, {})).items, []);
   assert.deepEqual((await listNotifications(f.qc.headers, {})).items, []);
+  assert.equal((await listNotifications(f.qc.headers, {})).unreadCount, 0);
   assert.deepEqual(
     (await readNotificationsAfter(f.qc.headers, { after: 0 })).events,
     [],

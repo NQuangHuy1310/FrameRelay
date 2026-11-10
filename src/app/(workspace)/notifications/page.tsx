@@ -6,8 +6,9 @@ import { getSession } from "@/features/auth/server/session";
 import { NotificationsPage } from "@/features/notifications/components/notifications-page";
 
 async function Content() {
-  if (!(await getSession(await headers()))) redirect("/login");
-  return <NotificationsPage />;
+  const session = await getSession(await headers());
+  if (!session) redirect("/login");
+  return <NotificationsPage userId={session.user.id} />;
 }
 export default function Page() {
   return (

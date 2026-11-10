@@ -36,10 +36,27 @@ export const notificationPageQuerySchema = z
     limit: z.coerce.number().int().min(1).max(50).default(20),
   })
   .strict();
-export const notificationPageSchema = z.object({
+export const notificationRecordPageSchema = z.object({
   items: z.array(notificationSchema).max(50),
   next: z.number().int().positive().nullable(),
+  unreadCount: z.number().int().nonnegative(),
 });
+
+export const notificationContextSchema = z.object({
+  jobName: z.string(),
+  taskName: z.string(),
+  groupName: z.string(),
+  annotatorName: z.string(),
+  qcName: z.string(),
+  status: z.enum(["pending", "changes_requested", "accepted"]),
+});
+export const notificationListItemSchema = notificationSchema.extend({
+  context: notificationContextSchema.nullable(),
+});
+export const notificationPageSchema = notificationRecordPageSchema.extend({
+  items: z.array(notificationListItemSchema).max(50),
+});
+export type NotificationListItem = z.infer<typeof notificationListItemSchema>;
 
 export const notificationEventSchema = z
   .object({

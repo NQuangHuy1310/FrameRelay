@@ -1,5 +1,12 @@
 # Lộ trình FrameRelay
 
+## Đề xuất chờ duyệt — M42 (2026-11-10)
+
+[Kế hoạch M42](plans/m42-work-queue-browser-notifications.md). Chưa triển khai; chưa thay quyết định nghiệp vụ hoặc trạng thái M13.
+
+- [ ] **T1:** **WHAT** Tách hàng đợi công việc theo Job khỏi lịch sử thông báo, chốt cách xác định việc còn lại theo ô; **WHERE** submissions, contracts jobs/qc-matrix và notifications UI; **VERIFY** duyệt contract/mẫu, đúng quyền, số việc độc lập chưa đọc và giữ lịch sử lượt gửi.
+- [ ] **T2:** **WHAT** Nối SSE M13 và thông báo trình duyệt, Web Push là phạm vi tùy chọn; **WHERE** notifications, app composition và tests; **VERIFY** tab nền/nhiều tab, replay/logout/quyền, kiểm chứng tải M13 và giới hạn đóng tab; chi tiết tasks trong kế hoạch.
+
 Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M11 hoàn tất tài khoản, nhóm, Job/Track và gửi QC/Inbox HTTP. M12 đã hoàn tất T1.1 (schema/API đọc vùng), tiếp theo T1.2; workflow feedback và mục tiêu tải M13 đã được xác nhận. M13–M14 chưa bắt đầu.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
@@ -384,3 +391,12 @@ M37/T2: triển khai và 6 E2E desktop/narrow đã đạt; còn kiểm tra build
 - [x] **T2 (2026-11-09):** **WHAT** Kiểm chứng và cập nhật tài liệu; **WHERE** foundation/theme E2E và tài liệu kiến trúc; **VERIFY** lint/typecheck/14 unit/build đạt, 8 source E2E desktop/narrow đạt; 30 bài DB/prototype bỏ qua theo cấu hình.
 
 - [x] **M40/T3 (2026-11-09):** **WHAT** Chuyển layout/auth sang Tailwind và ghi quy định styling cho agents; **WHERE** shared SplitLayout, auth components, AGENTS.md; **VERIFY** không còn stylesheet riêng/import CSS, lint/typecheck/14 unit/build và 8 source E2E đạt.
+
+## M41 — Thông báo trên header
+
+[Kế hoạch](plans/m41-header-notifications.md).
+
+- [x] **T1 (2026-11-10):** **WHAT** Chuyển thông báo từ sidebar lên chuông header, thêm badge chưa đọc và item gọn với icon check; **WHERE** app composition, AppShell slot và notifications components/hooks; **VERIFY** desktop/narrow, Escape/focus, trạng thái đọc và hydration.
+- [x] **T2 (2026-11-10):** **WHAT** Nối trang khi cuộn, giữ item khi lỗi và tổng chưa đọc đúng phạm vi quyền; **WHERE** notifications service/schema/query và tests; **VERIFY** lint/typecheck/14 unit/build đạt, 15 integration DB test đạt, 4 E2E notification/submission desktop/narrow đạt sau sửa cuối. Foundation/theme đã đạt ở lượt trước; 2 prototype bỏ qua có chủ đích. Chưa có SSE; chi tiết giới hạn tại kế hoạch.
+
+- [x] **M41/T3 (2026-11-10):** **WHAT** Bổ sung ngữ cảnh Job/Task/nhóm và Annotator/QC vào từng thông báo; **WHERE** app notification orchestration, submissions read contract, notifications DTO/item; **VERIFY** lint/typecheck/14 unit/build, 16 integration, 2 submission E2E DB thật và 2 notification E2E fixture desktop/narrow đạt; nhánh Cần sửa chưa có workflow phát sinh thật, xem kế hoạch.

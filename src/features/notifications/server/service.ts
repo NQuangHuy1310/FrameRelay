@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { requireSession } from "@/features/auth/server/session";
 import { jobAssignmentCondition } from "@/features/jobs/server/access";
@@ -7,7 +7,7 @@ import { getDatabase } from "@/shared/server/db";
 import { RequestError } from "@/shared/server/errors";
 import {
   notificationPageQuerySchema,
-  notificationPageSchema,
+  notificationRecordPageSchema,
   notificationSchema,
 } from "../schemas";
 import { notifications } from "./schema";
@@ -39,20 +39,28 @@ export function recipientCondition(userId: string) {
 export async function listNotifications(headers: Headers, input: unknown) {
   const { user } = await requireSession(headers);
   const query = notificationPageQuerySchema.parse(input);
-  const rows = await getDatabase()
-    .select()
-    .from(notifications)
-    .where(
-      and(
-        recipientCondition(user.id),
-        query.before ? lt(notifications.cursor, query.before) : undefined,
-      ),
-    )
-    .orderBy(desc(notifications.cursor))
-    .limit(query.limit + 1);
+  const db = getDatabase();
+  const [rows, [summary]] = await Promise.all([
+    db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          recipientCondition(user.id),
+          query.before ? lt(notifications.cursor, query.before) : undefined,
+        ),
+      )
+      .orderBy(desc(notifications.cursor))
+      .limit(query.limit + 1),
+    db
+      .select({ unreadCount: count() })
+      .from(notifications)
+      .where(and(recipientCondition(user.id), isNull(notifications.readAt))),
+  ]);
   const page = rows.slice(0, query.limit);
-  return notificationPageSchema.parse({
+  return notificationRecordPageSchema.parse({
     items: page.map(serializeNotification),
+    unreadCount: summary.unreadCount,
     next: rows.length > query.limit ? page.at(-1)!.cursor : null,
   });
 }

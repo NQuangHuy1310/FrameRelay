@@ -33,10 +33,12 @@ export function AppShell({
   children,
   account,
   breadcrumb,
+  actions,
 }: {
   children: React.ReactNode;
   account?: React.ReactNode;
   breadcrumb?: React.ReactNode;
+  actions?: React.ReactNode;
 }) {
   return (
     <SidebarProvider
@@ -55,7 +57,10 @@ export function AppShell({
             <SidebarTrigger aria-label="Bật/tắt điều hướng" />
             {breadcrumb}
           </div>
-          <ThemeSwitcher />
+          <div className="flex shrink-0 items-center gap-1">
+            {actions}
+            <ThemeSwitcher />
+          </div>
         </header>
         <div className="workspace-content">
           <main id="main" tabIndex={-1}>

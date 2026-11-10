@@ -44,11 +44,9 @@ export function AuthField({
       {hint ? (
         <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
       ) : null}
-      <div className="min-h-5">
-        {error ? (
-          <FieldError id={`${id}-error`} errors={[{ message: error }]} />
-        ) : null}
-      </div>
+      {error ? (
+        <FieldError id={`${id}-error`} errors={[{ message: error }]} />
+      ) : null}
     </Field>
   );
 }

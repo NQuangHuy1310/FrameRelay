@@ -48,7 +48,7 @@ export function AuthFields({
     } as const,
   ];
   return (
-    <FieldGroup>
+    <FieldGroup className="gap-4">
       {fields.map(({ name, ...props }) => (
         <Controller
           key={name}

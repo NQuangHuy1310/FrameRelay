@@ -14,6 +14,9 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
 }, testInfo) => {
   const qcContext = await browser.newContext({ baseURL });
   const qcPage = await qcContext.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  qcPage.on("pageerror", (error) => errors.push(error.message));
   const emails = [0, 1].map(
     () => `submissions-${crypto.randomUUID()}@example.test`,
   );
@@ -99,14 +102,12 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
     await qcPage
       .getByRole("button", { name: "Đánh dấu đã đọc", exact: true })
       .click();
-    await expect(qcPage.getByText("Đã đọc ·", { exact: false })).toBeVisible();
+    await expect(qcPage.getByText("Đã đọc", { exact: true })).toBeVisible();
     await qcPage.reload();
     await expect(
       qcPage.getByRole("button", { name: "Đánh dấu đã đọc", exact: true }),
     ).toHaveCount(0);
-    await qcPage
-      .getByRole("link", { name: "Có phần việc mới cần QC", exact: true })
-      .click();
+    await qcPage.getByRole("link", { name: /^Cần QC: Submission Job/ }).click();
     await expect(
       qcPage.getByText("20–40 (21 frame)", { exact: true }),
     ).toBeVisible();
@@ -130,8 +131,12 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    expect(errors).toEqual([]);
   } finally {
-    await qcContext.close();
-    await cleanupWorkflow(emails);
+    try {
+      await qcContext.close();
+    } finally {
+      await cleanupWorkflow(emails);
+    }
   }
 });
