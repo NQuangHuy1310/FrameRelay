@@ -64,6 +64,7 @@ export function JobMatrix({
             end={end}
             catalog={query.data.catalog}
             presentation="spreadsheet"
+            fillContainer
             persisted
             hideClass
             trailingColumns={completionColumns}

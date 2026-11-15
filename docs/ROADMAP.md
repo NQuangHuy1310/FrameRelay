@@ -404,3 +404,15 @@ M37/T2: triển khai và 6 E2E desktop/narrow đã đạt; còn kiểm tra build
 - [x] **T2 (2026-11-10):** **WHAT** Nối trang khi cuộn, giữ item khi lỗi và tổng chưa đọc đúng phạm vi quyền; **WHERE** notifications service/schema/query và tests; **VERIFY** lint/typecheck/14 unit/build đạt, 15 integration DB test đạt, 4 E2E notification/submission desktop/narrow đạt sau sửa cuối. Foundation/theme đã đạt ở lượt trước; 2 prototype bỏ qua có chủ đích. Chưa có SSE; chi tiết giới hạn tại kế hoạch.
 
 - [x] **M41/T3 (2026-11-10):** **WHAT** Bổ sung ngữ cảnh Job/Task/nhóm và Annotator/QC vào từng thông báo; **WHERE** app notification orchestration, submissions read contract, notifications DTO/item; **VERIFY** lint/typecheck/14 unit/build, 16 integration, 2 submission E2E DB thật và 2 notification E2E fixture desktop/narrow đạt; nhánh Cần sửa chưa có workflow phát sinh thật, xem kế hoạch.
+
+
+## M43 — Làm sạch layout workspace
+
+[Kế hoạch M43](plans/m43-workspace-layout-cleanup.md), theo yêu cầu ngày 2026-11-15.
+
+- [x] **T1 (2026-11-15):** **WHAT** Gom layout dùng chung và bỏ CSS Job điều khiển ancestor; **WHERE** app workspace adapter, shared shell/templates/header và CSS legacy; **VERIFY** lint/typecheck/unit/build và ranh giới app → shared.
+- [x] **T2 (2026-11-15):** **WHAT** Chặn hồi quy layout khi điều hướng khỏi Job; **WHERE** tests/e2e/workspace-layout.spec.ts và tài liệu; **VERIFY** Activity giữ Job ẩn, Back/Forward, vùng cuộn/header/footer và desktop/narrow.
+
+- [x] **M43/T3 (2026-11-15):** **WHAT** Chuyển tài khoản lên header và tăng chữ/nội dung footer theo yêu cầu; **WHERE** app session-account/navigation, shared AppShell và auth UserDropdown; **VERIFY** header-account/foundation/Job E2E desktop/narrow, Escape/focus, đăng xuất, zoom và checks tĩnh/build.
+
+- [x] **M43/T4 (2026-11-15):** **WHAT** Cho Matrix phủ phần chiều cao/ngang còn trống; **WHERE** qc-matrix grid/columns, Job workspace và E2E matrix-layout; **VERIFY** viewport 2400×1400, 20 frame/50 ID, resize/sidebar, cuộn riêng và checks tĩnh/build.

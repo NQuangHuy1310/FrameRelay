@@ -65,6 +65,7 @@ Kế hoạch MVP sau setup:
 - [M22 — Group → Task → Job và form thành viên](plans/m22-task-job-workflow.md).
 - [M21 — Dashboard tổng quan minh họa](plans/m21-overview-dashboard.md).
 - [M20 — Chuẩn hóa header và bố cục trang nghiệp vụ](plans/m20-page-layout.md).
+- [M43 — Làm sạch layout workspace](plans/m43-workspace-layout-cleanup.md).
 - [M41 — Thông báo trên header](plans/m41-header-notifications.md).
 - [M42 — Hàng đợi công việc và thông báo trình duyệt](plans/m42-work-queue-browser-notifications.md) (đề xuất chờ duyệt).
 - [M40 — Trang tài khoản độc lập](plans/m40-standalone-auth.md).

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { cn } from "@/shared/lib/utils";
 import { AgGridReact } from "ag-grid-react";
 import {
   AllCommunityModule,
@@ -58,6 +59,7 @@ type Props = {
   allowAbsentDrafts?: boolean;
   persisted?: boolean;
   hideClass?: boolean;
+  fillContainer?: boolean;
   trailingColumns?: ColDef<MatrixRow>[];
   onActivateCell?: (trackId: string, frame: number) => void;
   onFocusCell?: (trackId: string, frame: number | null) => void;
@@ -79,6 +81,7 @@ export function MatrixGrid({
   onFocusCell,
   onActivateCell,
   hideClass = false,
+  fillContainer = false,
   trailingColumns,
   onLoadMore,
 }: Props) {
@@ -111,7 +114,14 @@ export function MatrixGrid({
   );
   return (
     <div
-      className={`matrix-grid matrix-grid-${presentation}`}
+      className={cn(
+        "matrix-grid w-full min-w-0",
+        `matrix-grid-${presentation}`,
+        fillContainer ? "h-full min-h-0" : "h-[560px]",
+        !fillContainer &&
+          presentation === "spreadsheet" &&
+          "max-[600px]:h-[460px]",
+      )}
       aria-label={
         presentation === "spreadsheet"
           ? "Ma trận Track theo frame"

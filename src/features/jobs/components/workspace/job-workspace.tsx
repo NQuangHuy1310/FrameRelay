@@ -30,7 +30,8 @@ export function JobWorkspace({
 
   return (
     <PageLayout
-      className="job-workspace"
+      variant="workspace"
+      className="job-workspace max-[760px]:[&_.page-header_h1]:text-lg"
       header={
         <PageHeader
           title={job.name}

@@ -80,7 +80,8 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
             ? `matrix-frame-header${Math.floor(Number(frame) / 10) % 2 ? " matrix-frame-header-alternate" : ""}`
             : undefined,
           width: compact ? 48 : 140,
-          minWidth: compact ? 44 : undefined,
+          minWidth: compact ? 48 : undefined,
+          flex: compact ? 1 : undefined,
           cellDataType: false,
           valueGetter: ({ data }) => data?.cells[frame],
           valueSetter: ({ data, newValue }) => {

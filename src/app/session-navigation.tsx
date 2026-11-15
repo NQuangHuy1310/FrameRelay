@@ -2,10 +2,8 @@ import { WorkQueueBadge } from "@/features/submissions/components/work-queue-bad
 import { headers } from "next/headers";
 import { Inbox, LayoutGrid, LogIn, UsersRound } from "lucide-react";
 import { getSession } from "@/features/auth/server/session";
-import { UserDropdown } from "@/features/auth/components/user-dropdown";
 import { SidebarNavigation } from "@/shared/components/molecules/sidebar-navigation";
 import {
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
 } from "@/shared/components/ui/sidebar";
@@ -37,19 +35,10 @@ export async function SessionNavigation() {
         ]),
   ];
   return (
-    <>
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarNavigation items={navigationItems} />
-        </SidebarGroupContent>
-      </SidebarGroup>
-      {session ? (
-        <SidebarFooter className="sidebar-user-footer">
-          <UserDropdown
-            user={{ name: session.user.name, email: session.user.email }}
-          />
-        </SidebarFooter>
-      ) : null}
-    </>
+    <SidebarGroup>
+      <SidebarGroupContent>
+        <SidebarNavigation items={navigationItems} />
+      </SidebarGroupContent>
+    </SidebarGroup>
   );
 }

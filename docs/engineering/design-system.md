@@ -74,7 +74,7 @@ Form tạo Job nhập tên, số lượng object và số lượng frames với 
 
 ## Không gian Matrix Job và action theo phân công
 
-Workspace Job dùng toàn chiều rộng vùng nội dung, khoảng đệm 24px desktop/12px mobile; chỉ AG Grid cuộn dữ liệu theo hai chiều. Main/workspace/panel/bảng dùng flex và min-height:0. Toolbar có điều hướng vùng Frame bằng icon có aria-label/Tooltip và nút Chú giải; số ID đã tải thay điều hướng trang Track. Cuộn gần cuối bảng tự tải thêm 50 ID, giữ hàng cũ và vị trí cuộn khi nối trang. Vùng trạng thái báo tải thêm/hết dữ liệu/lỗi có nút thử lại; rowBuffer 5 và row/column virtualization giới hạn DOM theo viewport. Cột ID rộng 64px (tối thiểu 56px, kéo rộng được) ghim trái, Hoàn thành ghim phải (ẩn Class trên Job), frame 48px, tối đa 200 frame/vùng; header số frame căn giữa, đường phân cột cao 100% và xen sắc xanh theo nhóm 10 frame; popup editor gắn body và giữ bàn phím Enter/Escape/Tab.
+Workspace Job dùng toàn chiều rộng vùng nội dung, khoảng đệm 24px desktop/12px mobile; chỉ AG Grid cuộn dữ liệu theo hai chiều. Main/workspace/panel/bảng dùng flex và min-height:0. MatrixGrid nhận fillContainer từ Job, giãn hết phần chiều cao còn lại trong panel qua Tailwind; prototype dùng chiều cao cố định riêng. Toolbar có điều hướng vùng Frame bằng icon có aria-label/Tooltip và nút Chú giải; số ID đã tải thay điều hướng trang Track. Cuộn gần cuối bảng tự tải thêm 50 ID, giữ hàng cũ và vị trí cuộn khi nối trang. Vùng trạng thái báo tải thêm/hết dữ liệu/lỗi có nút thử lại; rowBuffer 5 và row/column virtualization giới hạn DOM theo viewport. Cột ID rộng 64px (tối thiểu 56px, kéo rộng được) ghim trái, Hoàn thành ghim phải (ẩn Class trên Job), frame có chiều rộng tối thiểu 48px và flex chia đều phần còn trống, tối đa 200 frame/vùng; header số frame căn giữa, đường phân cột cao 100% và xen sắc xanh theo nhóm 10 frame; popup editor gắn body và giữ bàn phím Enter/Escape/Tab.
 
 Cuối mỗi hàng giữ checkbox “Hoàn thành toàn bộ ID” cho Annotator để chủ động chọn tất cả, kèm số frame chờ/đã gửi. Chỉ checked khi toàn bộ ranges của ID đã hoàn thành/gửi. Đồng thời click/Enter từng ô chưa gửi để chọn lẻ hoặc bỏ chọn, kể cả sau chọn tất cả; không mở dialog. Nút gửi sớm và ngưỡng giữ nguyên; chỉ frame đã đánh dấu mới gửi. QC chỉ có editor với frame đã gửi và lượt đang mở; owner không thuộc cặp chỉ xem.
 
@@ -82,7 +82,7 @@ Chọn ô lỗi cho Annotator action “Đã sửa frame …”; giữ nguyên m
 
 Grid Job dùng readOnlyEdit để chỉ nhận kết quả đã lưu từ API, có pending/error rõ ràng; refresh giữ kết quả. Prototype tiếp tục bản nháp cục bộ, không ghi DB.
 
-AppShell giữ footer bên ngoài vùng cuộn nội dung, dưới header và main trong flex shell cao theo viewport. Footer có padding dọc 10px, không che nội dung; padding ngang ở Job đồng bộ 24px desktop/12px mobile với workspace.
+AppShell giữ footer bên ngoài vùng cuộn nội dung, dưới header và main trong flex shell cao theo viewport. Footer có padding dọc 12px, chữ 12px, mô tả cộng tác và ghi nhận Nguyễn Quang Huy là người tạo; nội dung tự xuống dòng, không phủ lên main.
 
 Chú giải Matrix dùng definition list theo mã: desktop hai cột, mobile một cột; badge mã 28px màu xanh nhẹ, nhãn 13px/line-height 1.6. Header popover tách mô tả và số lượng; trạng thái ô ở khối nền riêng với ký hiệu + màu. Popover có chiều cao tối đa và cuộn nội dung riêng để không đẩy trang Job.
 

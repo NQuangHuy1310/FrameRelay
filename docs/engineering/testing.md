@@ -136,3 +136,14 @@ Foundation E2E kiểm tra trang login dùng SplitLayout/AuthLayout ngoài AppShe
 - `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/work-queue.spec.ts tests/e2e/work-queue-pagination.spec.ts tests/e2e/browser-notifications.spec.ts tests/e2e/notifications.spec.ts tests/e2e/submissions.spec.ts --workers=2`: source mới, DB thật cho workflow; fixture chỉ dùng để kiểm tra nối trang/lỗi/tên dài. Browser Notifications API được giả lập để quan sát gom/dedup/tab đóng/focus/đổi tài khoản mà không xin quyền hệ điều hành trong headless. Không coi mock là bằng chứng popup thật.
 - `AUTH_E2E=1 NOTIFICATION_LOAD=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/notification-load.spec.ts --project=desktop --workers=1`: 10 tài khoản/20 tab, 27 event/54 lần cập nhật chuông, không chạy cùng integration hoặc E2E khác. File `notification-load.json` lưu máy/OS/tải/p95 trong output test; runtime artifacts không đưa vào Git. Đồng hồ từ trước HTTP request tới chuông là cận trên bảo thủ của commit → UI.
 - Lượt E2E toàn bộ phát hiện lỗi đổi mật khẩu/hủy nháp profile ở desktop/narrow, vẫn tái hiện trong lượt đối chiếu header không gắn runtime SSE; auth/profile không bị sửa trong M42. Một lượt Jobs narrow bị footer che nút khi zoom, phù hợp giới hạn layout đã ghi trước đây. Không tuyên bố toàn bộ E2E đạt. Các kiểm tra liên quan trực tiếp và giới hạn được ghi ở kế hoạch M42.
+
+
+## Layout workspace và điều hướng khỏi Job
+
+`AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/workspace-layout.spec.ts tests/e2e/foundation.spec.ts tests/e2e/theme.spec.ts --workers=2` kiểm tra source hiện tại. Bài workspace-layout tạo tài khoản/nhóm/Job trên DB test, mở Matrix, chuyển qua breadcrumb rồi Back/Forward và sidebar. Khi Activity còn giữ `.job-workspace` ẩn trong DOM, route thường vẫn có max-width 1380px, overflow auto và cuộn được; header/footer đứng yên. Desktop/narrow cùng chạy; hai bài theme dành cho prototype chỉ chạy khi bật harness Matrix riêng.
+
+
+`AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/header-account.spec.ts` kiểm tra tài khoản tên dài ở header, không còn trong sidebar, footer 12px/ghi nhận người tạo, Escape trả focus, điều hướng hồ sơ và đăng xuất trên desktop/narrow. Bài này giảm CSS viewport còn một nửa để kiểm tra bố cục tương đương browser zoom 200%, không dùng `body.zoom` cho tọa độ menu portal; đây không thay cho thao tác zoom thật của trình duyệt.
+
+
+`AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/matrix-layout.spec.ts` kiểm tra Job 20 frame/50 ID trên DB test. Desktop 2400×1400 đo grid cao trên 900px, đáy grid sát padding panel và frame cuối sát cột Hoàn thành; sau đóng sidebar/resize vẫn giãn đúng. Desktop hẹp/mobile giữ cuộn ngang riêng, không tràn trang; footer còn trong viewport. Bài này phát hiện hồi quy chiều cao cố định 560px mà kiểm tra visible đơn thuần bỏ sót.

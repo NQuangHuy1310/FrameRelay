@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronsUpDown, KeyRound, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
 import {
   DropdownMenu,
@@ -12,7 +12,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
-import { useSidebar } from "@/shared/components/ui/sidebar";
 import { useSignOut } from "../hooks/use-sign-out";
 import { AuthFeedback } from "./auth-form-layout";
 
@@ -29,27 +28,33 @@ function UserMenuTrigger({ user, pending }: { user: User; pending: boolean }) {
 
   return (
     <DropdownMenuTrigger
-      className="user-menu-trigger"
+      className="flex min-h-11 max-w-64 items-center gap-2 rounded-lg px-2! py-1.5 text-left text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+      title={user.name}
       disabled={pending}
       aria-label="Mở menu tài khoản"
     >
       <Avatar>
         <AvatarFallback>{initials || "U"}</AvatarFallback>
       </Avatar>
-      <span className="user-menu-summary">
-        <span className="user-menu-name">{user.name}</span>
-        <span className="user-menu-caption">
+      <span className="hidden min-w-0 flex-col sm:flex">
+        <span className="truncate text-[13px] leading-5 font-semibold">
+          {user.name}
+        </span>
+        <span className="text-[11px] leading-4 text-muted-foreground">
           {pending ? "Đang đăng xuất…" : "Tài khoản cá nhân"}
         </span>
       </span>
-      <ChevronsUpDown aria-hidden="true" size={16} />
+      <ChevronDown
+        className="hidden shrink-0 text-muted-foreground sm:block"
+        aria-hidden="true"
+        size={14}
+      />
     </DropdownMenuTrigger>
   );
 }
 
 export function UserDropdown({ user }: { user: User }) {
   const { signOut, pending, error } = useSignOut();
-  const { isMobile, setOpenMobile } = useSidebar();
   const actions = [
     { href: "/account", label: "Thông tin cá nhân", icon: UserRound },
     {
@@ -59,27 +64,25 @@ export function UserDropdown({ user }: { user: User }) {
     },
   ];
   return (
-    <div className="user-menu">
+    <div className="min-w-0">
       <DropdownMenu>
         <UserMenuTrigger user={user} pending={pending} />
         <DropdownMenuContent
-          side={isMobile ? "top" : "right"}
+          side="bottom"
           align="end"
           sideOffset={8}
-          className="user-menu-content"
+          className="w-64 max-w-[calc(100vw-24px)] p-1.5 [&_[data-slot=dropdown-menu-item]]:min-h-11 [&_[data-slot=dropdown-menu-item]]:gap-2.5 [&_[data-slot=dropdown-menu-item]]:px-2.5 [&_[data-slot=dropdown-menu-item]]:py-2 [&_[data-slot=dropdown-menu-item]]:text-[13px]"
         >
           <DropdownMenuGroup>
-            <DropdownMenuLabel className="user-menu-identity">
-              <span>{user.name}</span>
-              <span>{user.email}</span>
+            <DropdownMenuLabel className="flex flex-col gap-1 px-2.5 py-2 wrap-anywhere">
+              <span className="text-[13px] font-semibold text-foreground">
+                {user.name}
+              </span>
+              <span className="text-xs">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {actions.map(({ href, label, icon: Icon }) => (
-              <DropdownMenuItem
-                key={href}
-                render={<Link href={href} />}
-                onClick={() => setOpenMobile(false)}
-              >
+              <DropdownMenuItem key={href} render={<Link href={href} />}>
                 <Icon aria-hidden="true" />
                 {label}
               </DropdownMenuItem>
@@ -90,7 +93,6 @@ export function UserDropdown({ user }: { user: User }) {
             variant="destructive"
             disabled={pending}
             onClick={() => {
-              setOpenMobile(false);
               void signOut();
             }}
           >
