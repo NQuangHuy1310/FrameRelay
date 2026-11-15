@@ -1,5 +1,6 @@
 "use client";
 
+import { BrowserNotificationSettings } from "./browser-notification-settings";
 import { PageHeader } from "@/shared/components/molecules/page-header";
 import { PageLayout } from "@/shared/components/templates/page-layout";
 import { Button } from "@/shared/components/ui/button";
@@ -25,6 +26,7 @@ export function NotificationsPage({ userId }: { userId: string }) {
         />
       }
     >
+      <BrowserNotificationSettings userId={userId} />
       <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card">
         <NotificationFeed userId={userId} className="max-h-[65dvh]" />
       </section>

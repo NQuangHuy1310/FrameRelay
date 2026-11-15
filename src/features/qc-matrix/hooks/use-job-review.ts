@@ -13,10 +13,21 @@ import {
   type JobCellMutation,
 } from "../job-review-schemas";
 
-export function useJobReview(jobId: string, start: number, end: number) {
+export function useJobReview(
+  jobId: string,
+  start: number,
+  end: number,
+  afterTrackId?: string | null,
+) {
   return useInfiniteQuery({
-    queryKey: [...jobKeys.detail(jobId), "review", start, end],
-    initialPageParam: undefined as string | undefined,
+    queryKey: [
+      ...jobKeys.detail(jobId),
+      "review",
+      start,
+      end,
+      afterTrackId ?? "",
+    ],
+    initialPageParam: afterTrackId ?? (undefined as string | undefined),
     queryFn: ({ pageParam, signal }) => {
       const params = new URLSearchParams({
         startFrame: String(start),
@@ -46,6 +57,7 @@ export function useUpdateJobCell(jobId: string) {
       await Promise.all([
         cache.invalidateQueries({ queryKey: jobKeys.detail(jobId) }),
         cache.invalidateQueries({ queryKey: ["activity", jobId] }),
+        cache.invalidateQueries({ queryKey: ["work-queue"] }),
       ]);
     },
   });

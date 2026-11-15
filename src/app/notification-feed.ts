@@ -23,3 +23,20 @@ export async function getNotificationFeed(headers: Headers, input: unknown) {
     }),
   });
 }
+
+export async function getNotificationItem(headers: Headers, id: unknown) {
+  const { getNotification } =
+    await import("@/features/notifications/server/service");
+  const item = await getNotification(headers, id);
+  const contexts = await readNotificationContexts(headers, [
+    item.payload.submissionId,
+  ]);
+  const context = contexts.get(item.payload.submissionId);
+  return {
+    ...item,
+    context:
+      context?.jobId === item.jobId && context.groupId === item.groupId
+        ? context
+        : null,
+  };
+}

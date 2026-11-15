@@ -61,6 +61,7 @@ export type NotificationListItem = z.infer<typeof notificationListItemSchema>;
 export const notificationEventSchema = z
   .object({
     version: z.literal(1),
+    createdAt: z.iso.datetime(),
     id: z.uuid(),
     cursor: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
     kind: notificationKindSchema,

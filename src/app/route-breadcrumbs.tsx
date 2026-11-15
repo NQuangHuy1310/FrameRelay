@@ -14,7 +14,7 @@ const groups = { label: "Nhóm của bạn", href: "/groups" };
 const pageLabels: Record<string, string> = {
   "/": "Tổng quan",
   "/groups": "Nhóm của bạn",
-  "/inbox": "Hàng đợi QC",
+  "/inbox": "Công việc của tôi",
   "/notifications": "Thông báo",
   "/account": "Tài khoản",
   "/login": "Đăng nhập / Đăng ký",

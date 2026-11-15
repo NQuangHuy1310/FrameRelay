@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import type { MatrixTarget } from "../matrix-target";
 import type { GridApi } from "ag-grid-community";
 import type { MatrixRow } from "@/features/qc-matrix/matrix-types";
 import type { CellResult } from "@/features/qc-matrix/region-contract";
@@ -23,10 +24,10 @@ import { useJobMatrixFeedback } from "./use-job-matrix-feedback";
 import { useAnnotationCellToggle } from "./use-annotation-cell-toggle";
 import { useJobWorkflowMutation } from "./workflow-mutations";
 
-export function useJobMatrix(job: JobDetails["job"]) {
-  const navigation = useMatrixNavigation(job);
+export function useJobMatrix(job: JobDetails["job"], target?: MatrixTarget) {
+  const navigation = useMatrixNavigation(job, target);
   const { start, end } = navigation;
-  const infinite = useJobReview(job.id, start, end);
+  const infinite = useJobReview(job.id, start, end, target?.afterTrackId);
   const data = useMemo(
     () => mergeJobReviewPages(infinite.data?.pages),
     [infinite.data],
@@ -36,10 +37,13 @@ export function useJobMatrix(job: JobDetails["job"]) {
     data,
     error: infinite.isFetchNextPageError ? null : infinite.error,
   };
-  const [selection, setSelection] = useState<{
-    trackId: string;
-    frame: number | null;
-  }>();
+  const [selection, setSelection] = useState<
+    | {
+        trackId: string;
+        frame: number | null;
+      }
+    | undefined
+  >(target ? { trackId: target.trackId, frame: target.frame } : undefined);
   const onFocusCell = useCallback((trackId: string, frame: number | null) => {
     setSelection((current) =>
       current?.trackId === trackId && current.frame === frame
@@ -153,17 +157,28 @@ function useCellActions(
   return { cellMutation, onCommit, correct };
 }
 
-function useMatrixNavigation(job: JobDetails["job"]) {
+function useMatrixNavigation(job: JobDetails["job"], target?: MatrixTarget) {
   const api = useRef<GridApi<MatrixRow> | null>(null);
-  const [start, setStart] = useState(job.frameStart);
+  const [start, setStart] = useState(target?.frame ?? job.frameStart);
   const end = Math.min(start + JOB_MATRIX_FRAME_WINDOW - 1, job.frameEnd);
   return {
     start,
     end,
     getGridApi: useCallback(() => api.current, []),
-    onReady: useCallback((grid: GridApi<MatrixRow> | null) => {
-      api.current = grid;
-    }, []),
+    onReady: useCallback(
+      (grid: GridApi<MatrixRow> | null) => {
+        api.current = grid;
+        if (grid && target) {
+          const node = grid.getRowNode(target.trackId);
+          if (node?.rowIndex != null) {
+            grid.ensureIndexVisible(node.rowIndex);
+            grid.ensureColumnVisible(String(target.frame));
+            grid.setFocusedCell(node.rowIndex, String(target.frame));
+          }
+        }
+      },
+      [target],
+    ),
     onFrame: (frame: number) => {
       api.current?.stopEditing(true);
       setStart(Math.max(job.frameStart, Math.min(frame, job.frameEnd)));

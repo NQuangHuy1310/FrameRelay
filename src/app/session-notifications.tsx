@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
 import { getSession } from "@/features/auth/server/session";
-import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { NotificationRuntime } from "./notification-runtime";
 
 export async function SessionNotifications() {
   const session = await getSession(await headers());
-  return session ? <NotificationBell userId={session.user.id} /> : null;
+  return session ? (
+    <NotificationRuntime key={session.user.id} userId={session.user.id} />
+  ) : null;
 }

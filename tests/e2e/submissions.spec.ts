@@ -41,11 +41,10 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
           ],
         },
       });
-    expect((await submit(20, 40, true)).status()).toBe(200);
-    await qcPage.goto("/inbox");
-    await qcPage
-      .getByRole("link", { name: "Submission Job · Mở lượt gửi", exact: true })
-      .click();
+    const sent = await submit(20, 40, true);
+    expect(sent.status()).toBe(200);
+    const sentBody = await sent.json();
+    await qcPage.goto(`/submissions/${sentBody.id}`);
     await expect(
       qcPage.getByRole("heading", { name: "Phạm vi lượt gửi", exact: true }),
     ).toBeVisible();
@@ -107,9 +106,14 @@ test("multi-Track submission validates overlap and allows new ranges", async ({
     await expect(
       qcPage.getByRole("button", { name: "Đánh dấu đã đọc", exact: true }),
     ).toHaveCount(0);
-    await qcPage.getByRole("link", { name: /^Cần QC: Submission Job/ }).click();
+    await qcPage
+      .getByRole("link", { name: /vừa gửi phần cần QC trong Submission Job/ })
+      .click();
+    await expect(qcPage).toHaveURL(
+      new RegExp(`/groups/${groupId}/jobs/${jobId}\\?submission=`),
+    );
     await expect(
-      qcPage.getByText("20–40 (21 frame)", { exact: true }),
+      qcPage.getByRole("heading", { name: "Submission Job", exact: true }),
     ).toBeVisible();
     expect(
       (

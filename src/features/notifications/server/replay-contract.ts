@@ -40,6 +40,7 @@ export async function readNotificationsAfter(headers: Headers, input: unknown) {
   return notificationReplaySchema.parse({
     events: page.map((row) => ({
       version: row.payload.version,
+      createdAt: row.createdAt,
       id: row.id,
       cursor: row.cursor,
       kind: row.kind,
@@ -50,4 +51,13 @@ export async function readNotificationsAfter(headers: Headers, input: unknown) {
     cursor: hasMore ? page.at(-1)!.cursor : highWatermark,
     hasMore,
   });
+}
+
+export async function readNotificationWatermark(headers: Headers) {
+  const { user } = await requireSession(headers);
+  const [stream] = await getDatabase()
+    .select()
+    .from(notificationStreams)
+    .where(eq(notificationStreams.recipientId, user.id));
+  return stream?.cursor ?? 0;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { MatrixTarget } from "../../matrix-target";
 import dynamic from "next/dynamic";
 import { ContentLoading } from "@/shared/components/molecules/content-loading";
 import { useJobMatrix } from "../../hooks/use-job-matrix";
@@ -24,8 +25,14 @@ const Grid = dynamic(
   },
 );
 
-export function JobMatrix({ job }: { job: JobDetails["job"] }) {
-  const matrix = useJobMatrix(job);
+export function JobMatrix({
+  job,
+  target,
+}: {
+  job: JobDetails["job"];
+  target?: MatrixTarget;
+}) {
+  const matrix = useJobMatrix(job, target);
   const completionColumns = useJobCompletionColumns(matrix);
   const { query, rows, start, end, onReady, onCommit, onFocusCell } = matrix;
   return (

@@ -76,3 +76,14 @@ export async function markNotificationRead(headers: Headers, input: unknown) {
   if (!row) throw new RequestError(404, "Không tìm thấy thông báo.");
   return serializeNotification(row);
 }
+
+export async function getNotification(headers: Headers, input: unknown) {
+  const { user } = await requireSession(headers);
+  const id = z.uuid().parse(input);
+  const [row] = await getDatabase()
+    .select()
+    .from(notifications)
+    .where(and(eq(notifications.id, id), recipientCondition(user.id)));
+  if (!row) throw new RequestError(404, "Không tìm thấy thông báo.");
+  return serializeNotification(row);
+}

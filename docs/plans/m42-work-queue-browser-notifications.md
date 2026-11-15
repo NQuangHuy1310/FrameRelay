@@ -1,6 +1,8 @@
 # M42 — Hàng đợi công việc và thông báo trình duyệt
 
-Trạng thái: **Đề xuất để người dùng duyệt; chưa triển khai**. Ngày lập: 2026-11-10.
+Trạng thái: **Đang triển khai T2–T6, Đợt A; người dùng yêu cầu tiếp tục ngày 2026-11-11**. Ngày lập: 2026-11-10.
+
+Yêu cầu tiếp tục ngày 2026-11-11 sau bàn giao mẫu cho phép nối T2–T6 theo hướng T1. Thực hiện Đợt A trước, dùng các giá trị 3 giây/5 phút/30 giây trong kế hoạch. Đợt B vẫn cần duyệt riêng.
 
 ## Mục tiêu
 
@@ -105,7 +107,7 @@ Thực hiện tuần tự; T4/T5 có thể phục vụ submission.ready dù M12 
 8. UI desktop/narrow, bàn phím, focus, sáng/tối, empty/loading/error và dữ liệu cũ khi tải thêm lỗi được kiểm chứng.
 9. Chạy `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`; integration trên DB test riêng khi thay query/DB; E2E source hiện tại với hai tài khoản. Notification hệ thống cần kiểm tra thủ công ngoài browser automation; fixture không thay bằng chứng sự kiện thật.
 
-## Những lựa chọn cần người dùng duyệt
+## Những lựa chọn tại thời điểm đề xuất (đã chọn Đợt A ngày 2026-11-11)
 
 - Đổi Hàng đợi QC thành Công việc của tôi, gom theo Job, mặc định Cần QC/Cần sửa theo assignment; lịch sử vẫn theo lượt gửi.
 - Dùng trạng thái ô để xác định việc hiện tại, không chờ full feedback M12 và không tự đóng submission.
@@ -115,3 +117,103 @@ Thực hiện tuần tự; T4/T5 có thể phục vụ submission.ready dù M12 
 ## Kiểm chứng lần lập kế hoạch
 
 Chỉ thay tài liệu, chưa thay source, dependency, DB hay khởi chạy dịch vụ. Kiểm chứng whitespace và liên kết nội bộ được thực hiện khi bàn giao kế hoạch; các kiểm thử runtime ở trên là yêu cầu cho triển khai, chưa chạy cho M42.
+
+
+## T1 — Bản mẫu để duyệt (2026-11-10)
+
+Chạy `pnpm exec tsx scripts/work-queue-prototype.mts`, mở `http://127.0.0.1:3110/work-queue-prototype`. Harness tạo adapter tạm bằng exclusive write, không ghi đè route có sẵn; Ctrl+C gỡ adapter. Route không tồn tại trong build sản phẩm thông thường. Không chạy harness cùng một lượt E2E khác dùng `.next-e2e`.
+
+Mẫu nằm tại [submissions/prototype](../../src/features/submissions/prototype/prototype-page.tsx), luôn ghi rõ fixture, không gọi API hoặc ghi dữ liệu. Inbox và chuông M41 vẫn dùng source hiện hữu. “Xem phạm vi mẫu” mở minh họa các ô; chưa phải điều hướng Matrix thật hoặc kiểm tra quyền server.
+
+Contract đề xuất dùng để duyệt:
+
+| Nội dung | Quy tắc và ví dụ trong mẫu |
+| --- | --- |
+| Đơn vị | Một Job/dòng; Job Lidar 01 có ba lượt gửi, mở lịch sử thấy đủ ba phạm vi |
+| Mặc định | Cần tôi xử lý: hợp các Job cần QC hoặc sửa theo assignment; tài khoản chỉ một vai trò nhận tập tương ứng. Linh QC nhóm Lidar, Annotator nhóm Camera thấy hai Job phân biệt |
+| Cần QC | Chỉ scope đã gửi và còn được phép ghi; chưa có kết quả/pending cộng fixed. Lidar 01 có bốn ô lần đầu và một fixed |
+| Cần sửa | Lỗi open trong scope được phép sửa; Minh thấy một Job/một ô, Linh thấy Camera với hai ô |
+| Cùng Job | Lidar 01 đồng thời có việc QC và sửa ở hai phía; không gộp thành một trạng thái |
+| Ngoài hàng đợi | Ô đã QC không lỗi, verified, chưa gửi và không tồn tại không tạo việc; verified vẫn giữ mã lỗi |
+| Hết việc | Lidar 03 rời hàng đợi, vẫn nằm trong Đã gửi của Minh với submission Chờ QC nguyên trạng |
+| Thứ tự | Mẫu dùng thời điểm gửi tăng dần và ghi nhãn gửi; chưa đủ lịch sử để khẳng định thời điểm bắt đầu chờ |
+| Badge | Đếm Job trong bộ lọc và điều kiện tìm/nhóm; độc lập số notification chưa đọc |
+| Owner | Không thuộc cặp có hàng đợi rỗng, tiếp tục xem toàn bộ qua Groups/Overview |
+
+Mọi số đếm trong mẫu là fixture hữu hạn, **không phải** thuật toán tổng hợp server. T2 phải thực hiện cursor, count độc lập trang, lọc Task/Job, kiểm tra membership/assignment và quyền sửa hiện hành qua contracts hẹp; tính khoảng đóng từ ranges hợp lệ và ô thưa, không dựng tích object × frame. T2 cũng cần định vị Matrix thật và trạng thái loading/error/tải thêm giữ dữ liệu cũ. Mẫu không chứng minh các yêu cầu backend này.
+
+Kiểm chứng source cuối ngày 2026-11-10:
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (14/14), `pnpm build`: đạt. Build không chứa `/work-queue-prototype`.
+- `WORK_QUEUE_PROTOTYPE=1 pnpm test:e2e tests/e2e/work-queue-prototype.spec.ts`: 4/4 đạt trên desktop/narrow sau khi tách component. Kiểm tra giao diện sáng/tối, reduced motion, CSS zoom 200%, Escape trả focus và không tràn ngang; ảnh theme tối được xem trực tiếp. Đây chưa phải kiểm chứng screen reader/browser zoom/thiết bị thật.
+- Lượt build đầu thất bại do dev type cache còn tham chiếu adapter thử đã gỡ. Đã bổ sung cleanup generated types của harness sau khi child kết thúc; chạy lại E2E và toàn bộ checks ở trên đạt.
+- Không chạy DB integration/hai session thật hoặc thử notification hệ thống vì thay đổi hiện tại chỉ là mẫu fixture; chưa có query/DB/transport mới. Không coi tài khoản giả lập là bằng chứng phân quyền.
+
+Trạng thái tại lần bàn giao mẫu 2026-11-10: T1 chờ duyệt, T2–T6 chưa thực hiện. Yêu cầu tiếp tục 2026-11-11 và kết quả triển khai được ghi ở các mục bên dưới; không có schema/migration, dependency hoặc Web Push mới.
+
+
+## Phương án thực hiện đã chọn — 2026-11-11
+
+Thứ tự là hàng đợi DB → chuông theo sự kiện → SSE M13 cho `submission.ready` → Notifications API desktop → kiểm chứng. Không thêm dependency, schema hay migration. Web Push và workflow feedback M12 vẫn nằm ngoài thay đổi này.
+
+- Ranh giới: jobs xuất SQL contract assignment/presence/thứ tự Track; qc-matrix xuất contract tổng hợp ô thưa; submissions giữ query/cursor/DTO hàng đợi; app ghép hai contract đọc để tránh vòng phụ thuộc service giữa submissions và qc-matrix.
+- Tổng hợp bằng PostgreSQL `int8range`/multirange, hợp phạm vi đã gửi được phép ghi, cắt theo presence, trừ ô reviewed và đếm open/fixed riêng. Không dùng `generate_series` hay dựng tích object × frame. Chỉ pending thuộc workflow ghi hiện có được tạo việc; không suy accepted hoặc bỏ mã lỗi.
+- Badge do server tính trên toàn bộ scope theo cùng bộ lọc, độc lập cursor và notification unread. Seek cursor chứa thời gian UTC có microsecond cùng UUID; DTO/cursor/query đều được Zod kiểm tra. Nhãn thời gian là “Lượt gửi đầu tiên”, không khẳng định thời điểm bắt đầu chờ sửa khi thiếu lịch sử tương ứng.
+- SSE đăng ký trước khi đọc baseline/replay; một LISTEN/process, tối đa 128 subscription và 8/tài khoản/process, buffer 16 KiB/kết nối, replay tối đa 50 event/trang, heartbeat và kiểm tra lại session/quyền 15 giây. Listener mất kết nối đóng stream để client reconnect/backoff; kết nối lại đọc từ DB theo cursor.
+- Tab đầu đồng bộ chuông bằng HTTP và lấy baseline, không phát popup lịch sử. Các tab có stream riêng để cập nhật query; Web Locks chọn một tab trình bày mỗi đợt, BroadcastChannel chia sẻ trạng thái focus/Job, ID đã trình bày lưu local có giới hạn 512/5 phút. Các tab cùng giữ đợt pending nên tab khác tiếp quản khi tab trình bày đóng. Đây không phải bảo đảm exactly-once của hệ điều hành.
+- Chỉ xin quyền khi bấm, tùy chọn theo user/trình duyệt. Browser cần HTTPS/localhost, Notifications, Web Locks và BroadcastChannel; không hỗ trợ thì chuông HTTP/SSE vẫn dùng được. Click kiểm tra lại session và recipient trước mở Job; đóng popup không mark-read.
+
+Bằng chứng cuối và phần chưa nghiệm thu được cập nhật sau kiểm thử; chưa đánh dấu M13 hoặc T6 hoàn tất trong lúc đang chạy.
+
+
+## Các lỗi và phần chưa nghiệm thu — ghi nhận theo yêu cầu 2026-11-11
+
+### Lỗi còn tái hiện, chưa sửa trong M42
+
+| Mã | Luồng / nơi kiểm tra | Cách tái hiện | Mong đợi | Thực tế và bằng chứng | Phạm vi / trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| ERR-01 | Đổi mật khẩu; [auth-actions](../../tests/e2e/auth-actions.ts), [auth E2E](../../tests/e2e/auth.spec.ts) | Đăng ký → mở Đổi mật khẩu → nhập mật khẩu hiện tại sai → sửa xác nhận mật khẩu mới cho khớp → gửi | Hiển thị “Mật khẩu hiện tại không đúng.” | E2E desktop/narrow chờ 5 giây nhưng không thấy thông báo; lỗi tái hiện cả khi header chỉ render chuông, không gắn runtime SSE mới | Lỗi phản hồi/validation form tài khoản; chưa xác định nguyên nhân gốc, chưa sửa auth trong M42 |
+| ERR-02 | Hủy nháp hồ sơ; [profile E2E](../../tests/e2e/profile.spec.ts), [profile hook](../../src/features/auth/hooks/use-update-profile.ts) | Đăng ký tên ban đầu → nhập tên trống và gửi để thấy validation → nhập “Bản nháp” → bấm Hủy thay đổi | Ô tên trở lại tên đã lưu ban đầu | Desktop/narrow vẫn giữ “Bản nháp”; lỗi tái hiện cả khi bỏ runtime SSE khỏi header | Form hồ sơ chưa hủy nháp đúng trong hành trình này; chưa sửa trong M42 |
+| ERR-03 | Job ở viewport hẹp khi zoom; [Jobs E2E](../../tests/e2e/jobs.spec.ts) | Chạy hành trình Groups → Task → thêm Job ở project narrow, gồm bước zoom của bài kiểm tra | Nút Thêm Job cuộn tới được và nhận click | Timeout 60 giây; trace ghi `footer intercepts pointer events` khi bấm Thêm Job | Lỗi bố cục/focus viewport hẹp, có giới hạn tương tự đã ghi trong hồ sơ M22; chưa kết luận nguyên nhân gốc, chưa mở rộng sửa layout trong M42 |
+
+Lệnh tái hiện chung: `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/auth.spec.ts tests/e2e/profile.spec.ts tests/e2e/jobs.spec.ts --workers=2`. Có thể thêm `--project=desktop` hoặc `--project=narrow` để tách môi trường. Dùng DB test riêng; không dùng dữ liệu production.
+
+Lượt E2E toàn bộ: **30 đạt, 7 lỗi, 15 bỏ qua**. Bảy lỗi gồm hai trường hợp ERR-01, hai ERR-02, một ERR-03 và hai selector phân trang M42 đã sửa ở bảng dưới. Đối chiếu không gắn runtime SSE: auth/profile desktop vẫn lỗi tương ứng, một bài tổng quan đạt; source header được khôi phục ngay sau kiểm tra. Đối chiếu này chứng minh lỗi không cần runtime SSE để tái hiện, **không phải** bằng chứng chạy toàn bộ HEAD trước M42 hoặc đã tìm ra nguyên nhân gốc.
+
+Logs/trace là artifacts local trong `scratch/` và `test-results/`, không đưa vào Git và không sao chép thông tin đăng nhập trong đó vào tài liệu. Khi chạy E2E tiếp theo, output mặc định có thể bị ghi lại; bảng này giữ các bước và kết quả cần tái hiện.
+
+### Lỗi phát hiện trong M42 đã sửa
+
+| Mã | Vấn đề | Cách sửa / kiểm chứng |
+| --- | --- | --- |
+| FIX-01 | Next Cache Components từ chối `export const runtime = "nodejs"` ở route stream | Dùng Node runtime mặc định, gỡ segment config không tương thích; production build và E2E stream đạt |
+| FIX-02 | Liên kết mở Job được Base UI Button gán semantics button; bài kiểm tra không tìm được role link | Render Next Link trực tiếp với buttonVariants; E2E mở Matrix tại `work=qc` đạt desktop/narrow |
+| FIX-03 | Selector lỗi phân trang bắt cả Next route announcer và thông báo ứng dụng | Scope selector vào main; E2E giữ 20 Job khi 503 rồi tải đủ 25 Job đạt desktop/narrow |
+| FIX-04 | Cancel stream có thể đóng controller đã đóng; quota kiểm tra quá muộn trong ReadableStream start | Tách consumer-cancel cleanup và kiểm tra quota trước tạo stream; integration cancel/quota/slow-client đạt |
+| FIX-05 | SQL assignment bị trùng tên bảng giữa scope trong/ngoài ở bản nháp truy vấn | Dùng alias Job và currentRoleCondition trực tiếp; integration count/outsider/thu hồi role đạt |
+| FIX-06 | Click popup gộp chỉ mở hàng đợi action có thể không còn Job sau khi xử lý xong | Thêm `/inbox?jobId=…&history=1`, kiểm tra lại quyền server và dùng lịch sử lượt gửi độc lập số việc; E2E scoped history có ba lượt đạt |
+
+### Chưa có bằng chứng nghiệm thu đầy đủ
+
+- Popup hệ điều hành thật và hành vi Chrome/Edge/Safari trên thiết bị sử dụng; headless chỉ kiểm tra qua Notifications API giả lập với sự kiện thật.
+- Restart toàn bộ process ứng dụng trong browser journey; đã thử terminate/reconnect PostgreSQL listener và browser offline/reconnect.
+- Feedback hai chiều M12 chưa có sự kiện thật; Web Push sau đóng tab chưa triển khai, cần phạm vi Đợt B riêng.
+- Không tuyên bố toàn bộ E2E hoặc toàn bộ M13/M42 hoàn tất khi các mục này còn mở.
+
+
+## Kết quả triển khai và kiểm chứng cuối — 2026-11-11
+
+- Đã triển khai Đợt A; `/inbox` là hàng đợi Job thật, có badge server/tìm/lọc/phân trang/lịch sử. `/notifications` có lịch sử sự kiện và cài đặt thông báo trình duyệt. Đã nối SSE cho `submission.ready`; không có Web Push, migration hoặc dependency mới.
+- Static/unit: `pnpm lint`, `pnpm typecheck`, `pnpm test` (16/16) và `pnpm build` đạt. Build có các route work-queue/SSE/item và không chứa route fixture.
+- DB test riêng: `pnpm test:integration` đạt 18/18. Lượt mở rộng `notification-stream.test.ts` đạt quota 8/user, singleton, listener restart, role/logout, replay và slow-client buffer không vượt 18.000 byte; bài thử chờ subscription thu hồi trước khi đọc để không vô tình giải phóng backpressure.
+- E2E liên quan trực tiếp M42: **9 đạt, 1 bỏ qua có chủ đích** trên desktop/narrow. Bao gồm hàng đợi thật/scoped history, nối trang/503 giữ dữ liệu cũ, chuông/submission và browser API giả lập với sự kiện DB thật; nhiều tab, đóng tab, gom sự kiện, tắt tùy chọn, focus đúng Job và đổi tài khoản. Jobs desktop thêm một bài đạt; Jobs narrow vẫn ERR-03. Lượt kết hợp là **10 đạt, 1 lỗi, 1 bỏ qua**. Không coi kết quả này là toàn bộ E2E đạt.
+- Tải source cuối: `AUTH_E2E=1 NOTIFICATION_LOAD=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/notification-load.spec.ts --project=desktop --workers=1`: đạt. Máy Apple M3 Pro, 12 core, RAM 36 GiB, Darwin 25.6.0, Node 24.21.0; Next development server nguồn hiện tại, PostgreSQL test local; 10 tài khoản/20 tab, 27 submission thật, 54 cập nhật chuông, các HTTP mutation gửi tuần tự. **54/54 dưới 2 giây, p95 215 ms, tối đa 777 ms**, đo từ trước request đến chuông (cận trên gồm transaction/HTTP). Hai tab offline nhận đủ lần gửi bổ sung sau reconnect. File bằng chứng local được sao lưu tại `scratch/m42-load-final.json`, không commit artifact.
+- Phần chưa nghiệm thu và lỗi tái hiện được giữ trong [bảng lỗi](#các-lỗi-và-phần-chưa-nghiệm-thu--ghi-nhận-theo-yêu-cầu-2026-11-11). Không tạo commit/push hoặc dùng DB phát triển cho integration.
+
+## Kiểm tra trước commit — 2026-11-15
+
+- `git diff --check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (16/16) và `pnpm build`: đạt. Build không chứa route prototype.
+- `TEST_DATABASE_URL=…/framerelay_test pnpm test:integration`: 18/18 đạt trên PostgreSQL test riêng, gồm hàng đợi và vòng đời SSE/replay/listener/quota/client chậm.
+- `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e --workers=2`: 32 đạt, 5 lỗi, 15 bỏ qua. Các bài hàng đợi, phân trang, thông báo trình duyệt, chuông và submission đạt. Năm lỗi tái hiện ERR-01 (desktop/narrow), ERR-02 (desktop/narrow) và ERR-03 (narrow) trong bảng lỗi phía trên; không sửa auth/profile/layout trong lượt kiểm tra này.
+- `WORK_QUEUE_PROTOTYPE=1 pnpm test:e2e tests/e2e/work-queue-prototype.spec.ts --workers=2 --output=scratch/review-m42-prototype`: 4/4 đạt desktop/narrow; harness gỡ route tạm sau khi kết thúc.
+- Không chạy lại phép đo tải, prototype Matrix hoặc kiểm chứng popup hệ điều hành thật. Không coi lượt kiểm tra này là nghiệm thu toàn bộ M13/M42. Artifacts E2E giữ local và không commit.

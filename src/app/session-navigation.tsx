@@ -1,3 +1,4 @@
+import { WorkQueueBadge } from "@/features/submissions/components/work-queue-badge";
 import { headers } from "next/headers";
 import { Inbox, LayoutGrid, LogIn, UsersRound } from "lucide-react";
 import { getSession } from "@/features/auth/server/session";
@@ -22,7 +23,8 @@ export async function SessionNavigation() {
           },
           {
             href: "/inbox",
-            label: "Hàng đợi QC",
+            label: "Công việc của tôi",
+            badge: <WorkQueueBadge userId={session.user.id} />,
             icon: <Inbox aria-hidden="true" />,
           },
         ]

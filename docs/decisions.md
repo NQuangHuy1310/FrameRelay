@@ -137,3 +137,15 @@ Người dùng chọn khai báo phạm vi xuất hiện cho ID thay vì suy ph�
 ## 2026-11-09 — Thao tác trực tiếp trên từng ô thay nhập phạm vi
 
 Người dùng phản hồi object xuất hiện xen kẽ khiến nhập khoảng thủ công bất tiện và yêu cầu bỏ dialog, bấm ô là đổi trạng thái. Quyết định này thay phương án M37: UI chỉ click/Enter từng frame để hoàn thành hoặc hoàn tác trước khi gửi, không yêu cầu khai báo lại ranges. Giữ checkbox hoàn thành toàn hàng theo nhắc lại của người dùng; chọn tất cả và chọn lẻ cùng tồn tại. Cột cuối kèm số frame chờ gửi/đã gửi. Không suy frame chưa chọn là hoàn thành; ngưỡng/gửi sớm và kiểm tra quyền/revision giữ nguyên. Phần đã gửi QC không được hoàn tác qua click. Gỡ API/UI presence vừa thêm, bảo toàn dữ liệu và log cũ.
+
+
+## M42 — Contract hàng đợi đang chờ duyệt mẫu, 2026-11-10
+
+Người dùng yêu cầu thực hiện [M42](plans/m42-work-queue-browser-notifications.md). Đã dựng mẫu T1 với fixture theo Job, lịch sử theo lượt gửi, open/fixed/verified và assignment theo từng nhóm. Bảng contract cùng lệnh xem mẫu nằm trong kế hoạch; chưa coi contract/giao diện này là quyết định đã chốt trước khi người dùng xem và duyệt. Sau cổng duyệt mới nối dữ liệu thật theo T2; Đợt A là phạm vi đề xuất, Web Push Đợt B cần duyệt riêng. Chưa thay workflow feedback M12 hoặc trạng thái triển khai M13.
+
+
+## M42 — Tiếp tục theo Đợt A, 2026-11-11
+
+Sau khi nhận mẫu T1, người dùng yêu cầu tiếp tục triển khai và chọn phương án thực hiện phù hợp nhất. Triển khai hàng đợi theo Job và trạng thái ô hiện hành, lịch sử theo lượt gửi; owner không thuộc cặp không có việc cá nhân. Mặc định “Cần tôi xử lý” là hợp phân biệt các Job cần QC/sửa theo assignment từng nhóm; các bộ lọc riêng vẫn có sẵn.
+
+Thực hiện Đợt A với SSE/LISTEN cho `submission.ready`, notification desktop khi còn tab, gom cùng Job 3 giây và chỉ nhắc event không quá 5 phút; hàng đợi hiển thị refetch 30 giây để bù thay đổi ô chưa có event. Cho phép thực hiện transport M13 trước khi hoàn thành workflow feedback M12; nghiệm thu hai chiều M13 vẫn phụ thuộc M12. Không tự triển khai Web Push Đợt B, không coi popup hệ điều hành là exactly-once.

@@ -282,3 +282,13 @@ Annotator báo đã sửa từng frame có lỗi, giữ mã lỗi QC cũ; QC xá
 ### Điều chỉnh bảng Job — 2026-11-09
 
 Theo yêu cầu mới: bỏ cột Class trên Job, ID hiển thị từ 1 đến số lượng object; cuối mỗi hàng là checkbox Hoàn thành cho Annotator và trạng thái chờ gửi/đã gửi QC. Bỏ bộ chọn ID và checkbox hoàn thành dưới bảng. Giữ gửi theo ngưỡng và nút gửi sớm cuối bảng. ID mới mặc định áp dụng toàn bộ frame Job, ID đã có ranges/kết quả được giữ lại; Job legacy không khai báo objectCount vẫn dùng Track thật.
+
+
+## M42 — Mẫu Công việc của tôi đang chờ duyệt
+
+Yêu cầu thực hiện M42 ngày 2026-11-10 đã bắt đầu bằng mẫu T1. Contract đề xuất gom theo Job, giữ lịch sử lượt gửi, xét assignment theo từng nhóm và tách open/fixed/verified được mô tả tại [kế hoạch M42](../plans/m42-work-queue-browser-notifications.md#t1--bản-mẫu-để-duyệt-2026-11-10). Đây chưa thay yêu cầu nghiệp vụ đã chốt hoặc Inbox sản phẩm; cần người dùng xem mẫu trước bước nối dữ liệu thật.
+
+
+## M42 — Tiếp tục thực hiện, 2026-11-11
+
+Yêu cầu tiếp tục sau mẫu cho phép nối dữ liệu thật theo contract hàng đợi theo Job và Đợt A. `/inbox` là Công việc của tôi; count Job cần hành động độc lập notification chưa đọc. QC/sửa xét phạm vi pending được phép ghi và trạng thái ô, không tự đóng submission. Thông báo desktop opt-in khi còn tab, gom cùng Job 3 giây và không nhắc replay cũ quá 5 phút. Web Push Đợt B và feedback hai chiều thật vẫn chưa thuộc phần đã triển khai.

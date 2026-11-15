@@ -1,3 +1,4 @@
+import { resolveJobWorkTarget } from "@/app/job-work-target";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -10,6 +11,7 @@ import { JobWorkspace } from "@/features/jobs/components/workspace/job-workspace
 
 async function Content({
   params,
+  searchParams,
 }: PageProps<"/groups/[groupId]/jobs/[jobId]">) {
   if (!(await getSession(await headers()))) redirect("/login");
   const ids = z
@@ -25,7 +27,18 @@ async function Content({
     throw error;
   }
   if (access.job.groupId !== ids.data.groupId) notFound();
-  return <JobWorkspace jobId={ids.data.jobId} />;
+  const target = await resolveJobWorkTarget(
+    await headers(),
+    ids.data.jobId,
+    await searchParams,
+  );
+  return (
+    <JobWorkspace
+      key={`${ids.data.jobId}:${JSON.stringify(target)}`}
+      jobId={ids.data.jobId}
+      target={target}
+    />
+  );
 }
 
 export default function Page(

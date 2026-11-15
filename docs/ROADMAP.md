@@ -1,13 +1,17 @@
 # Lộ trình FrameRelay
 
-## Đề xuất chờ duyệt — M42 (2026-11-10)
+## Đang nghiệm thu — M42 (2026-11-11)
 
-[Kế hoạch M42](plans/m42-work-queue-browser-notifications.md). Chưa triển khai; chưa thay quyết định nghiệp vụ hoặc trạng thái M13.
+[Kế hoạch M42](plans/m42-work-queue-browser-notifications.md). Đã triển khai Đợt A: hàng đợi theo Job, chuông theo sự kiện, SSE cho submission.ready và tùy chọn thông báo desktop khi còn tab. Web Push chưa triển khai; M13 vẫn chưa hoàn tất hai chiều vì workflow feedback M12 chưa có.
 
-- [ ] **T1:** **WHAT** Tách hàng đợi công việc theo Job khỏi lịch sử thông báo, chốt cách xác định việc còn lại theo ô; **WHERE** submissions, contracts jobs/qc-matrix và notifications UI; **VERIFY** duyệt contract/mẫu, đúng quyền, số việc độc lập chưa đọc và giữ lịch sử lượt gửi.
-- [ ] **T2:** **WHAT** Nối SSE M13 và thông báo trình duyệt, Web Push là phạm vi tùy chọn; **WHERE** notifications, app composition và tests; **VERIFY** tab nền/nhiều tab, replay/logout/quyền, kiểm chứng tải M13 và giới hạn đóng tab; chi tiết tasks trong kế hoạch.
+- [x] **T1 (2026-11-11):** **WHAT** Duyệt hướng mẫu/contract theo yêu cầu tiếp tục; **WHERE** submissions/prototype và decisions; **VERIFY** mẫu desktop/narrow và người dùng yêu cầu nối tiếp.
+- [x] **T2 (2026-11-11):** **WHAT** Hàng đợi DB, tổng độc lập cursor, assignment và định vị Matrix; **WHERE** submissions, jobs/qc-matrix contracts, app; **VERIFY** DB test ranges lớn, open/fixed/verified, phân trang, quyền và E2E sự kiện thật.
+- [x] **T3 (2026-11-11):** **WHAT** Chuông mô tả hành động, click mark-read và mở scope Job; **WHERE** notifications/app; **VERIFY** E2E notification/submission và giữ lịch sử M41.
+- [x] **T4 (2026-11-11):** **WHAT** Listener/SSE/replay một chiều, invalidation và bounded resources; **WHERE** notifications/server và app runtime; **VERIFY** DB test restart/logout/role, 8 stream/user, buffer client chậm và offline recovery.
+- [ ] **T5:** **WHAT** Đã có opt-in, gom/dedup/focus/account switch; còn xác minh popup hệ điều hành thật; **WHERE** notifications browser settings/coordinator; **VERIFY** E2E API giả lập với sự kiện DB thật đã đạt, chưa thay cho kiểm tra Chrome/Edge/Safari thực tế.
+- [ ] **T6:** **WHAT** Đồng bộ bằng chứng và nghiệm thu tổng thể; **WHERE** testing và M13/M42; **VERIFY** ghi rõ lỗi E2E ngoài phạm vi và giới hạn desktop/feedback; chưa tuyên bố toàn bộ milestone hoàn tất.
 
-Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M11 hoàn tất tài khoản, nhóm, Job/Track và gửi QC/Inbox HTTP. M12 đã hoàn tất T1.1 (schema/API đọc vùng), tiếp theo T1.2; workflow feedback và mục tiêu tải M13 đã được xác nhận. M13–M14 chưa bắt đầu.
+Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 đã đạt prototype, quyết định tài khoản/membership và frame/log đã được bổ sung. M09–M11 hoàn tất tài khoản, nhóm, Job/Track và gửi QC/Inbox HTTP. M12 đã hoàn tất T1.1 (schema/API đọc vùng), tiếp theo T1.2; workflow feedback và mục tiêu tải M13 đã được xác nhận. M13 đã có transport một chiều theo M42; M14 chưa bắt đầu.
 
 | Phase | Kết quả chính | Milestones | Trạng thái |
 | --- | --- | --- | --- |
@@ -16,7 +20,7 @@ Ngày cập nhật kế hoạch MVP: 2026-11-09. Phase 1 đã hoàn tất; M08 �
 | 3 | Auth và groups/membership | M09 | Hoàn tất 2026-11-09 |
 | 4 | Job workspace, phân công và Track | M10 | Hoàn tất 2026-11-09 |
 | 5 | Submission, Matrix, feedback, kiểm tra lại và log | M11–M12 | M11 hoàn tất; M12 đang triển khai |
-| 6 | Thông báo realtime và recovery | M13 | Chưa bắt đầu |
+| 6 | Thông báo realtime và recovery | M13 | Một chiều submission.ready đã triển khai; chưa nghiệm thu hai chiều |
 | 7 | Nghiệm thu và bàn giao local | M14 | Chưa bắt đầu |
 
 ## Phase 1 — Nền tảng và tổ chức code
@@ -114,7 +118,7 @@ Mục tiêu: nền tảng chạy local, code có ranh giới rõ trước khi ph
 
 **Điều kiện kết thúc phase:** Hai chiều SSE đúng người nhận, có tải bù khi ngắt mạng/restart và giới hạn tài nguyên.
 
-- [ ] **M13 — SSE và phục hồi thông báo — chưa bắt đầu.** [Kế hoạch](plans/m13-realtime-recovery.md).
+- [ ] **M13 — SSE và phục hồi thông báo — đã nối submission.ready; chưa hoàn tất feedback hai chiều.** [Kế hoạch](plans/m13-realtime-recovery.md).
 
   - [ ] **T1:** **WHAT** Listener và SSE có xác thực; **WHERE** notifications/server; src/app/api/notifications/; **VERIFY** một listener/process, cleanup và quyền stream.
   - [ ] **T2:** **WHAT** Tải bù và cập nhật cache; **WHERE** notifications/hooks; query keys liên quan; **VERIFY** không mất/trùng event khi fetch/subscribe và reconnect.

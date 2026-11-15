@@ -1,5 +1,6 @@
 "use client";
 
+import type { MatrixTarget } from "../../matrix-target";
 import { PageLayout } from "@/shared/components/templates/page-layout";
 import { PageHeader } from "@/shared/components/molecules/page-header";
 import { PageLoading } from "@/shared/components/templates/page-loading";
@@ -7,7 +8,13 @@ import { QueryError } from "@/shared/components/molecules/query-error";
 import { useJobWorkspace } from "../../hooks/use-job-workspace";
 import { JobMatrix } from "../matrix/job-matrix";
 
-export function JobWorkspace({ jobId }: { jobId: string }) {
+export function JobWorkspace({
+  jobId,
+  target,
+}: {
+  jobId: string;
+  target?: MatrixTarget;
+}) {
   const { query, loading } = useJobWorkspace(jobId);
   if (loading) return <PageLoading label="Đang tải Job…" />;
   if (query.error)
@@ -31,7 +38,11 @@ export function JobWorkspace({ jobId }: { jobId: string }) {
         />
       }
     >
-      <JobMatrix key={job.id} job={job} />
+      <JobMatrix
+        key={`${job.id}:${JSON.stringify(target)}`}
+        job={job}
+        target={target}
+      />
     </PageLayout>
   );
 }

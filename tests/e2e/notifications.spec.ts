@@ -49,6 +49,7 @@ test("header notifications keep pages, retry loading and persist read state", as
         ),
       });
     }
+    if (url.pathname !== "/api/notifications") return route.continue();
     const before = Number(url.searchParams.get("before")) || Infinity;
     if (before < Infinity && failOlder)
       return route.fulfill({
@@ -81,10 +82,14 @@ test("header notifications keep pages, retry loading and persist read state", as
     await expect(feed.getByRole("listitem")).toHaveCount(20);
     await expect(feed.getByText("Đã đọc", { exact: true })).toBeVisible();
     await expect(
-      feed.getByText("Cần QC: Job cần QC", { exact: true }),
+      feed.getByText("Nguyễn An vừa gửi phần cần QC trong Job cần QC", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
-      feed.getByText("Cần sửa: Job cần sửa", { exact: true }),
+      feed.getByText("Trần Bình vừa gửi phản hồi QC cho Job cần sửa", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(feed.getByRole("listitem").first()).toContainText(
       "Task: Gán nhãn video · Nhóm: Nhóm kiểm thử",
@@ -98,7 +103,9 @@ test("header notifications keep pages, retry loading and persist read state", as
       .click();
     await expect(bell).toHaveAccessibleName("Thông báo, 43 chưa đọc");
     await expect(
-      feed.getByText("Cần QC: Job cần QC", { exact: true }),
+      feed.getByText("Nguyễn An vừa gửi phần cần QC trong Job cần QC", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(feed.getByText("Đã đọc", { exact: true })).toHaveCount(2);
     await feed.evaluate((element) => {
@@ -147,7 +154,9 @@ test("header notifications keep pages, retry loading and persist read state", as
       page.getByRole("heading", { name: "Thông báo của bạn" }),
     ).toBeVisible();
     await expect(
-      feed.getByText("Cần sửa: Job cần sửa", { exact: true }),
+      feed.getByText("Trần Bình vừa gửi phản hồi QC cho Job cần sửa", {
+        exact: true,
+      }),
     ).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("notification-page.png"),

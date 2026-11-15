@@ -24,7 +24,7 @@ Auth/groups sở hữu schema/service riêng; shared chỉ chứa hạ tầng. S
 
 Integration auth dùng `tsx --conditions=react-server`, DB test riêng và migrate lặp lại. Các file DB tests chạy tuần tự tránh tranh migrate. Cách chạy unit/integration/E2E tại [testing](testing.md); không đưa network hoặc credentials thật vào unit tests.
 
-Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Ô Job có revision, báo sửa/xác nhận trực tiếp trên lượt pending; full feedback/resubmission và SSE chưa triển khai; transport không sở hữu quy tắc nghiệp vụ.
+Submission gửi QC đã ghi domain data + activity + notification trong cùng transaction. HTTP Inbox/notification/deep link đã hoạt động. Ô Job có revision, báo sửa/xác nhận trực tiếp trên lượt pending; full feedback/resubmission chưa triển khai; SSE đã nối sự kiện gửi QC hiện hữu; transport không sở hữu quy tắc nghiệp vụ.
 
 ## Task, Job và Track
 
@@ -50,3 +50,8 @@ Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán 
 Writer QC kiểm tra lại assignment, ID có phần đã gửi, lượt pending chứa chính frame, ranges và catalog DB. Một ID gửi được nhiều phần rời nhau; reader giữ kết quả ở các lượt trước. Tiến độ đã gửi không đổi lại về chưa làm qua API completion. QC ghi review/mã lỗi; Annotator chỉ báo fixed cho ô có lỗi; QC xác nhận verified. Mã lỗi được giữ khi fix/verify, revision cũ khác trạng thái trả 409. Domain writes và log commit/rollback cùng nhau; gửi QC ghi thêm notification hiện có. Chưa triển khai Send feedback hoặc liên kết resubmission.
 
 API lịch sử theo Job xác minh quyền, cursor cùng scope, giới hạn tối đa 50 entries; timestamp/UUID seek lấy từ PostgreSQL gốc. Owner chỉ xem kết quả nếu không thuộc cặp, vẫn có quyền cấu hình ngưỡng riêng.
+
+
+## Hàng đợi theo Job
+
+Reader hàng đợi dùng SQL contracts jobs/qc-matrix do app ghép, xác thực session và assignment trước tổng hợp. Scope ghi hiện hành chỉ gồm submission pending, cắt presence và phân biệt ô chưa QC/open/fixed/verified. Transaction repeatable read/read only giữ trang và tổng nhất quán; count không bị cursor giới hạn. Không thêm schema/index/migration trong thay đổi này. Scope/định vị Matrix được lấy lại tại server, không tin track/frame từ URL. Chi tiết transport/giới hạn tại [realtime](realtime.md).

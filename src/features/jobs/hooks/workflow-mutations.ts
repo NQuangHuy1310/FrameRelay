@@ -51,6 +51,7 @@ export function useJobWorkflowMutation(jobId: string) {
         cache.invalidateQueries({ queryKey: jobKeys.detail(jobId) }),
         cache.invalidateQueries({ queryKey: ["activity", jobId] }),
         cache.invalidateQueries({ queryKey: ["submissions"] }),
+        cache.invalidateQueries({ queryKey: ["work-queue"] }),
         cache.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
     },

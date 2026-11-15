@@ -29,6 +29,7 @@ export function useNotifications(userId: string) {
       ),
     getNextPageParam: (page) => page.next ?? undefined,
     refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
   });
   return {
     ...query,

@@ -26,8 +26,11 @@ export function NotificationItem({
       )}
     >
       <Link
-        href={`/submissions/${item.payload.submissionId}`}
-        onClick={onNavigate}
+        href={`/groups/${item.groupId}/jobs/${item.jobId}?submission=${item.payload.submissionId}`}
+        onClick={() => {
+          if (!item.readAt) onRead(item.id);
+          onNavigate?.();
+        }}
         className="min-w-0 flex-1 space-y-2 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
       >
         <NotificationContent item={item} />
@@ -40,12 +43,12 @@ export function NotificationItem({
 
 function NotificationContent({ item }: { item: NotificationListItem }) {
   const context = item.context;
+  const actor =
+    item.kind === "submission.ready" ? context?.annotatorName : context?.qcName;
   const action =
     item.kind === "submission.ready"
-      ? "Cần QC"
-      : context?.status === "changes_requested"
-        ? "Cần sửa"
-        : "Phản hồi QC";
+      ? "vừa gửi phần cần QC trong"
+      : "vừa gửi phản hồi QC cho";
   return (
     <div className="space-y-1.5 break-words">
       <p
@@ -54,7 +57,7 @@ function NotificationContent({ item }: { item: NotificationListItem }) {
           !item.readAt && "font-semibold",
         )}
       >
-        {action}: {context?.jobName ?? "Lượt gửi QC"}
+        {actor ?? "Người phụ trách"} {action} {context?.jobName ?? "Job"}
       </p>
       {context ? (
         <>

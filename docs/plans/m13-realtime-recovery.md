@@ -1,10 +1,10 @@
 # M13 — SSE và phục hồi thông báo
 
-Trạng thái: Phase 6; chưa bắt đầu. Ngày lập: 2026-11-09.
+Trạng thái: Phase 6; đã triển khai transport cho submission.ready theo M42 ngày 2026-11-11, chưa nghiệm thu hai chiều. Ngày lập: 2026-11-09.
 
 ## Mục tiêu và phụ thuộc
 
-M11–M12 đã có notifications transactional, event ID/cursor và hai hành động gửi thực; không triển khai business rules trong stream.
+M11 đã có notifications transactional, event ID/cursor và submission.ready thật; feedback.ready vẫn phụ thuộc workflow M12; không triển khai business rules trong stream.
 
 Đây là kế hoạch triển khai, chưa phải hành vi hiện có. Tham chiếu [kiến trúc hiện tại](../ARCHITECTURE.md), [yêu cầu MVP](../product/mvp-requirements.md), [decision log](../decisions.md) và [hướng dẫn kiểm thử](../engineering/testing.md).
 
@@ -50,12 +50,24 @@ Thực hiện tuần tự theo phụ thuộc. Mỗi task dưới đây là một
 
 | Task | WHAT | WHERE | VERIFY | Trạng thái |
 | --- | --- | --- | --- | --- |
-| T1.1 | Listener singleton với reconnect, bounded subscriptions | `features/notifications/server` | Một listener/process; cleanup; reconnect và buffer hữu hạn | Chưa bắt đầu |
-| T1.2 | SSE xác thực, heartbeat và kiểm tra lại quyền | `app/api/notifications; features/notifications/server` | Logout/session hết hạn; sai recipient; abort/slow client | Chưa bắt đầu |
-| T2.1 | Replay an toàn trước commit muộn và subscribe/fetch race | `features/notifications/server; tests/integration` | Không mất event; dedup; durable recovery | Chưa bắt đầu |
-| T2.2 | EventSource và invalidate Query theo phạm vi | `features/notifications/hooks; app` | Hai chiều, offline/reconnect và restart | Chưa bắt đầu |
-| T3.1 | Đặt ngưỡng, đo tải và thử sự cố | `tests; docs/engineering/realtime.md` | Độ trễ, tải, cleanup/restart/slow client; ghi giới hạn | Chưa bắt đầu |
+| T1.1 | Listener singleton với reconnect, bounded subscriptions | `features/notifications/server` | Một listener/process; cleanup; reconnect và buffer hữu hạn | Đã triển khai cho submission.ready; xem bằng chứng bên dưới |
+| T1.2 | SSE xác thực, heartbeat và kiểm tra lại quyền | `app/api/notifications; features/notifications/server` | Logout/session hết hạn; sai recipient; abort/slow client | Đã triển khai cho submission.ready; xem bằng chứng bên dưới |
+| T2.1 | Replay an toàn trước commit muộn và subscribe/fetch race | `features/notifications/server; tests/integration` | Không mất event; dedup; durable recovery | Đã triển khai cho submission.ready; xem bằng chứng bên dưới |
+| T2.2 | EventSource và invalidate Query theo phạm vi | `features/notifications/hooks; app` | Hai chiều, offline/reconnect và restart | Đã triển khai cho submission.ready; xem bằng chứng bên dưới |
+| T3.1 | Đặt ngưỡng, đo tải và thử sự cố | `tests; docs/engineering/realtime.md` | Độ trễ, tải, cleanup/restart/slow client; ghi giới hạn | Đã đo một chiều; còn restart toàn bộ app và feedback |
 
 ## Chuẩn bị trước triển khai — 2026-11-09
 
-M11 đã có durable store và [contract replay](../../src/features/notifications/server/replay-contract.ts), chưa có SSE/listener/EventSource. Chờ hoàn tất M12. Người dùng đã xác nhận mục tiêu 10 người/20 tab, ít nhất 95% thông báo trong 2 giây từ commit đến hiển thị UI; offline/restart tải bù, không mất hoặc hiển thị trùng, đúng quyền và tài nguyên hữu hạn. Ghi cấu hình máy, số lượng/tần suất và điều kiện chạy trước khi đo. Chưa đo hoặc nghiệm thu. Xem [decision log](../decisions.md#mục-tiêu-nghiệm-thu-realtime--đã-chốt-2026-11-09).
+M11 đã có durable store và [contract replay](../../src/features/notifications/server/replay-contract.ts). M42 điều chỉnh thứ tự: triển khai SSE/listener/EventSource cho submission.ready trước khi hoàn tất M12; feedback vẫn chờ workflow thật. Người dùng đã xác nhận mục tiêu 10 người/20 tab, ít nhất 95% thông báo trong 2 giây từ commit đến hiển thị UI; offline/restart tải bù, không mất hoặc hiển thị trùng, đúng quyền và tài nguyên hữu hạn. Ghi cấu hình máy, số lượng/tần suất và điều kiện chạy trước khi đo. Chưa đo hoặc nghiệm thu. Xem [decision log](../decisions.md#mục-tiêu-nghiệm-thu-realtime--đã-chốt-2026-11-09).
+
+
+## Bằng chứng transport một chiều — 2026-11-11
+
+Đã có listener singleton, SSE, client replay/backoff và app invalidation. Thông số vận hành cùng ranh giới tại [realtime](../engineering/realtime.md) và [kiến trúc](../ARCHITECTURE.md#transport-thông-báo-và-desktop). Thay đổi không thêm migration/dependency và giữ writer transactional hiện có.
+
+Integration `notification-stream.test.ts` đạt: cold baseline, replay cursor, một listener/process, terminate/reconnect listener, recipient/role, logout, từ chối stream thứ 9/user và client chậm tự đóng với buffer dưới 18.000 byte (high watermark 16 KiB cộng tối đa một chunk). Unit client kiểm tra dedup, cursor reset, backoff và dừng sau session-ended. E2E kiểm tra sự kiện HTTP thật tới chuông và hàng đợi, desktop/narrow; offline recovery được kiểm tra trong phép đo tải.
+
+Lượt tải 10 tài khoản/20 tab, 27 submission thật/54 cập nhật chuông đã đạt ngưỡng 95% trong 2 giây. Đo từ lúc bắt đầu HTTP request tới khi quan sát chuông đổi số, là cận trên bảo thủ bao gồm transaction/HTTP; không phải timestamp commit được cô lập. Số liệu máy/p95 và phép đo source cuối được ghi cùng bằng chứng M42. Đây là kiểm chứng local development cho submission.ready, không phải SLA production hoặc nghiệm thu feedback hai chiều. Restart process ứng dụng toàn bộ và popup hệ điều hành/đa trình duyệt chưa được nghiệm thu.
+
+
+Phép đo source cuối 2026-11-11: Apple M3 Pro/12 core/36 GiB, Darwin 25.6.0, Node 24.21.0; Next development server và PostgreSQL test local, mutation tuần tự, 10 tài khoản/20 tab, 27 event/54 lần cập nhật. 54/54 dưới 2 giây, p95 215 ms, tối đa 777 ms theo cận trên HTTP-start → chuông. Thử offline hai tab nhận được lần gửi bổ sung sau reconnect. Artifact local `scratch/m42-load-final.json`; không đưa vào Git. Giữ trạng thái chưa hoàn tất M13 vì chưa có feedback thật và chưa nghiệm thu restart toàn bộ process ứng dụng.
