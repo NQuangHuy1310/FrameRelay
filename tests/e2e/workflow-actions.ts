@@ -14,6 +14,7 @@ export async function createWorkflow(
   ownerPage: Page,
   qcEmail: string,
   origin: string,
+  objectCount?: number,
 ) {
   const group = await post(
     ownerPage,
@@ -59,6 +60,7 @@ export async function createWorkflow(
       name: "Submission Job",
       frameStart: 0,
       frameEnd: 99,
+      objectCount,
       annotatorId: owner.userId,
       qcId: qc.userId,
     },

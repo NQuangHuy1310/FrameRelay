@@ -1,7 +1,7 @@
 "use client";
 import type { QueryClient } from "@tanstack/react-query";
 import { authClient } from "@/features/auth/client";
-import { jobKeys } from "@/features/jobs/const/query-keys";
+import { createJobSyncController } from "./job-sync-controller";
 import { createBrowserDelivery } from "@/features/notifications/browser-delivery";
 import { createDesktopCoordinator } from "@/features/notifications/desktop-coordinator";
 import {
@@ -20,9 +20,9 @@ export function startNotificationRuntime(options: Options) {
   const { userId, cache } = options;
   let alive = true;
   let stop = () => {};
+  const jobs = createJobSyncController({ userId, cache, verify: sameAccount });
   const refresh = () => {
     void cache.invalidateQueries({ queryKey: ["notifications", userId] });
-    void cache.invalidateQueries({ queryKey: ["work-queue", userId] });
   };
   const delivery = createBrowserDelivery({
     userId,
@@ -34,6 +34,7 @@ export function startNotificationRuntime(options: Options) {
   const shutdown = () => {
     alive = false;
     stop();
+    jobs.dispose();
     desktop.dispose();
     delivery.dispose();
   };
@@ -64,7 +65,15 @@ export function startNotificationRuntime(options: Options) {
     return true;
   }
   stop = connectNotificationStream({
-    state: options.state,
+    state: (state) => {
+      if (state !== "connected") jobs.setConnected(false);
+      options.state(state);
+    },
+    jobSync: () => {
+      jobs.setConnected(true);
+      jobs.changed();
+    },
+    jobChanged: (jobId) => jobs.changed(jobId),
     ready: refresh,
     ended: accountEnded,
     event: (event) => {
@@ -72,10 +81,7 @@ export function startNotificationRuntime(options: Options) {
         .then((valid) => {
           if (!valid) return;
           refresh();
-          void cache.invalidateQueries({
-            queryKey: jobKeys.detail(event.jobId),
-          });
-          void cache.invalidateQueries({ queryKey: ["submissions"] });
+          jobs.changed(event.jobId);
           desktop.receive(event);
         })
         .catch(() => options.state("offline"));

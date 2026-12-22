@@ -3,7 +3,10 @@ import test from "node:test";
 import { eq } from "drizzle-orm";
 import { configureTestEnvironment } from "./auth-context";
 import { withWorkflowFixture } from "./workflow-fixture";
-import { completeTrack } from "../../src/features/submissions/server/track-workflow";
+import {
+  completeTrack,
+  sendCompletedTracks,
+} from "../../src/features/submissions/server/track-workflow";
 import { updateJobCell } from "../../src/features/qc-matrix/server/job-write-service";
 import { listWorkQueue } from "../../src/features/submissions/server/work-queue-service";
 import { workSummaryCtes } from "../../src/features/qc-matrix/server/work-queue-contract";
@@ -33,6 +36,9 @@ test("work queue counts sparse submitted scopes and keeps work independent from 
           revision: track.revision,
           ranges: [{ start: frame, end: frame + 1 }],
           state: "done",
+        });
+        await sendCompletedTracks(f.owner.headers, f.job.id, {
+          idempotencyKey: crypto.randomUUID(),
         });
       }
       let page = await queue(f.qc.headers);

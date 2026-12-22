@@ -2,6 +2,7 @@
 
 import { Controller } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
+import { FieldGroup } from "@/shared/components/ui/field";
 import { useChangePassword } from "../hooks/use-change-password";
 import { AuthField } from "./auth-field";
 import {
@@ -40,31 +41,36 @@ export function ChangePasswordForm() {
   } = form;
   return (
     <AuthFormLayout onSubmit={handleSubmit(submit)} pending={isSubmitting}>
-      <p className="text-sm text-muted-foreground" id="password-hint">
+      <p
+        className="rounded-lg bg-muted/50 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
+        id="password-hint"
+      >
         Dùng 12–128 ký tự. Các phiên đăng nhập khác sẽ được đăng xuất sau khi
         đổi.
       </p>
-      <fieldset disabled={isSubmitting} className="space-y-1">
-        {passwordFields.map(({ name, label, autoComplete, placeholder }) => (
-          <Controller
-            key={name}
-            name={name}
-            control={control}
-            render={({ field, fieldState }) => (
-              <AuthField
-                {...field}
-                id={name}
-                label={label}
-                type="password"
-                autoComplete={autoComplete}
-                placeholder={placeholder}
-                maxLength={128}
-                error={fieldState.error?.message}
-                aria-describedby="password-hint"
-              />
-            )}
-          />
-        ))}
+      <fieldset disabled={isSubmitting} className="min-w-0">
+        <FieldGroup className="gap-4">
+          {passwordFields.map(({ name, label, autoComplete, placeholder }) => (
+            <Controller
+              key={name}
+              name={name}
+              control={control}
+              render={({ field, fieldState }) => (
+                <AuthField
+                  {...field}
+                  id={name}
+                  label={label}
+                  type="password"
+                  autoComplete={autoComplete}
+                  placeholder={placeholder}
+                  maxLength={128}
+                  error={fieldState.error?.message}
+                  aria-describedby="password-hint"
+                />
+              )}
+            />
+          ))}
+        </FieldGroup>
       </fieldset>
       <AuthFeedback
         error={errors.root?.server?.message}

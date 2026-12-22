@@ -8,6 +8,7 @@ import { createSubmission } from "../../src/features/submissions/server/service"
 import { memberships } from "../../src/features/groups/assignment-schema";
 import { setTimeout as delay } from "node:timers/promises";
 import { notificationListener } from "../../src/features/notifications/server/listener";
+import { publishJobChange } from "../../src/features/jobs/server/change-contract";
 import { recordNotification } from "../../src/features/notifications/server/write-contract";
 import { getAuth } from "../../src/features/auth/server/auth";
 configureTestEnvironment();
@@ -16,19 +17,30 @@ function readEvents(response: Response) {
   const reader = response.body!.getReader();
   let text = "";
   const decoder = new TextDecoder();
+  const received = new Map<string, Record<string, unknown>[]>();
   return {
-    async next(kind: string): Promise<Record<string, unknown>> {
-      const timeout = AbortSignal.timeout(20000);
+    async next(
+      kind: string,
+      timeoutMs = 20000,
+    ): Promise<Record<string, unknown>> {
+      const buffered = received.get(kind)?.shift();
+      if (buffered) return buffered;
+      const timeout = AbortSignal.timeout(timeoutMs);
       while (!timeout.aborted) {
         const boundary = text.indexOf("\n\n");
         if (boundary >= 0) {
           const chunk = text.slice(0, boundary);
           text = text.slice(boundary + 2);
-          if (chunk.includes(`event: ${kind}\n`))
-            return JSON.parse(chunk.split("data: ")[1]) as Record<
-              string,
-              unknown
-            >;
+          const event = chunk.match(/^event: (.+)$/m)?.[1];
+          if (!event) continue;
+          const data = JSON.parse(chunk.split("data: ")[1]) as Record<
+            string,
+            unknown
+          >;
+          if (event === kind) return data;
+          const buffered = received.get(event) ?? [];
+          buffered.push(data);
+          received.set(event, buffered);
           continue;
         }
         const value = await Promise.race([
@@ -80,11 +92,37 @@ test(
         await send(20);
         const live = await connect(f.qc.headers);
         assert.equal((await live.next("ready")).cursor, 1);
+        const ownerLive = await connect(f.owner.headers);
+        const outside = await connect((await f.newUser()).headers);
+        await Promise.all(
+          [live, ownerLive, outside].map((tab) => tab.next("job-sync")),
+        );
         await send(21);
-        const event = await live.next("notification");
-        assert.equal(event.cursor, 2);
-        assert.equal(event.jobId, f.job.id);
-        assert.equal(typeof event.createdAt, "string");
+        const liveEvent = await live.next("notification");
+        for (const tab of [live, ownerLive]) {
+          assert.deepEqual(await tab.next("job-changed"), {
+            version: 1,
+            jobId: f.job.id,
+          });
+        }
+        await assert.rejects(outside.next("job-changed", 400), /Timed out/);
+        await outside.cancel();
+        // Unsent progress reaches only the Annotator; coalescing keeps the wider audience.
+        await f.db.transaction((tx) =>
+          publishJobChange(tx, f.job.id, "annotator"),
+        );
+        await ownerLive.next("job-changed");
+        await delay(200);
+        await f.db.transaction(async (tx) => {
+          await publishJobChange(tx, f.job.id, "all");
+          await publishJobChange(tx, f.job.id, "annotator");
+        });
+        await live.next("job-changed");
+        await assert.rejects(live.next("job-changed", 400), /Timed out/);
+        await ownerLive.cancel();
+        assert.equal(liveEvent.cursor, 2);
+        assert.equal(liveEvent.jobId, f.job.id);
+        assert.equal(typeof liveEvent.createdAt, "string");
         await live.cancel();
         await send(22);
         let replay = await connect(f.qc.headers, 1);
@@ -97,6 +135,7 @@ test(
         await replay.cancel();
         const finalSubmission = await send(23);
         replay = await connect(f.qc.headers, 3);
+        await replay.next("job-sync");
         assert.equal((await replay.next("notification")).cursor, 4);
         const owner = await connect(f.owner.headers, 0);
         assert.equal((await owner.next("cursor")).cursor, 0);
@@ -163,6 +202,14 @@ test(
           .where(eq(memberships.userId, f.qc.id));
         const revoked = await connect(f.qc.headers, 0);
         assert.equal((await revoked.next("cursor")).cursor, 154);
+        const { updateTrackNote } =
+          await import("../../src/features/jobs/server/track-note-service");
+        await updateTrackNote(f.owner.headers, f.job.id, f.track.id, {
+          content: "Role checked after subscribing",
+          revision: 0,
+          role: "annotator",
+        });
+        await assert.rejects(revoked.next("job-changed", 400), /Timed out/);
         await revoked.cancel();
         await getAuth().api.signOut({ headers: f.qc.headers });
         await assert.rejects(connect(f.qc.headers), { status: 401 });

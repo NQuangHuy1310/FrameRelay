@@ -18,6 +18,7 @@ export const jobReviewResponseSchema = z.object({
   cells: z.array(jobCellSchema).max(10000),
   next: z.uuid().nullable(),
   doneCount: z.number().int().nonnegative(),
+  batchReadyCount: z.number().int().nonnegative(),
   annotationSummary: z.object({
     total: z.number().int().nonnegative(),
     completed: z.number().int().nonnegative(),

@@ -2,8 +2,7 @@ import { annotationAt } from "./annotation-progress";
 import { replaceEqualDeep } from "@tanstack/react-query";
 import type { z } from "zod";
 import type { JobReview } from "@/features/qc-matrix/job-review-schemas";
-import type { CellResult } from "@/features/qc-matrix/region-contract";
-import type { MatrixRow } from "@/features/qc-matrix/matrix-types";
+import type { MatrixCell, MatrixRow } from "@/features/qc-matrix/matrix-types";
 import type { trackPageSchema } from "./schemas";
 
 type Track = Pick<
@@ -15,7 +14,7 @@ export function createJobMatrixRows(
   tracks: Track[],
   start: number,
   end: number,
-  edits: ReadonlyMap<string, CellResult> = new Map(),
+  edits: ReadonlyMap<string, MatrixCell> = new Map(),
 ): MatrixRow[] {
   return tracks.map((track) => {
     const cells: MatrixRow["cells"] = {};
@@ -43,7 +42,10 @@ export function createJobReviewRows(
   busy: boolean,
 ): MatrixRow[] {
   const results = new Map(
-    data?.cells.map((cell) => [`${cell.trackId}:${cell.frame}`, cell.result]),
+    data?.cells.map((cell) => [
+      `${cell.trackId}:${cell.frame}`,
+      { ...cell.result, revision: cell.revision },
+    ]),
   );
   const resolutions = new Map<string, NonNullable<MatrixRow["resolutions"]>>();
   for (const cell of data?.cells ?? []) {

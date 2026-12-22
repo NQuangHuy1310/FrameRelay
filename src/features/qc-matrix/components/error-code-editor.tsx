@@ -1,9 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { CustomCellEditorProps } from "ag-grid-react";
-import type { CellResult } from "../region-contract";
-import type { ErrorCodeOption } from "../matrix-types";
+import type { ErrorCodeOption, MatrixCell } from "../matrix-types";
 
-type EditorProps = CustomCellEditorProps<unknown, CellResult> & {
+type EditorProps = CustomCellEditorProps<unknown, MatrixCell> & {
   catalog: ErrorCodeOption[];
   persisted?: boolean;
 };
@@ -52,14 +51,22 @@ export function ErrorCodeEditor(props: EditorProps) {
   useEffect(() => {
     first.current?.focus({ preventScroll: true });
   }, []);
-  const codes = props.value?.errorCodes ?? [];
-  function toggle(code: string) {
+  // Grid data can refresh while the popup owns an unsaved draft.
+  const revision = useRef(props.initialValue?.revision ?? 0);
+  function updateCodes(errorCodes: string[]) {
     props.onValueChange({
       review: "reviewed",
-      errorCodes: codes.includes(code)
+      errorCodes,
+      ...(props.persisted ? { revision: revision.current } : {}),
+    });
+  }
+  const codes = props.value?.errorCodes ?? [];
+  function toggle(code: string) {
+    updateCodes(
+      codes.includes(code)
         ? codes.filter((item) => item !== code)
         : [...codes, code],
-    });
+    );
   }
   return (
     <fieldset
@@ -87,7 +94,7 @@ export function ErrorCodeEditor(props: EditorProps) {
         type="button"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
-          props.onValueChange({ review: "reviewed", errorCodes: [] });
+          updateCodes([]);
           first.current?.focus({ preventScroll: true });
         }}
       >

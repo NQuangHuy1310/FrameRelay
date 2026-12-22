@@ -30,6 +30,7 @@ export function InboxPage({ userId }: { userId: string }) {
           actions={
             <Button
               variant="outline"
+              className="bg-card"
               disabled={query.isFetching}
               onClick={() => void query.refetch()}
             >

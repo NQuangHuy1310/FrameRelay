@@ -1,12 +1,13 @@
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import type { WorkMode } from "../work-queue-schemas";
 
 type Filters = { search: string; group: string; task: string };
 const fields = [
-  ["search", "Tìm Job, Task hoặc nhóm"],
-  ["group", "Lọc nhóm"],
-  ["task", "Lọc Task"],
+  ["search", "Tìm Job, Task hoặc nhóm", "Nhập tên Job, Task hoặc nhóm"],
+  ["group", "Lọc nhóm", "Nhập tên nhóm"],
+  ["task", "Lọc Task", "Nhập tên Task"],
 ] as const;
 export function WorkQueueFilters({
   filters,
@@ -17,11 +18,12 @@ export function WorkQueueFilters({
 }) {
   return (
     <div className="grid gap-3 md:grid-cols-3">
-      {fields.map(([key, label]) => (
+      {fields.map(([key, label, placeholder]) => (
         <label key={key} className="grid gap-2 text-sm">
           {label}
           <Input
-            className="min-h-11"
+            className="min-h-11 border-border bg-card dark:border-input dark:bg-input/30"
+            placeholder={placeholder}
             value={filters[key]}
             maxLength={120}
             onChange={(event) =>
@@ -58,7 +60,7 @@ export function WorkQueueModes({
       {modes.map(([value, label]) => (
         <Button
           key={value}
-          className="min-h-11"
+          className={cn("min-h-11", mode !== value && "bg-card")}
           variant={mode === value ? "default" : "outline"}
           aria-pressed={mode === value}
           onClick={() => onChange(value)}

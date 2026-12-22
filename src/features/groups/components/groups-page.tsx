@@ -12,6 +12,7 @@ export function GroupsPage() {
   const query = useGroups();
   return (
     <PageLayout
+      className="mx-auto w-full max-w-5xl"
       header={
         <PageHeader
           title="Nhóm của bạn"
@@ -20,13 +21,13 @@ export function GroupsPage() {
         />
       }
     >
-      <section className="space-y-5" aria-labelledby="groups-title">
+      <section className="space-y-4" aria-labelledby="groups-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="groups-title" className="text-base font-semibold">
             Danh sách nhóm
           </h2>
           {query.data ? (
-            <span className="rounded-full border bg-card px-3 py-1 text-sm text-muted-foreground">
+            <span className="rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums">
               {query.data.length} nhóm
             </span>
           ) : null}
@@ -58,7 +59,7 @@ export function GroupsPage() {
         ) : null}
         {query.data?.length ? (
           <ul
-            className="grid min-w-0 gap-5 md:grid-cols-2 2xl:grid-cols-3"
+            className="grid min-w-0 gap-4 md:grid-cols-2"
             aria-label="Các nhóm của bạn"
           >
             {query.data.map((group) => (

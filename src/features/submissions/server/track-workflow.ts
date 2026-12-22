@@ -17,6 +17,7 @@ import {
 } from "@/features/jobs/workflow-schemas";
 import { getDatabase } from "@/shared/server/db";
 import type { DatabaseTransaction } from "@/shared/server/db/types";
+import { splitSubmissionItems } from "../schemas";
 import { sendSubmission } from "./send-contract";
 import { submissions } from "./schema";
 
@@ -58,7 +59,9 @@ export async function completeTrack(
           trackKey: track.trackKey,
         },
       });
-    if (changed) await sendReadyTracks(tx, user.id, jobId, false, randomUUID());
+    // Undoing work must never trigger a send, even after the threshold was lowered.
+    if (changed && values.state === "done")
+      await sendReadyTracks(tx, user.id, jobId, false, randomUUID());
     return { ok: true };
   });
 }
@@ -85,7 +88,12 @@ async function sendReadyTracks(
   force: boolean,
   key: string,
 ) {
-  const { access, items } = await readCompletedTracks(tx, userId, jobId);
+  const { access, items } = await readCompletedTracks(
+    tx,
+    userId,
+    jobId,
+    force ? "all-ready" : "whole-ids",
+  );
   const [existing] = await tx
     .select({ id: submissions.id })
     .from(submissions)
@@ -102,25 +110,9 @@ async function sendReadyTracks(
     (!force && items.length < access.job.qcBatchSize)
   )
     return;
-  let batch: typeof items = [];
-  let ranges = 0;
-  let batchKey = key;
-  for (const item of items) {
-    if (ranges + item.ranges.length > 200) {
-      await sendSubmission(tx, userId, jobId, {
-        idempotencyKey: batchKey,
-        items: batch,
-      });
-      batchKey = randomUUID();
-      batch = [];
-      ranges = 0;
-    }
-    batch.push(item);
-    ranges += item.ranges.length;
-  }
-  if (batch.length)
+  for (const [index, batch] of splitSubmissionItems(items).entries())
     await sendSubmission(tx, userId, jobId, {
-      idempotencyKey: batchKey,
+      idempotencyKey: index === 0 ? key : randomUUID(),
       items: batch,
     });
   await markTracksSubmitted(

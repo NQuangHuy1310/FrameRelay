@@ -41,7 +41,7 @@ export function useJobReview(
       );
     },
     getNextPageParam: (page) => page.next ?? undefined,
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
 }
 

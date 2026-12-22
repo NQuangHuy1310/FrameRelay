@@ -6,7 +6,7 @@ import { readJobAccess, lockJob } from "./access";
 import { annotationProgressSchema } from "../workflow-schemas";
 import { tracks, trackRanges } from "./schema";
 import { prepareObjectPage, readObjectCursor } from "./object-page";
-import { readAnnotationSummary } from "./annotation-summary";
+import { fullyAnnotated, readAnnotationSummary } from "./annotation-summary";
 
 type Window = {
   startFrame: number;
@@ -69,12 +69,16 @@ export async function readJobReviewScope(
         .orderBy(trackRanges.frameStart)
     : [];
   const [ready] = await tx
-    .select({ value: count() })
+    .select({
+      value: count(),
+      whole: sql<number>`count(*) filter (where ${fullyAnnotated})::int`,
+    })
     .from(tracks)
     .where(and(eq(tracks.jobId, jobId), eq(tracks.annotationState, "done")));
   return {
     access,
     doneCount: ready.value,
+    batchReadyCount: ready.whole,
     annotationSummary: await readAnnotationSummary(
       tx,
       jobId,

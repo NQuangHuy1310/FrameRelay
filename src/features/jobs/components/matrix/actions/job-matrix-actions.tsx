@@ -2,7 +2,7 @@ import { BadgeCheck, Wrench } from "lucide-react";
 import { Fragment } from "react";
 import type { JobMatrixModel } from "../../../hooks/use-job-matrix";
 import { JobMatrixNavigationButton } from "../toolbar/job-matrix-navigation-button";
-import { JobTrackCompletion } from "./job-track-completion";
+import { JobSendNow } from "./job-send-now";
 
 type Props = { matrix: JobMatrixModel };
 
@@ -46,7 +46,7 @@ export function JobMatrixActions({ matrix }: Props) {
     {
       id: "send",
       visible: query.data.isAnnotator,
-      content: <JobTrackCompletion matrix={matrix} />,
+      content: <JobSendNow matrix={matrix} />,
     },
   ];
   return actions

@@ -10,8 +10,7 @@ import {
   type ColDef,
   type PostProcessPopupParams,
 } from "ag-grid-community";
-import type { CellResult } from "../region-contract";
-import type { MatrixRow, ErrorCodeOption } from "../matrix-types";
+import type { MatrixCell, MatrixRow, ErrorCodeOption } from "../matrix-types";
 import { useMatrixLoadMore } from "../hooks/use-matrix-load-more";
 import { useMatrixRowSizing } from "../hooks/use-matrix-row-sizing";
 import type { MatrixRowSizing } from "./matrix-track-cell";
@@ -66,7 +65,7 @@ type Props = {
   trailingColumns?: ColDef<MatrixRow>[];
   onActivateCell?: (trackId: string, frame: number) => void;
   onFocusCell?: (trackId: string, frame: number | null) => void;
-  onCommit?: (track: string, frame: string, result: CellResult) => void;
+  onCommit?: (track: string, frame: string, result: MatrixCell) => void;
   onLoadMore?: () => void;
   onReady?: (api: GridApi<MatrixRow> | null) => void;
 };

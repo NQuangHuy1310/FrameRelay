@@ -45,7 +45,7 @@ Task list chỉ trả Task có Job được gán cho actor, trừ owner xem toà
 
 ## Hoàn thành ID và QC trên Job
 
-Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán hoàn thành từng frame/khoảng frame hoặc toàn ID; readyRanges giữ phần chờ, sentRanges giữ phần đã gửi. Đủ ngưỡng số ID có phần chờ hoặc gửi sớm thì workflow chỉ tạo submission cho readyRanges; khóa Job ngăn gửi trùng giữa các tab. Done lặp không tạo thêm log, gửi sớm dùng idempotency key. Không đánh dấu dữ liệu cũ hoàn thành tự động.
+Owner đặt ngưỡng 1–50 ID/Job (mặc định 1). Annotator được gán hoàn thành từng frame/khoảng frame hoặc toàn ID; readyRanges giữ phần chờ, sentRanges giữ phần đã gửi. Ngưỡng chỉ đếm và tự gửi ID đã phủ hết frame tồn tại; Gửi luôn gửi mọi readyRanges, kể cả ID làm dở, chia lượt 50 ID/200 ranges trong một transaction; khóa Job ngăn gửi trùng giữa các tab. Done lặp không tạo thêm log, gửi sớm dùng idempotency key. Không đánh dấu dữ liệu cũ hoàn thành tự động.
 
 Writer QC kiểm tra lại assignment, ID có phần đã gửi, lượt pending chứa chính frame, ranges và catalog DB. Một ID gửi được nhiều phần rời nhau; reader giữ kết quả ở các lượt trước. Tiến độ đã gửi không đổi lại về chưa làm qua API completion. QC ghi review/mã lỗi; Annotator chỉ báo fixed cho ô có lỗi; QC xác nhận verified. Mã lỗi được giữ khi fix/verify, revision cũ khác trạng thái trả 409. Domain writes và log commit/rollback cùng nhau; gửi QC ghi thêm notification hiện có. Chưa triển khai Send feedback hoặc liên kết resubmission.
 

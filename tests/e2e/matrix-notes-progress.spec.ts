@@ -4,22 +4,21 @@ import { createWorkflow, cleanupWorkflow } from "./workflow-actions";
 
 test.skip(process.env.AUTH_E2E !== "1", "Requires a separate test database");
 
-function noteInput(page: Page, role: "Annotator" | "QC", id = "5") {
+function noteInput(page: Page, id = "5") {
   return page.getByRole("textbox", {
-    name: `Ghi chú ${role} ID ${id}`,
+    name: `Ghi chú QC ID ${id}`,
     exact: true,
   });
 }
 
-async function openNote(page: Page, role: "Annotator" | "QC") {
-  await showNotes(page, role);
-  await noteInput(page, role).focus();
+async function openNote(page: Page) {
+  await showNotes(page);
+  await noteInput(page).focus();
 }
 
 async function expectSavedNote(
   page: Page,
   jobId: string,
-  role: "annotator" | "qc",
   content: string,
   id = "5",
 ) {
@@ -34,13 +33,13 @@ async function expectSavedNote(
       );
       return result.notes.find(
         (item: { trackId: string; role: string }) =>
-          item.trackId === track.id && item.role === role,
+          item.trackId === track.id && item.role === "qc",
       )?.content;
     })
     .toBe(content);
 }
 
-test("two role notes persist independently, conflicts preserve drafts, batch and full-ID progress remain visible", async ({
+test("QC notes persist, conflicts preserve drafts, batch and full-ID progress remain visible", async ({
   page,
   browser,
   baseURL,
@@ -98,31 +97,28 @@ test("two role notes persist independently, conflicts preserve drafts, batch and
     await expect(
       page.getByText("Batch gửi QC: 2 ID", { exact: false }),
     ).toBeVisible();
-    await openNote(page, "Annotator");
-    await noteInput(page, "Annotator").fill("Lưu ý frame 20");
-    await noteInput(page, "Annotator").press("End");
-    await noteInput(page, "Annotator").press("Enter");
-    await noteInput(page, "Annotator").pressSequentially("Ghi chú dòng hai");
-    await expect(noteInput(page, "Annotator")).toHaveValue(
-      "Lưu ý frame 20\nGhi chú dòng hai",
-    );
-    await expectSavedNote(
-      page,
-      f.jobId,
-      "annotator",
-      "Lưu ý frame 20\nGhi chú dòng hai",
-    );
-    await expect(noteInput(page, "Annotator")).toBeVisible();
-    await expect(page.getByText("Chờ lưu…", { exact: true })).toHaveCount(0);
-    await expect(page.getByText("Đang lưu…", { exact: true })).toHaveCount(0);
+    await qc.goto(url);
     await expect(
-      page.getByRole("button", { name: "Lưu ghi chú", exact: true }),
+      qc.getByRole("button", { name: "Ngưỡng gửi QC", exact: true }),
     ).toHaveCount(0);
-    await page.reload();
-    await expect(page.locator('.ag-header-cell[col-id="0"]')).toBeVisible();
-    await showNotes(page);
-    const savedNote = page.getByRole("textbox", {
-      name: "Ghi chú Annotator ID 5",
+    await openNote(qc);
+    await noteInput(qc).fill("Lưu ý frame 20");
+    await noteInput(qc).press("End");
+    await noteInput(qc).press("Enter");
+    await noteInput(qc).pressSequentially("Ghi chú dòng hai");
+    await expect(noteInput(qc)).toHaveValue("Lưu ý frame 20\nGhi chú dòng hai");
+    await expectSavedNote(qc, f.jobId, "Lưu ý frame 20\nGhi chú dòng hai");
+    await expect(noteInput(qc)).toBeVisible();
+    await expect(qc.getByText("Chờ lưu…", { exact: true })).toHaveCount(0);
+    await expect(qc.getByText("Đang lưu…", { exact: true })).toHaveCount(0);
+    await expect(
+      qc.getByRole("button", { name: "Lưu ghi chú", exact: true }),
+    ).toHaveCount(0);
+    await qc.reload();
+    await expect(qc.locator('.ag-header-cell[col-id="0"]')).toBeVisible();
+    await showNotes(qc);
+    const savedNote = qc.getByRole("textbox", {
+      name: "Ghi chú QC ID 5",
       exact: true,
     });
     await expect(savedNote).toHaveValue("Lưu ý frame 20\nGhi chú dòng hai");
@@ -133,15 +129,15 @@ test("two role notes persist independently, conflicts preserve drafts, batch and
     ).toBeGreaterThan(34);
     await savedNote.scrollIntoViewIfNeeded();
     await expect(savedNote).toBeInViewport({ ratio: 1 });
-    await page.screenshot({
+    await qc.screenshot({
       path: testInfo.outputPath("notes-inline-light.png"),
     });
-    await page.emulateMedia({ colorScheme: "dark" });
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await page.screenshot({
+    await qc.emulateMedia({ colorScheme: "dark" });
+    await expect(qc.locator("html")).toHaveClass(/dark/);
+    await qc.screenshot({
       path: testInfo.outputPath("notes-inline-dark.png"),
     });
-    await openNote(page, "Annotator");
+    await openNote(qc);
     let release!: () => void;
     let started!: () => void;
     const gate = new Promise<void>((resolve) => {
@@ -151,58 +147,42 @@ test("two role notes persist independently, conflicts preserve drafts, batch and
       started = resolve;
     });
     const queuedUrl = `**/api/jobs/${f.jobId}/tracks/${f.otherTrackId}/notes`;
-    await page.route(queuedUrl, async (route) => {
+    await qc.route(queuedUrl, async (route) => {
       started();
       await gate;
       await route.continue();
     });
-    await noteInput(page, "Annotator", "7").fill("Bản đầu đang gửi");
+    await noteInput(qc, "7").fill("Bản đầu đang gửi");
     await firstRequest;
-    await expect(noteInput(page, "Annotator", "7")).toBeEditable();
-    await noteInput(page, "Annotator", "7").fill("Bản mới gõ trong lúc lưu");
+    await expect(noteInput(qc, "7")).toBeEditable();
+    await noteInput(qc, "7").fill("Bản mới gõ trong lúc lưu");
     release();
-    await expectSavedNote(
-      page,
-      f.jobId,
-      "annotator",
-      "Bản mới gõ trong lúc lưu",
-      "7",
-    );
-    await page.unroute(queuedUrl);
-    await noteInput(page, "Annotator").fill("Nháp của tab này");
-    const concurrent = await page.request.patch(
+    await expectSavedNote(qc, f.jobId, "Bản mới gõ trong lúc lưu", "7");
+    await qc.unroute(queuedUrl);
+    await noteInput(qc).fill("Nháp của tab này");
+    const concurrent = await qc.request.patch(
       `/api/jobs/${f.jobId}/tracks/${f.trackId}/notes`,
       {
         headers: { origin: baseURL! },
-        data: { role: "annotator", revision: 1, content: "Đã sửa từ tab khác" },
+        data: { role: "qc", revision: 1, content: "Đã sửa từ tab khác" },
       },
     );
     expect(concurrent.status()).toBe(200);
     await expect(
-      page.locator("[data-note-input]").getByRole("alert"),
+      qc.locator("[data-note-input]").getByRole("alert"),
     ).toContainText("Ghi chú đã thay đổi");
-    await expect(noteInput(page, "Annotator")).toHaveValue("Nháp của tab này");
-    await page
-      .getByRole("button", { name: "Tải bản mới", exact: true })
-      .click();
-    await expect(noteInput(page, "Annotator")).toHaveValue(
-      "Đã sửa từ tab khác",
-    );
-    await qc.goto(url);
-    await expect(
-      qc.getByRole("button", { name: "Ngưỡng gửi QC", exact: true }),
-    ).toHaveCount(0);
-    await showNotes(qc);
-    await expect(noteInput(qc, "Annotator")).toHaveValue("Đã sửa từ tab khác");
-    await expect(noteInput(qc, "Annotator")).toHaveAttribute("readonly", "");
-    await openNote(qc, "QC");
-    await noteInput(qc, "QC").fill("QC: cần xem kỹ vị trí");
-    await expectSavedNote(qc, f.jobId, "qc", "QC: cần xem kỹ vị trí");
+    await expect(noteInput(qc)).toHaveValue("Nháp của tab này");
+    await qc.getByRole("button", { name: "Tải bản mới", exact: true }).click();
+    await expect(noteInput(qc)).toHaveValue("Đã sửa từ tab khác");
     await page.reload();
     await expect(page.locator('.ag-header-cell[col-id="0"]')).toBeVisible();
-    await showNotes(page, "QC");
-    await expect(noteInput(page, "QC")).toHaveValue("QC: cần xem kỹ vị trí");
-    await expect(noteInput(page, "QC")).toHaveAttribute("readonly", "");
+    await showNotes(page);
+    for (const current of [page, qc])
+      await expect(
+        current.locator('.ag-header-cell[col-id="note-annotator"]'),
+      ).toHaveCount(0);
+    await expect(noteInput(page)).toHaveValue("Đã sửa từ tab khác");
+    await expect(noteInput(page)).toHaveAttribute("readonly", "");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page
       .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 5", exact: true })
@@ -212,7 +192,7 @@ test("two role notes persist independently, conflicts preserve drafts, batch and
     ).toContainText("1 / 2 ID");
     await expectProgressDetails(page, 1, 1, 50);
     await page
-      .getByRole("button", { name: "Gửi QC các ID đã Done", exact: true })
+      .getByRole("button", { name: "Gửi luôn tới QC", exact: true })
       .click();
     await expect(
       page.getByText("Batch gửi QC: 2 ID", { exact: false }),
@@ -275,7 +255,7 @@ async function expectProgressDetails(
   await expect(trigger).toBeFocused();
 }
 
-async function showNotes(page: Page, role: "Annotator" | "QC" = "Annotator") {
+async function showNotes(page: Page) {
   await page
     .locator(".ag-body-horizontal-scroll-viewport")
     .evaluate((element) => {
@@ -284,13 +264,4 @@ async function showNotes(page: Page, role: "Annotator" | "QC" = "Annotator") {
   await expect(
     page.locator('.ag-header-cell[col-id="note-qc"]'),
   ).toBeAttached();
-  const width = await page
-    .locator('.ag-header-cell[col-id="note-qc"]')
-    .evaluate((element) => element.getBoundingClientRect().width);
-  await page.locator(".ag-body-horizontal-scroll-viewport").evaluate(
-    (element, offset) => {
-      element.scrollLeft = element.scrollWidth - element.clientWidth - offset;
-    },
-    role === "Annotator" ? width : 0,
-  );
 }

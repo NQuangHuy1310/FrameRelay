@@ -12,10 +12,12 @@ export const submissionItemSchema = z
     ranges: z.array(frameRangeSchema).min(1).max(200),
   })
   .strict();
+const MAX_ITEMS = 50;
+const MAX_RANGES = 200;
 export const submissionInputSchema = z
   .object({
     idempotencyKey: z.uuid().toLowerCase(),
-    items: z.array(submissionItemSchema).min(1).max(50),
+    items: z.array(submissionItemSchema).min(1).max(MAX_ITEMS),
   })
   .strict()
   .refine(
@@ -25,9 +27,33 @@ export const submissionInputSchema = z
   )
   .refine(
     ({ items }) =>
-      items.reduce((count, item) => count + item.ranges.length, 0) <= 200,
+      items.reduce((count, item) => count + item.ranges.length, 0) <=
+      MAX_RANGES,
     "Mỗi request tối đa 200 ranges; hãy chia thành nhiều lượt gửi.",
   );
+
+// Keeps input order; each batch satisfies submissionInputSchema limits.
+export function splitSubmissionItems(
+  items: z.infer<typeof submissionItemSchema>[],
+) {
+  const batches: (typeof items)[] = [];
+  let ranges = 0;
+  for (const item of items) {
+    const current = batches.at(-1);
+    if (
+      current &&
+      current.length < MAX_ITEMS &&
+      ranges + item.ranges.length <= MAX_RANGES
+    ) {
+      current.push(item);
+      ranges += item.ranges.length;
+    } else {
+      batches.push([item]);
+      ranges = item.ranges.length;
+    }
+  }
+  return batches;
+}
 
 export function normalizeItems(
   items: z.infer<typeof submissionInputSchema>["items"],

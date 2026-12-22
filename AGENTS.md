@@ -58,7 +58,7 @@ Validate external data with Zod at the trust boundary. TypeScript types do not v
 
 Keep domain writes and durable notifications transactional. Use revision checks for concurrent edits and idempotency for retries. Do not treat an empty cell as reviewed; preserve recorded error codes when marking a correction.
 
-Realtime remains HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. A transport delivers events; it does not own business rules. Feature services must not depend on SSE connections or React. PostgreSQL is the durable source; reconnects must recover missed notifications. Use a dedicated listener per process, bounded buffers, heartbeat, cancellation, cleanup, and recipient authorization. The SSE endpoint has not been implemented; do not describe it as working.
+Realtime remains HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. A transport delivers events; it does not own business rules. Feature services must not depend on SSE connections or React. PostgreSQL is the durable source; reconnects must recover missed notifications. Use a dedicated listener per process, bounded buffers, heartbeat, cancellation, cleanup, and recipient authorization. The SSE endpoint carries durable notification replay and transient Job change signals. Keep Job data reads on authorized HTTP endpoints.
 
 Business permissions, frame ranges, and overlapping submissions still have open decisions. Ask for the relevant decision before implementing dependent behavior; continue independent work.
 

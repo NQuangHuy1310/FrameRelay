@@ -19,7 +19,7 @@ export function ProfileForm({ name }: { name: string }) {
   } = form;
   return (
     <AuthFormLayout onSubmit={handleSubmit(submit)} pending={isSubmitting}>
-      <fieldset disabled={isSubmitting}>
+      <fieldset disabled={isSubmitting} className="min-w-0">
         <Controller
           name="name"
           control={control}

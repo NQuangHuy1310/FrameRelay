@@ -58,7 +58,7 @@ Người dùng xác nhận phương án đề xuất; thay các điểm còn m�
 - Mục tiêu 10 người dùng × 2 tab, tổng 20 kết nối trên máy local. Ít nhất 95% thông báo hiển thị trong 2 giây, đo từ thời điểm transaction commit đến khi UI người nhận hiển thị.
 - Offline/restart phải tự tải bù, không mất thông báo hợp lệ hoặc hiển thị trùng. Kiểm tra tách người nhận/quyền Job, thu hồi kết nối khi đóng tab và bộ đệm hữu hạn cho client chậm.
 - Ghi cấu hình máy, số lượng/tần suất thông báo và điều kiện chạy trước phép đo. Đây là mục tiêu kiểm thử đã chốt, chưa phải năng lực đã đo hoặc nghiệm thu.
-- Giữ HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. M13 triển khai sau M12; SSE hiện chưa hoạt động.
+- Giữ HTTP mutations + SSE + PostgreSQL LISTEN/NOTIFY. SSE đã chạy cho `submission.ready`; nghiệm thu feedback hai chiều của M13 cần workflow M12.
 
 ## Chưa chốt — chặn phần nghiệp vụ liên quan
 
@@ -153,3 +153,15 @@ Thực hiện Đợt A với SSE/LISTEN cho `submission.ready`, notification des
 ## Ghi chú riêng theo ID và tiến độ annotation — 2026-11-15
 
 Người dùng xác nhận mỗi ID có hai ghi chú riêng Annotator và QC, không thêm ghi chú chung Job. Mỗi người sửa phần thuộc vai trò được gán, cả cặp và owner có quyền xem theo Job. Progress chỉ tính ID đã hoàn thành annotation trên tổng ID; ID hoàn thành một phần chưa được tính, ID đã gửi QC vẫn tính nếu toàn bộ phạm vi đã hoàn thành. Cấu hình batch tiếp tục do owner quản lý; cần hiển thị dễ nhận biết trên toolbar.
+
+## M45 — Phạm vi đồng bộ dữ liệu Job, 2026-12-22
+
+Người dùng chọn làm riêng phần đồng bộ dữ liệu Job giữa những người cùng xem, tách khỏi workflow feedback M12. Giữ quyết định sửa ô không tạo notification: tín hiệu đồng bộ không vào chuông, không tạo popup. M45 dùng chung endpoint SSE, kênh PostgreSQL riêng chỉ mang UUID Job và tải bù query đang mở khi kết nối lại. Phạm vi và ngưỡng đo được ghi tại [kế hoạch M45](plans/m45-job-data-sync.md).
+
+## Ngưỡng ID trọn vẹn và Gửi luôn — đã chốt 2026-12-22
+
+Người dùng đồng ý [bổ sung M45](plans/m45-batch-sync.md): ngưỡng chỉ đếm ID đã hoàn thành toàn bộ frame tồn tại, thay cách đếm ID có ít nhất một frame chờ của M34. Annotator có Gửi luôn cho mọi phần đã hoàn thành. Tiến độ chưa gửi chỉ đồng bộ realtime giữa các tab của Annotator; QC và owner nhận khi có lượt gửi, tải lại hoặc polling. Quy mô sử dụng khoảng 2–3 người mỗi Job.
+
+## Tạm ẩn ghi chú Annotator trên bảng Job — 2026-12-22
+
+Người dùng yêu cầu chỉ hiện cột ghi chú QC vì hai cột chiếm nhiều diện tích. Ghi chú Annotator không xóa: bảng DB, API, quyền và lịch sử hoạt động giữ nguyên, chỉ không có chỗ nhập/xem trên bảng cho đến khi bật lại. Điều này tạm thay phần hiển thị của quyết định 2026-11-15.

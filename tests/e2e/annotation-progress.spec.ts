@@ -98,7 +98,7 @@ test("Annotator toggles alternating frames directly without dialogs and can stil
     await page.reload();
     await expect(cell(page, id, 0)).toHaveText("✓");
     await expect(cell(page, id, 2)).toHaveText("·");
-    await page.getByRole("button", { name: "Gửi QC các ID đã Done" }).click();
+    await page.getByRole("button", { name: "Gửi luôn tới QC" }).click();
     for (const frame of [0, 4])
       await expect(cell(page, id, frame)).toHaveText("○");
     await cell(page, id, 0).click();

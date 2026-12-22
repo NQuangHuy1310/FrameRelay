@@ -80,14 +80,8 @@ function toolsGroup(
       },
       {
         id: "settings",
-        visible: available && !!data?.isOwner,
-        content: (
-          <JobBatchSettings
-            jobId={job.id}
-            qcBatchSize={data?.qcBatchSize ?? 1}
-            revision={data?.workflowRevision ?? 1}
-          />
-        ),
+        visible: available && (!!data?.isOwner || !!data?.isAnnotator),
+        content: <JobBatchSettings jobId={job.id} matrix={matrix} />,
       },
     ],
   };

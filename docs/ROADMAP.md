@@ -1,5 +1,26 @@
 # Lộ trình FrameRelay
 
+## Đang nghiệm thu — Bổ sung M45: ngưỡng ID và Gửi luôn (2026-12-22)
+
+[Kế hoạch con](plans/m45-batch-sync.md) đã triển khai. WHAT/WHERE/VERIFY của từng task nằm trong kế hoạch.
+
+- [x] **T1 (2026-12-22):** Ngưỡng theo ID trọn vẹn và gửi hết phần chờ.
+- [x] **T2 (2026-12-22):** Tín hiệu realtime theo phạm vi nhận.
+- [x] **T3 (2026-12-22):** Popover ngưỡng và action Gửi luôn.
+- [ ] **T4:** Đã đo 28 → 6 GET, các bài lỗi đã chạy lại đạt trên viewport ghi trong kế hoạch; còn build tổng thể.
+- [x] **T5 (2026-12-22):** Đồng bộ tài liệu với hành vi đã kiểm chứng.
+
+## Đã nghiệm thu — M45 Đồng bộ dữ liệu Job (2026-12-22)
+
+[Kế hoạch M45](plans/m45-job-data-sync.md). Phạm vi đồng bộ là dữ liệu Job đang xem và hàng đợi liên quan. Bằng chứng kiểm thử và cách đo tải nằm trong kế hoạch.
+
+- [x] **T1 (2026-12-22)** — WHAT Giữ revision lúc mở editor QC. WHERE Matrix và Job. VERIFY E2E desktop/narrow trả 409 và giữ ô đã sửa.
+- [x] **T2 (2026-12-22)** — WHAT Phát UUID Job cùng transaction activity. WHERE activity và Job contract. VERIFY PostgreSQL test kiểm tra ghi, rollback, retry và GET.
+- [x] **T3 (2026-12-22)** — WHAT Định tuyến tín hiệu Job đúng người nhận. WHERE listener và SSE. VERIFY Integration kiểm tra role, reconnect, giới hạn bộ đệm và replay.
+- [x] **T4 (2026-12-22)** — WHAT Gom tín hiệu, đợi tải thêm và dự phòng khi mất SSE. WHERE app runtime và hooks query. VERIFY Unit, Matrix E2E và hàng đợi có lỗi nối trang.
+- [x] **T5 (2026-12-22)** — WHAT Nghiệm thu nhiều người và phục hồi. WHERE integration và E2E. VERIFY 120/120 lần cập nhật Matrix trong 2 giây, p95 839 ms, 10 tài khoản/20 tab.
+- [x] **T6 (2026-12-22)** — WHAT Cập nhật contract, kiến trúc và bằng chứng. WHERE architecture, realtime, testing, decisions và kế hoạch M45. VERIFY Khớp code và lượt kiểm thử đã chạy.
+
 ## Đang nghiệm thu — M42 (2026-11-11)
 
 [Kế hoạch M42](plans/m42-work-queue-browser-notifications.md). Đã triển khai Đợt A: hàng đợi theo Job, chuông theo sự kiện, SSE cho submission.ready và tùy chọn thông báo desktop khi còn tab. Web Push chưa triển khai; M13 vẫn chưa hoàn tất hai chiều vì workflow feedback M12 chưa có.

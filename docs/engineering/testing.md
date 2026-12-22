@@ -163,3 +163,18 @@ M44/T10: unit `track-note-autosave.test.ts` kiểm tra debounce 700ms, gõ khi r
 
 
 Bỏ tích trước khi gửi: `matrix-completion-undo.spec.ts` kiểm tra chọn/bỏ chọn toàn ID dưới ngưỡng batch, refresh giữ kết quả, ID có sentRanges và readyRanges chỉ hoàn tác phần chờ, đã gửi toàn ID khóa checkbox. Chạy desktop/narrow trên DB test; integration annotation-progress kiểm tra draft không sửa frame đã gửi và giữ QC qua nhiều lượt.
+
+### Đồng bộ dữ liệu Job M45
+
+- [Unit bộ gom](../../tests/job-sync-controller.test.ts) dùng đồng hồ giả và QueryClient thật để kiểm tra luồng tín hiệu liên tục, đúng Job, tab ẩn, mất SSE, dispose và tín hiệu đến giữa lúc refetch hoặc nối trang.
+- [Integration tín hiệu Job](../../tests/integration/job-change-publication.test.ts) dùng PostgreSQL test riêng để đối chiếu UUID qua LISTEN với các thao tác ghi, rollback, retry và GET Matrix. [Integration SSE](../../tests/integration/notification-stream.test.ts) kiểm tra lọc người nhận, role bị thu hồi, một listener, `job-sync` khi kết nối lại, giới hạn bộ đệm và replay thông báo.
+- [E2E dữ liệu Job](../../tests/e2e/job-data-sync.spec.ts) dùng hai tài khoản đăng nhập DB test qua server chạy từ source. Kịch bản editor đòi 409 sau khi Annotator báo sửa và Matrix của QC đã cập nhật. Kịch bản nối trang trì hoãn request trang sau để kiểm tra lượt làm mới vẫn chạy và giữ các trang đã tải.
+- `AUTH_E2E=1 JOB_SYNC_LOAD=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/job-data-sync-load.spec.ts --project=desktop --workers=1` đo 10 tài khoản, 20 tab và 5 Job. Bắt đầu sau khi các tab đã nhận `job-sync`. Đo từ trước HTTP PATCH tới khi ô đổi chữ trên mỗi tab, đếm GET theo API và kiểm tra không đọc nhầm Job. Không chạy đồng thời với integration hoặc E2E khác. Số đo lưu ở [kế hoạch M45](../plans/m45-job-data-sync.md).
+
+### Ngưỡng ID và Gửi luôn (bổ sung M45)
+
+- `batch-threshold.test.ts` kiểm tra ID làm dở không tự gửi, N-1/N ID, hạ ngưỡng, bỏ tích, gửi luôn và retry đồng thời. `batch-send-now.test.ts` kiểm tra 120 ID chờ được gửi hết, chia lượt và rollback khi lượt sau lỗi.
+- `job-change-publication.test.ts` và `notification-stream.test.ts` kiểm tra phạm vi nhận và việc gom không làm hẹp phạm vi.
+- `job-batch-sync.spec.ts` đếm GET phía QC khi hoàn thành 10 ID với ngưỡng 5. Khi kiểm tra trên máy cá nhân, chỉ chạy spec liên quan với `--project=desktop --workers=1`; không chạy bộ E2E rộng hoặc bài đo tải nếu không cần.
+
+Từ 2026-12-22 bảng chỉ hiện ghi chú QC: `matrix-notes-progress`, `matrix-layout` và `job-data-sync` dùng phiên QC để nhập ghi chú, Annotator đọc readonly và cột `note-annotator` không xuất hiện.

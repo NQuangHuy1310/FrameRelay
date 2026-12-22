@@ -1,10 +1,13 @@
 "use client";
+import { useSyncExternalStore } from "react";
 import { PageHeader } from "@/shared/components/molecules/page-header";
 import { PageLayout } from "@/shared/components/templates/page-layout";
 import { PageLoading } from "@/shared/components/templates/page-loading";
 import { Button } from "@/shared/components/ui/button";
 import { useSubmission } from "../hooks/queries";
 import { SUBMISSION_LABELS } from "../labels";
+
+const subscribe = () => () => {};
 
 export function SubmissionPage({
   submissionId,
@@ -13,8 +16,15 @@ export function SubmissionPage({
   submissionId: string;
   children?: React.ReactNode;
 }) {
+  // Breadcrumbs can fill the shared query cache before this page hydrates.
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const query = useSubmission(submissionId);
-  if (query.isPending) return <PageLoading label="Đang tải phạm vi gửi QC…" />;
+  if (!hydrated || query.isPending)
+    return <PageLoading label="Đang tải phạm vi gửi QC…" />;
   if (query.error)
     return (
       <section className="form-panel" role="alert">

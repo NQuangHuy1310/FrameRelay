@@ -48,6 +48,8 @@ describe("notification stream recovery", () => {
     const callbacks = {
       event: vi.fn(),
       ready: vi.fn(),
+      jobChanged: vi.fn(),
+      jobSync: vi.fn(),
       state: vi.fn(),
       ended: vi.fn(),
     };
@@ -59,6 +61,11 @@ describe("notification stream recovery", () => {
     first.send("notification", event);
     first.send("notification", event);
     expect(callbacks.event).toHaveBeenCalledTimes(1);
+    first.send("job-sync", { version: 1 });
+    first.send("job-changed", { version: 1, jobId: event.jobId });
+    expect(callbacks.jobSync).toHaveBeenCalledOnce();
+    expect(callbacks.jobChanged).toHaveBeenCalledWith(event.jobId);
+    expect(callbacks.event).toHaveBeenCalledOnce();
     first.send("cursor", { cursor: 7 });
     first.onerror?.(new Event("error"));
     expect(first.closed).toBe(true);
@@ -76,6 +83,8 @@ describe("notification stream recovery", () => {
     const callbacks = {
       event: vi.fn(),
       ready: vi.fn(),
+      jobChanged: vi.fn(),
+      jobSync: vi.fn(),
       state: vi.fn(),
       ended: vi.fn(),
     };

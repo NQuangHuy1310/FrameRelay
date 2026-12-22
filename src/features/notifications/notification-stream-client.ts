@@ -4,10 +4,15 @@ import { notificationEventSchema, type NotificationEvent } from "./schemas";
 const cursorSchema = z.object({
   cursor: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
 });
+const jobSyncSchema = z.object({ version: z.literal(1) });
+const jobChangeSchema = jobSyncSchema.extend({ jobId: z.uuid() });
+
 export type StreamState = "connecting" | "connected" | "offline" | "ended";
 type Callbacks = {
   event: (event: NotificationEvent) => void;
   ready: () => void;
+  jobChanged: (jobId: string) => void;
+  jobSync: () => void;
   state: (state: StreamState) => void;
   ended: () => void;
 };
@@ -78,6 +83,13 @@ class NotificationStreamClient {
     this.listen("cursor", (event) => {
       this.cursor = this.parse(event, cursorSchema).cursor;
       this.connected();
+    });
+    this.listen("job-changed", (event) => {
+      this.callbacks.jobChanged(this.parse(event, jobChangeSchema).jobId);
+    });
+    this.listen("job-sync", (event) => {
+      this.parse(event, jobSyncSchema);
+      this.callbacks.jobSync();
     });
     this.listen("heartbeat", () => {});
     this.listen("reset", () => {

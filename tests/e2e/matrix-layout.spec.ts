@@ -30,7 +30,7 @@ async function expectFullWidth(page: Page) {
         .locator('.ag-header-cell[col-id="19"]')
         .boundingBox();
       const completion = await page
-        .locator('.ag-header-cell[col-id="note-annotator"]')
+        .locator('.ag-header-cell[col-id="note-qc"]')
         .boundingBox();
       return last && completion
         ? Math.abs(last.x + last.width - completion.x)
@@ -71,19 +71,22 @@ test("matrix fills its panel and frame columns adapt to available space", async 
   const emails = [crypto.randomUUID(), crypto.randomUUID()].map(
     (id) => `matrix-layout-${id}@example.test`,
   );
-  const qc = await browser.newContext({ baseURL });
+  const ownerContext = await browser.newContext({ baseURL });
   try {
-    const qcPage = await qc.newPage();
-    await register(qcPage, emails[1], crypto.randomUUID());
+    const owner = await ownerContext.newPage();
+    await register(owner, emails[1], crypto.randomUUID());
     await register(page, emails[0], crypto.randomUUID());
-    const { groupId, jobId } = await createWorkflow(page, emails[1], baseURL!);
-    const shortJobId = await createShortJob(page, baseURL!, jobId);
-    await seedMatrixNotes(page, qcPage, shortJobId, baseURL!);
+    const { groupId, jobId } = await createWorkflow(owner, emails[0], baseURL!);
+    const shortJobId = await createShortJob(owner, baseURL!, jobId);
+    await seedMatrixNotes(owner, page, shortJobId, baseURL!);
     await page.setViewportSize(
       isMobile ? { width: 390, height: 1100 } : { width: 2400, height: 1400 },
     );
     await page.goto(`/groups/${groupId}/jobs/${shortJobId}`);
     await expect(page.locator('.ag-header-cell[col-id="0"]')).toBeVisible();
+    await expect(
+      page.locator('.ag-header-cell[col-id="note-annotator"]'),
+    ).toHaveCount(0);
     await expectFullHeight(page);
     if (!isMobile) {
       expect(
@@ -93,14 +96,14 @@ test("matrix fills its panel and frame columns adapt to available space", async 
       await page.setViewportSize({ width: 1920, height: 1080 });
       await expect(
         page.locator(
-          '.ag-grid-pinned-right-cells .ag-header-cell[col-id="note-annotator"]',
+          '.ag-grid-pinned-right-cells .ag-header-cell[col-id="note-qc"]',
         ),
       ).toBeVisible();
       await expect(
         page.locator('.ag-header-cell[col-id="19"]'),
       ).toBeInViewport();
       const emptyNote = page.getByRole("textbox", {
-        name: "Ghi chú Annotator ID 2",
+        name: "Ghi chú QC ID 2",
         exact: true,
       });
       expect(
@@ -122,12 +125,12 @@ test("matrix fills its panel and frame columns adapt to available space", async 
         path: testInfo.outputPath("matrix-notes-overview-dark.png"),
       });
       const note = page.getByRole("textbox", {
-        name: "Ghi chú Annotator ID 3",
+        name: "Ghi chú QC ID 3",
         exact: true,
       });
       await note.click();
       await page
-        .getByRole("textbox", { name: "Ghi chú Annotator ID 3", exact: true })
+        .getByRole("textbox", { name: "Ghi chú QC ID 3", exact: true })
         .fill("Đã nối lại track sau đoạn che khuất.");
       await page.screenshot({
         path: testInfo.outputPath("matrix-note-editor-dark.png"),
@@ -151,7 +154,7 @@ test("matrix fills its panel and frame columns adapt to available space", async 
       )
       .toBeGreaterThan(0);
     await scroll.evaluate((element) => {
-      element.scrollLeft = element.scrollWidth - element.clientWidth - 340;
+      element.scrollLeft = element.scrollWidth - element.clientWidth - 212;
     });
     await expect(page.locator('.ag-header-cell[col-id="19"]')).toBeInViewport();
     await scroll.evaluate((element) => {
@@ -186,22 +189,14 @@ test("matrix fills its panel and frame columns adapt to available space", async 
       .poll(async () => Number(await rowHandle.getAttribute("aria-valuenow")))
       .toBeGreaterThan(rowHeight + 6);
   } finally {
-    await qc.close();
+    await ownerContext.close();
     await cleanupWorkflow(emails);
   }
 });
 
 async function expectNoteDraftAfterScroll(page: Page) {
-  const width = await page
-    .locator('.ag-header-cell[col-id="note-qc"]')
-    .evaluate((element) => element.getBoundingClientRect().width);
-  await page
-    .locator(".ag-body-horizontal-scroll-viewport")
-    .evaluate((element, width) => {
-      element.scrollLeft = element.scrollWidth - element.clientWidth - width;
-    }, width);
   const trigger = page.getByRole("textbox", {
-    name: "Ghi chú Annotator ID 3",
+    name: "Ghi chú QC ID 3",
     exact: true,
   });
   await trigger.focus();
@@ -212,7 +207,7 @@ async function expectNoteDraftAfterScroll(page: Page) {
     element.scrollTop = element.scrollHeight;
   });
   await page
-    .getByRole("textbox", { name: "Ghi chú Annotator ID 50", exact: true })
+    .getByRole("textbox", { name: "Ghi chú QC ID 50", exact: true })
     .focus();
   await viewport.evaluate((element) => {
     element.scrollTop -= 1;
@@ -246,7 +241,7 @@ async function expectMatrixResize(page: Page) {
     .poll(async () => (await row.boundingBox())!.height)
     .toBeGreaterThan(before + 40);
   const resized: Record<string, number> = {};
-  for (const colId of ["0", "note-annotator", "completion"]) {
+  for (const colId of ["0", "note-qc", "completion"]) {
     const header = page.locator(`.ag-header-cell[col-id="${colId}"]`);
     const width = (await header.boundingBox())!.width;
     const resize = await header.locator(".ag-header-cell-resize").boundingBox();
@@ -271,7 +266,7 @@ async function expectMatrixResize(page: Page) {
     .poll(async () => (await row.boundingBox())!.height)
     .toBeGreaterThan(before + 40);
   const input = page.getByRole("textbox", {
-    name: "Ghi chú Annotator ID 3",
+    name: "Ghi chú QC ID 3",
     exact: true,
   });
   const saved = page.waitForResponse(

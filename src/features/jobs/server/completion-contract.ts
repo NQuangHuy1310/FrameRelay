@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { DatabaseTransaction } from "@/shared/server/db/types";
 import { RequestError } from "@/shared/server/errors";
 import { readJobAccess } from "./access";
+import { fullyAnnotated } from "./annotation-summary";
 import { tracks, trackRanges } from "./schema";
 import { normalizeRanges, type FrameRange } from "../ranges";
 import { subtractRanges } from "../annotation-progress";
@@ -93,10 +94,12 @@ function prepareReadyRanges(
   return readyRanges;
 }
 
+// The threshold counts whole IDs; an explicit send also includes partial work.
 export async function readCompletedTracks(
   tx: DatabaseTransaction,
   userId: string,
   jobId: string,
+  scope: "whole-ids" | "all-ready",
 ) {
   const access = await readJobAccess(tx, userId, jobId);
   if (!access.isAnnotator)
@@ -107,9 +110,14 @@ export async function readCompletedTracks(
   const ready = await tx
     .select()
     .from(tracks)
-    .where(and(eq(tracks.jobId, jobId), eq(tracks.annotationState, "done")))
-    .orderBy(tracks.id)
-    .limit(50);
+    .where(
+      and(
+        eq(tracks.jobId, jobId),
+        eq(tracks.annotationState, "done"),
+        scope === "whole-ids" ? fullyAnnotated : undefined,
+      ),
+    )
+    .orderBy(tracks.id);
   return {
     access,
     items: ready.map((track) => ({

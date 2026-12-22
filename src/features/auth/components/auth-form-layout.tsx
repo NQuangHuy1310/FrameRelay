@@ -11,7 +11,7 @@ export function AuthFormLayout({
   onSubmit,
   pending,
   children,
-  className = "stack-form",
+  className = "flex flex-col gap-5",
 }: AuthFormLayoutProps) {
   return (
     <form
@@ -27,7 +27,7 @@ export function AuthFormLayout({
 
 export function AuthFormActions({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-3 border-t pt-5 [&>button]:min-h-11">
+    <div className="flex flex-wrap items-center gap-3 border-t border-border/70 pt-5 [&>button]:min-h-11">
       {children}
     </div>
   );
@@ -42,13 +42,19 @@ export function AuthFeedback({
 }) {
   if (error)
     return (
-      <p role="alert" className="field-error">
+      <p
+        role="alert"
+        className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+      >
         {error}
       </p>
     );
   if (success)
     return (
-      <p role="status" className="text-sm text-primary">
+      <p
+        role="status"
+        className="rounded-lg border border-primary/25 bg-primary/10 px-3.5 py-2.5 text-sm text-primary"
+      >
         {success}
       </p>
     );

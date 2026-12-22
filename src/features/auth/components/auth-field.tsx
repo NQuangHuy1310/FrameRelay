@@ -33,7 +33,9 @@ export function AuthField({
 
   return (
     <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} className="text-sm font-medium text-foreground">
+        {label}
+      </FieldLabel>
       <Input
         {...inputProps}
         id={id}
@@ -42,7 +44,9 @@ export function AuthField({
         aria-describedby={description}
       />
       {hint ? (
-        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
+        <FieldDescription id={`${id}-hint`} className="text-xs">
+          {hint}
+        </FieldDescription>
       ) : null}
       {error ? (
         <FieldError id={`${id}-error`} errors={[{ message: error }]} />

@@ -39,17 +39,18 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
     await page
       .locator(".ag-body-horizontal-scroll-viewport")
       .evaluate((element) => {
-        element.scrollLeft = 20 * 48;
+        element.scrollLeft = 20 * 38;
       });
-    await page.locator(`.ag-row[row-id="${trackId}"] [col-id="20"]`).click();
+    // Completing the whole ID reaches the threshold and tries to send it.
+    await page
+      .getByRole("checkbox", { name: "Hoàn thành toàn bộ ID 5", exact: true })
+      .click();
     const matrix = page.getByRole("region", { name: "Bảng thông tin Job" });
     const alert = matrix.getByRole("alert");
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText("Chưa thể cập nhật tiến độ ID 5");
-    await expect(alert).toContainText("ID 5 · Frame 20–20 đang chờ QC");
-    await expect(alert).toContainText(
-      "Tiến độ đã lưu trước đó được giữ nguyên.",
-    );
+    await expect(alert).toContainText("Chưa thể hoàn thành ID 5");
+    await expect(alert).toContainText("ID 5 · Frame 20–40 đang chờ QC");
+    await expect(alert).toContainText("ID vừa chọn vẫn chưa Done.");
     await expect(
       alert.getByRole("link", { name: "Xem lượt đang chờ QC" }),
     ).toHaveAttribute("href", `/submissions/${submission.id}`);
@@ -57,9 +58,9 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
       page.getByText("Đã lưu thay đổi.", { exact: true }),
     ).toHaveCount(0);
     await expect(alert).toBeInViewport();
-    await expect(matrix.locator(":scope > :last-child")).toHaveClass(
-      /\bjob-matrix-table\b/,
-    );
+    const alertBox = (await alert.boundingBox())!;
+    const tableBox = (await matrix.locator(".job-matrix-table").boundingBox())!;
+    expect(alertBox.y + alertBox.height).toBeLessThanOrEqual(tableBox.y);
     await page.screenshot({
       path: testInfo.outputPath("pending-overlap-feedback.png"),
       fullPage: true,
@@ -80,14 +81,14 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
     await page
       .locator(".ag-body-horizontal-scroll-viewport")
       .evaluate((element) => {
-        element.scrollLeft = 30 * 48;
+        element.scrollLeft = 30 * 38;
       });
     await page
       .locator(`.ag-row[row-id="${otherTrackId}"] [col-id="30"]`)
       .click();
     await expect(
       page.locator(`.ag-row[row-id="${otherTrackId}"] [col-id="30"]`),
-    ).toHaveText("○");
+    ).toHaveText("✓");
     await expect(
       page.getByText("Đã lưu thay đổi.", { exact: true }),
     ).toHaveCount(0);

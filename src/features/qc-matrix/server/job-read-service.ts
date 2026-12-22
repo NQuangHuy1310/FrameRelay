@@ -46,6 +46,7 @@ export async function getJobReview(
         })),
         next: scope.next,
         doneCount: scope.doneCount,
+        batchReadyCount: scope.batchReadyCount,
         annotationSummary: scope.annotationSummary,
         notes: await readTrackNotes(
           tx,

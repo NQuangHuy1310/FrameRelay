@@ -29,19 +29,23 @@ class NotificationStreamSession {
   ) {}
 
   start() {
-    this.unsubscribe = notificationListener.subscribe(
-      this.userId,
-      this.wake,
-      () => {
+    this.unsubscribe = notificationListener.subscribe({
+      userId: this.userId,
+      wake: this.wake,
+      jobChanged: (jobId) => this.send("job-changed", { version: 1, jobId }),
+      jobSync: this.jobSync,
+      unavailable: () => {
         this.send("unavailable", {});
         this.close();
       },
-    );
+    });
     this.request.signal.addEventListener("abort", this.abort, { once: true });
     if (this.request.signal.aborted) {
       this.close();
       return;
     }
+    if (notificationListener.isReady) this.jobSync();
+    if (this.closed) return;
     this.heartbeat = setInterval(() => {
       this.send("heartbeat", {});
       this.wake();
@@ -49,6 +53,7 @@ class NotificationStreamSession {
     this.heartbeat.unref();
     this.wake();
   }
+  private jobSync = () => this.send("job-sync", { version: 1 });
   private abort = () => this.close();
   private wake = () => {
     this.dirty = true;

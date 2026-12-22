@@ -3,8 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { MatrixTarget } from "../matrix-target";
 import type { GridApi } from "ag-grid-community";
-import type { MatrixRow } from "@/features/qc-matrix/matrix-types";
-import type { CellResult } from "@/features/qc-matrix/region-contract";
+import type { MatrixCell, MatrixRow } from "@/features/qc-matrix/matrix-types";
 import type {
   JobReview,
   JobCell,
@@ -139,16 +138,14 @@ function useCellActions(
   selectedCell: JobCell | undefined,
 ) {
   const cellMutation = useUpdateJobCell(jobId);
-  const onCommit = (trackId: string, frame: string, result: CellResult) => {
-    if (cellMutation.isPending || !data?.isQc) return;
-    const cell = data.cells.find(
-      (item) => item.trackId === trackId && item.frame === Number(frame),
-    );
+  const onCommit = (trackId: string, frame: string, result: MatrixCell) => {
+    if (cellMutation.isPending || !data?.isQc || result.revision === undefined)
+      return;
     cellMutation.mutate({
       action: "review",
       trackId,
       frame: Number(frame),
-      revision: cell?.revision ?? 0,
+      revision: result.revision,
       errorCodes: result.errorCodes,
     });
   };

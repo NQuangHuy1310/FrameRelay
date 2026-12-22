@@ -108,13 +108,18 @@ export function JobMatrix({
           className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5 text-xs text-muted-foreground"
         >
           <span>
-            Ghi chú theo ID ·{" "}
-            {query.data.notes.filter((note) => note.content).length} ghi chú
+            Ghi chú QC theo ID ·{" "}
+            {
+              query.data.notes.filter(
+                (note) => note.role === "qc" && note.content,
+              ).length
+            }{" "}
+            ghi chú
           </span>
           <span>
-            {query.data.isAnnotator || query.data.isQc
+            {query.data.isQc
               ? "Nhập ghi chú để tự lưu · Kéo mép cột / hàng để chỉnh kích thước"
-              : "Annotator và QC có ghi chú riêng theo ID"}
+              : "Ghi chú do QC nhập theo từng ID"}
           </span>
         </div>
       ) : null}

@@ -99,7 +99,7 @@ async function checkInfiniteRows(page: Page) {
     element.scrollTop = element.scrollHeight;
   });
   await expect(
-    page.getByRole("gridcell", { name: "120", exact: true }),
+    page.getByRole("separator", { name: "Chiều cao ID 120", exact: true }),
   ).toBeVisible();
   const rendered = await page
     .locator(".ag-row[row-id]")
@@ -116,7 +116,7 @@ async function checkInfiniteRows(page: Page) {
     element.scrollTop = 0;
   });
   await expect(
-    page.getByRole("gridcell", { name: "1", exact: true }),
+    page.getByRole("separator", { name: "Chiều cao ID 1", exact: true }),
   ).toBeVisible();
   await page.unroute("**/api/jobs/*/review?**");
 }
@@ -159,7 +159,7 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       page.getByRole("columnheader", { name: "Hoàn thành", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("gridcell", { name: "1", exact: true }),
+      page.getByRole("separator", { name: "Chiều cao ID 1", exact: true }),
     ).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath("matrix-header.png"),
@@ -204,6 +204,9 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       .getByRole("button", { name: "Ngưỡng gửi QC", exact: true })
       .click();
     await expect(page.getByLabel("Số ID mỗi ngưỡng gửi")).toHaveValue("1");
+    await expect(
+      batchPopover.getByRole("button", { name: "Gửi luôn tới QC" }),
+    ).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath("batch-popover.png"),
       animations: "disabled",
@@ -238,6 +241,32 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     await annotator
       .locator(`.ag-row[row-id="${tracks[1].id}"] [col-id="2"]`)
       .click();
+    await expect(
+      annotator.getByText("2 ID có frame hoàn thành chờ gửi", { exact: false }),
+    ).toBeVisible();
+    // Two partial IDs do not reach a threshold of two; the Annotator sends them.
+    const threshold = annotator.getByRole("button", {
+      name: "Ngưỡng gửi QC",
+      exact: true,
+    });
+    await expect(threshold).toHaveText("Ngưỡng gửi");
+    await threshold.focus();
+    await annotator.keyboard.press("Enter");
+    const sendPopover = annotator.locator('[data-slot="popover-content"]');
+    await expect(sendPopover).toContainText("0/2 ID đủ để tự gửi");
+    await expect(sendPopover).toContainText("2 ID làm dở");
+    await expect(sendPopover.getByRole("spinbutton")).toHaveCount(0);
+    await annotator.screenshot({
+      path: testInfo.outputPath("send-now-popover.png"),
+      animations: "disabled",
+    });
+    const sendFromPopover = sendPopover.getByRole("button", {
+      name: "Gửi luôn tới QC",
+      exact: true,
+    });
+    await sendFromPopover.focus();
+    await annotator.keyboard.press("Enter");
+    await expect(sendPopover).toBeHidden();
     await expect(
       annotator.getByText("0 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
@@ -295,11 +324,11 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       annotator.getByText("1 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
     const send = annotator.locator(".job-matrix-toolbar").getByRole("button", {
-      name: "Gửi QC các ID đã Done",
+      name: "Gửi luôn tới QC",
       exact: true,
     });
     await expect(send).toBeInViewport();
-    await expect(send).toContainText("Gửi QC");
+    await expect(send).toContainText("Gửi luôn");
     await expect(send).toContainText("1");
     let releaseSend!: () => void;
     const sendGate = new Promise<void>((resolve) => {
@@ -309,6 +338,12 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     await annotator.route(sendRoute, async (route) => {
       await sendGate;
       await route.continue();
+    });
+    // Scroll first so the click itself cannot move the narrow panel.
+    await send.scrollIntoViewIfNeeded();
+    await annotator.screenshot({
+      path: testInfo.outputPath("send-toolbar.png"),
+      animations: "disabled",
     });
     const gridBounds = await annotator
       .locator(".job-matrix-table")
@@ -332,9 +367,9 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
     await expect(
       annotator.getByText("Đã lưu thay đổi.", { exact: true }),
     ).toHaveCount(0);
-    await expect(annotator.locator(".job-matrix > :last-child")).toHaveClass(
-      /\bjob-matrix-table\b/,
-    );
+    await expect(
+      annotator.locator(".job-matrix-table").getByRole("grid"),
+    ).toBeVisible();
     await annotator.screenshot({
       path: testInfo.outputPath("completion-column.png"),
       animations: "disabled",

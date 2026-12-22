@@ -43,6 +43,14 @@ test("real submissions update queue by SSE and retain independent work/history",
         },
       );
       expect(result.status()).toBe(200);
+      const sent = await page.request.post(
+        `/api/jobs/${jobId}/send-completed`,
+        {
+          headers: { origin: baseURL! },
+          data: { idempotencyKey: crypto.randomUUID() },
+        },
+      );
+      expect(sent.status()).toBe(200);
     }
     await expect(
       qc.getByRole("button", { name: "Cần QC (1)", exact: true }),

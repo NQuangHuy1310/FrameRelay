@@ -1,22 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
+import Link from "next/link";
 import {
   BriefcaseBusiness,
   ClipboardList,
+  FolderPlus,
   UsersRound,
   Waypoints,
 } from "lucide-react";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/shared/components/ui/empty";
 import { summarizeGroups, type OverviewGroup } from "../overview-data";
 import type { Overview } from "../schemas";
 import { OverviewCharts } from "./overview-charts";
+import { OverviewGroupFilter } from "./overview-group-filter";
+import { OverviewGroupTable } from "./overview-group-table";
+import { OverviewPageShell } from "./overview-page-shell";
 
 export function OverviewDashboard({ data }: { data: Overview }) {
   const [groupId, setGroupId] = useState("all");
@@ -27,76 +33,37 @@ export function OverviewDashboard({ data }: { data: Overview }) {
     selectedId === "all"
       ? data.groups
       : data.groups.filter((group) => group.id === selectedId);
-  return (
-    <div className="@container grid min-w-0 gap-6 [--overview-soft:#eaf2ef] [--overview-pending:#476f9c] [--overview-feedback:#a96516] [--overview-reviewed:#28796c] dark:[--overview-soft:var(--muted)] dark:[--overview-pending:#96bce6] dark:[--overview-feedback:#e5b36d] dark:[--overview-reviewed:#79c7b0]">
-      <div className="flex items-center justify-between gap-6 @max-[500px]:flex-col @max-[500px]:items-stretch @max-[500px]:gap-4">
-        <div>
-          <h2 className="m-0 text-base font-semibold">Bức tranh chung</h2>
-          <p className="mt-1.5 text-[12px] text-muted-foreground">
-            Mỗi Task chứa nhiều Job. Mỗi Job được gán một Annotator và một QC.
-          </p>
-        </div>
-        <GroupFilter
-          groups={data.groups}
-          value={selectedId}
-          onChange={setGroupId}
-        />
-      </div>
-      <div role="status" className="-mt-2 text-[12px] text-muted-foreground">
-        Đang xem: {selectedId === "all" ? "Tất cả nhóm" : groups[0]?.name}
-      </div>
-      <SummaryCards
-        groups={groups}
-        people={selectedId === "all" ? data.people : (groups[0]?.people ?? 0)}
-      />
-      {groups.length === 0 ? (
-        <p role="status">
-          Bạn chưa tham gia nhóm nào. Tạo nhóm hoặc nhờ người tạo nhóm thêm bạn
-          để bắt đầu.
-        </p>
-      ) : (
-        <OverviewCharts groups={groups} />
-      )}
-      <GroupTable groups={groups} />
-    </div>
-  );
-}
+  const people = selectedId === "all" ? data.people : (groups[0]?.people ?? 0);
+  const scopeLabel =
+    selectedId === "all" ? "Tất cả nhóm" : (groups[0]?.name ?? "Tất cả nhóm");
 
-function GroupFilter({
-  groups,
-  value,
-  onChange,
-}: {
-  groups: OverviewGroup[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const groupOptions = [
-    { value: "all", label: "Tất cả nhóm" },
-    ...groups.map((group) => ({ value: group.id, label: group.name })),
-  ];
   return (
-    <div className="grid shrink-0 gap-1.5">
-      <label htmlFor="overview-group" className="text-[12px] font-semibold">
-        Phạm vi nhóm
-      </label>
-      <Select
-        items={groupOptions}
-        value={value}
-        onValueChange={(next) => onChange(next ?? "all")}
-      >
-        <SelectTrigger id="overview-group" className="min-h-11 w-full bg-card">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {groupOptions.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <OverviewPageShell
+      actions={
+        data.groups.length > 0 ? (
+          <OverviewGroupFilter
+            groups={data.groups}
+            value={selectedId}
+            onChange={setGroupId}
+          />
+        ) : undefined
+      }
+    >
+      <div className="@container grid min-w-0 gap-6 [--overview-soft:#eaf2ef] [--overview-pending:#476f9c] [--overview-feedback:#a96516] [--overview-reviewed:#28796c] dark:[--overview-soft:var(--muted)] dark:[--overview-pending:#96bce6] dark:[--overview-feedback:#e5b36d] dark:[--overview-reviewed:#79c7b0]">
+        <span role="status" className="sr-only">
+          Đang xem: {scopeLabel}
+        </span>
+        <SummaryCards groups={groups} people={people} />
+        {groups.length === 0 ? (
+          <OverviewEmptyGroups />
+        ) : (
+          <>
+            <OverviewCharts groups={groups} />
+            <OverviewGroupTable groups={groups} totalPeople={people} />
+          </>
+        )}
+      </div>
+    </OverviewPageShell>
   );
 }
 
@@ -113,19 +80,19 @@ function SummaryCards({
       title: "Người tham gia",
       value: people,
       icon: UsersRound,
-      note: "Thành viên trong phạm vi đang xem",
+      note: "Thành viên trong phạm vi",
     },
     {
       title: "Tổng số job",
       value: totals.jobs,
       icon: BriefcaseBusiness,
-      note: "Công việc thuộc các nhóm đã chọn",
+      note: "Công việc thuộc nhóm đã chọn",
     },
     {
       title: "Lượt gửi QC",
       value: totals.submissions,
       icon: ClipboardList,
-      note: "Tất cả lượt gửi QC và gửi lại",
+      note: "Gồm gửi mới và gửi lại",
     },
     {
       title: "Tổng số group",
@@ -136,85 +103,55 @@ function SummaryCards({
   ];
   return (
     <section
-      className="grid grid-cols-4 gap-4 @max-[850px]:grid-cols-2 @max-[500px]:gap-3 @max-[260px]:grid-cols-1"
+      className="grid grid-cols-1 gap-4 @min-[480px]:grid-cols-2 @min-[900px]:grid-cols-4"
       aria-label="Các chỉ số tổng quan"
     >
       {cards.map(({ title, value, icon: Icon, note }) => (
         <article
-          className="min-w-0 rounded-[12px] border border-border bg-card p-5 @max-[500px]:p-4"
           key={title}
+          className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/30 @max-[480px]:p-4"
         >
-          <div className="flex items-center justify-between gap-2 @max-[500px]:items-start">
-            <h3 className="m-0 text-[13px] font-normal text-muted-foreground">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="m-0 pt-1 text-sm font-medium text-muted-foreground">
               {title}
             </h3>
-            <Icon
-              size={20}
-              aria-hidden="true"
-              className="shrink-0 text-primary"
-            />
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-(--overview-soft) text-primary">
+              <Icon size={18} aria-hidden="true" />
+            </span>
           </div>
-          <p className="mt-4 mb-2 text-[36px] leading-tight font-semibold tracking-[-1px] tabular-nums @max-[500px]:text-[30px]">
+          <p className="mt-auto mb-0 pt-4 text-[32px] leading-none font-semibold tracking-tight tabular-nums">
             {value.toLocaleString("vi-VN")}
           </p>
-          <p className="m-0 text-[12px] text-muted-foreground">{note}</p>
+          <p className="mt-1.5 mb-0 text-xs text-muted-foreground">{note}</p>
         </article>
       ))}
     </section>
   );
 }
 
-function GroupTable({ groups }: { groups: OverviewGroup[] }) {
+function OverviewEmptyGroups() {
   return (
-    <section
-      className="min-w-0 rounded-[12px] border border-border bg-card p-6 @max-[500px]:p-4.5"
-      aria-labelledby="group-details-title"
-    >
-      <div className="mb-5">
-        <h2 id="group-details-title" className="m-0 text-base font-semibold">
-          Chi tiết theo nhóm
-        </h2>
-        <p className="mt-1.5 text-[12px] text-muted-foreground">
-          Đối chiếu số liệu trong phạm vi đang xem.
-        </p>
-      </div>
-      <div
-        className="overflow-x-auto rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring"
-        tabIndex={0}
-        role="region"
-        aria-label="Bảng chi tiết nhóm, cuộn ngang nếu cần"
-      >
-        <table className="w-full border-collapse text-[12px] tabular-nums [&_th]:border-b [&_th]:border-border [&_th]:px-3 [&_th]:py-3.5 [&_th]:text-right [&_th]:font-semibold [&_th]:whitespace-nowrap [&_th:first-child]:text-left [&_td]:border-b [&_td]:border-border [&_td]:px-3 [&_td]:py-3.5 [&_td]:text-right [&_td]:whitespace-nowrap [&_tbody_tr:last-child>*]:border-b-0">
-          <caption className="sr-only">
-            Số liệu theo nhóm; lượt gửi được phân thành chờ QC, cần sửa và đã
-            QC.
-          </caption>
-          <thead className="bg-background text-muted-foreground">
-            <tr>
-              <th scope="col">Nhóm</th>
-              <th scope="col">Người</th>
-              <th scope="col">Job</th>
-              <th scope="col">Lượt gửi QC</th>
-              <th scope="col">Chờ QC</th>
-              <th scope="col">Cần sửa</th>
-              <th scope="col">Đã QC</th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((group) => (
-              <tr key={group.id}>
-                <th scope="row">{group.name}</th>
-                <td>{group.people}</td>
-                <td>{group.jobs}</td>
-                <td>{group.pending + group.feedback + group.reviewed}</td>
-                <td>{group.pending}</td>
-                <td>{group.feedback}</td>
-                <td>{group.reviewed}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <Empty className="rounded-xl border border-dashed border-border bg-card px-6 py-12">
+      <EmptyHeader>
+        <EmptyMedia variant="icon" className="size-10 rounded-xl bg-muted">
+          <FolderPlus aria-hidden="true" className="size-5 text-primary" />
+        </EmptyMedia>
+        <EmptyTitle className="text-base font-semibold">
+          Chưa có nhóm để thống kê
+        </EmptyTitle>
+        <EmptyDescription>
+          Bạn chưa tham gia nhóm nào. Tạo nhóm mới hoặc nhờ người tạo nhóm thêm
+          bạn để bắt đầu theo dõi công việc.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Link
+          href="/groups"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          Đi tới trang Nhóm
+        </Link>
+      </EmptyContent>
+    </Empty>
   );
 }

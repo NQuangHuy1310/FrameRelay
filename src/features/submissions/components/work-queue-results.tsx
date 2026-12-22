@@ -46,7 +46,7 @@ export function WorkQueueResults({
         ))}
       </div>
       {!query.isPending && !query.error && jobs.length === 0 ? (
-        <p className="rounded-xl border p-8 text-center text-muted-foreground">
+        <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
           Không có Job phù hợp. Owner không thuộc cặp xem toàn bộ qua Nhóm/Tổng
           quan.
         </p>

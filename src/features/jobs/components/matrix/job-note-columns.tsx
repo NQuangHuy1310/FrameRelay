@@ -15,6 +15,9 @@ import { JobNoteInput } from "./job-note-editor";
 import { useJobNoteAutosave } from "./use-job-note-editor";
 import type { NoteTarget, TrackNoteAutosave } from "../../track-note-autosave";
 
+// Annotator notes stay in the database and API; only their column is hidden.
+const VISIBLE_NOTE_ROLES: readonly TrackNote["role"][] = ["qc"];
+
 type Snapshot = { matrix: JobMatrixModel; store: TrackNoteAutosave };
 
 function NoteCell({
@@ -38,16 +41,15 @@ function NoteCell({
 }
 
 function NoteHeader({ displayName }: { displayName: string }) {
-  const role = displayName.replace("Ghi chú ", "");
   return (
     <div className="flex items-center gap-2 text-xs font-medium text-foreground">
       <span
         className="flex h-5 min-w-5 items-center justify-center rounded bg-foreground/5 px-1 text-[10px] font-semibold text-muted-foreground"
         aria-hidden="true"
       >
-        {role === "QC" ? "QC" : "A"}
+        QC
       </span>
-      <span title={displayName}>{role}</span>
+      <span title={displayName}>Ghi chú</span>
     </div>
   );
 }
@@ -78,7 +80,10 @@ export function useJobNoteColumns(jobId: string, matrix: JobMatrixModel) {
     snapshot.current = { matrix, store };
     const api = matrix.getGridApi();
     if (api && !api.isDestroyed())
-      api.refreshCells({ columns: ["note-annotator", "note-qc"], force: true });
+      api.refreshCells({
+        columns: VISIBLE_NOTE_ROLES.map((role) => `note-${role}`),
+        force: true,
+      });
   }, [matrix, store]);
   // AG Grid invokes these callbacks after render; the layout effect refreshes their snapshot.
   const columns = useMemo(
@@ -94,6 +99,7 @@ export function useJobNoteColumns(jobId: string, matrix: JobMatrixModel) {
     ) => {
       let lines = 1;
       for (const note of notes ?? []) {
+        if (!VISIBLE_NOTE_ROLES.includes(note.role)) continue;
         if (note.trackId !== row.id || !note.content) continue;
         const width =
           api.getColumn(`note-${note.role}`)?.getActualWidth() ?? 224;
@@ -140,7 +146,7 @@ function createNoteColumns(
   mobile: boolean,
   wide: boolean,
 ): ColDef<MatrixRow>[] {
-  return (["annotator", "qc"] as const).map((role) => ({
+  return VISIBLE_NOTE_ROLES.map((role) => ({
     colId: `note-${role}`,
     headerName: `Ghi chú ${role === "annotator" ? "Annotator" : "QC"}`,
     headerTooltip: "Nhập để tự lưu sau 700ms. Kéo mép cột để chỉnh rộng.",

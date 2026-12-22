@@ -201,7 +201,10 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
       element.scrollTop = element.scrollHeight;
     });
     await expect(
-      page.getByRole("gridcell", { name: "legacy-42", exact: true }),
+      page.getByRole("separator", {
+        name: "Chiều cao ID legacy-42",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       page.locator('.ag-row[row-id] [col-id="2"]').first(),
@@ -224,7 +227,7 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
     );
     await frameCell.focus();
     await page.keyboard.press("Enter");
-    await expect(frameCell).toHaveText("○");
+    await expect(frameCell).toHaveText("✓");
     await expect(page.locator(".matrix-editor")).toHaveCount(0);
     await page.getByRole("button", { name: "Frame tiếp", exact: true }).click();
     await expect(
@@ -236,12 +239,12 @@ test("group to nested Job shows the frame matrix and keeps breadcrumbs", async (
     await page.locator(".ag-grid-viewport").evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    await expect(frameCell).toHaveText("○");
+    await expect(frameCell).toHaveText("✓");
     await page.reload();
     await page.locator(".ag-grid-viewport").evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    await expect(frameCell).toHaveText("○");
+    await expect(frameCell).toHaveText("✓");
     await expect(blankCell).toHaveText("");
     await page
       .locator(".ag-body-horizontal-scroll-viewport")
