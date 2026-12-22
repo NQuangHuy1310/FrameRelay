@@ -62,6 +62,13 @@ function ActivityDetails({ entry }: { entry: ActivityEntry }) {
           Ngưỡng: {String(entry.before?.qcBatchSize)} → {detail.qcBatchSize} ID
         </p>
       ) : null}
+      {entry.action === "track.note.updated" ? (
+        <p className="whitespace-pre-wrap wrap-anywhere">
+          Ghi chú {detail?.role === "annotator" ? "Annotator" : "QC"}:{" "}
+          {String(entry.before?.content || "(trống)")} →{" "}
+          {String(detail?.content || "(trống)")}
+        </p>
+      ) : null}
       {entry.action === "track.presence.updated" ? (
         <p>
           Phạm vi: {formatRanges(entry.before?.ranges)} →{" "}

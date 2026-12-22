@@ -13,6 +13,8 @@ import {
 import type { CellResult } from "../region-contract";
 import type { MatrixRow, ErrorCodeOption } from "../matrix-types";
 import { useMatrixLoadMore } from "../hooks/use-matrix-load-more";
+import { useMatrixRowSizing } from "../hooks/use-matrix-row-sizing";
+import type { MatrixRowSizing } from "./matrix-track-cell";
 import { matrixColumns } from "../matrix-columns";
 import "./matrix.css";
 
@@ -43,7 +45,7 @@ const spreadsheetTheme = theme.withParams({
   headerTextColor: "var(--matrix-header-text)",
   headerColumnBorder: { color: "#ffffff40" },
   headerColumnBorderHeight: "100%",
-  headerColumnResizeHandleColor: "transparent",
+  headerColumnResizeHandleColor: "var(--matrix-header-text)",
   borderColor: "var(--border)",
   columnBorder: true,
   rowBorder: true,
@@ -51,6 +53,7 @@ const spreadsheetTheme = theme.withParams({
 
 type Props = {
   catalog: ErrorCodeOption[];
+  measureRowHeight?: MatrixRowSizing["measure"];
   rows: MatrixRow[];
   start: number;
   end: number;
@@ -84,7 +87,12 @@ export function MatrixGrid({
   fillContainer = false,
   trailingColumns,
   onLoadMore,
+  measureRowHeight,
 }: Props) {
+  const sizing = useMatrixRowSizing(
+    measureRowHeight,
+    presentation === "spreadsheet",
+  );
   const loading = useMatrixLoadMore(rows.length, onLoadMore);
   const columns = useMemo(
     () => [
@@ -97,6 +105,7 @@ export function MatrixGrid({
         allowAbsentDrafts,
         persisted,
         hideClass,
+        rowSizing: { heights: sizing.heights, measure: sizing.measure },
       }),
       ...(trailingColumns ?? []),
     ],
@@ -110,6 +119,8 @@ export function MatrixGrid({
       persisted,
       hideClass,
       trailingColumns,
+      sizing.heights,
+      sizing.measure,
     ],
   );
   return (
@@ -132,6 +143,10 @@ export function MatrixGrid({
         modules={modules}
         theme={presentation === "spreadsheet" ? spreadsheetTheme : theme}
         rowData={rows}
+        getRowHeight={sizing.getRowHeight}
+        onColumnResized={({ api, finished }) => {
+          if (finished) api.resetRowHeights();
+        }}
         rowBuffer={5}
         animateRows={false}
         suppressRowVirtualisation={false}
@@ -177,6 +192,7 @@ export function MatrixGrid({
         onGridReady={({ api }) => {
           api.setGridOption("popupParent", document.body);
           loading.setApi(api);
+          sizing.setApi(api);
           onReady?.(api);
         }}
         defaultColDef={defaultColDef}

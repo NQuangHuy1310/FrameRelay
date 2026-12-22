@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { workflowTrackSchema } from "@/features/jobs/workflow-schemas";
+import { trackNoteSchema } from "@/features/jobs/note-schemas";
 import { cellResultSchema } from "./region-contract";
 
 export const jobCellSchema = z.object({
@@ -17,6 +18,11 @@ export const jobReviewResponseSchema = z.object({
   cells: z.array(jobCellSchema).max(10000),
   next: z.uuid().nullable(),
   doneCount: z.number().int().nonnegative(),
+  annotationSummary: z.object({
+    total: z.number().int().nonnegative(),
+    completed: z.number().int().nonnegative(),
+  }),
+  notes: z.array(trackNoteSchema).max(100),
   isAnnotator: z.boolean(),
   isQc: z.boolean(),
   isOwner: z.boolean(),

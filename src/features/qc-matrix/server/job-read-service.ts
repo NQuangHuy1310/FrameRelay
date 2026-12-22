@@ -3,6 +3,7 @@ import { and, eq, or, gte, lte } from "drizzle-orm";
 import { z } from "zod";
 import { requireSession } from "@/features/auth/server/session";
 import { readJobReviewScope } from "@/features/jobs/server/review-scope-contract";
+import { readTrackNotes } from "@/features/jobs/server/track-notes-contract";
 import { readTrackSubmissions } from "@/features/submissions/server/track-review-contract";
 import { readErrorCatalog } from "@/features/groups/server/error-catalog";
 import { getDatabase } from "@/shared/server/db";
@@ -45,6 +46,13 @@ export async function getJobReview(
         })),
         next: scope.next,
         doneCount: scope.doneCount,
+        annotationSummary: scope.annotationSummary,
+        notes: await readTrackNotes(
+          tx,
+          user.id,
+          jobId,
+          scope.tracks.map((track) => track.id),
+        ),
         cells,
         isAnnotator: access.isAnnotator,
         isQc: access.isQc,

@@ -224,7 +224,7 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       .locator(`.ag-row[row-id="${tracks[0].id}"] [col-id="2"]`)
       .click();
     await expect(
-      annotator.getByText("1 ID đã Done chờ gửi", { exact: false }),
+      annotator.getByText("1 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
     await expect(
       annotator.locator(`.ag-row[row-id="${tracks[0].id}"] [col-id="2"]`),
@@ -239,7 +239,7 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       .locator(`.ag-row[row-id="${tracks[1].id}"] [col-id="2"]`)
       .click();
     await expect(
-      annotator.getByText("0 ID đã Done chờ gửi", { exact: false }),
+      annotator.getByText("0 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
     await qc.reload();
     await cell(qc).click();
@@ -292,7 +292,7 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       .locator(`.ag-row[row-id="${tracks[2].id}"] [col-id="2"]`)
       .click();
     await expect(
-      annotator.getByText("1 ID đã Done chờ gửi", { exact: false }),
+      annotator.getByText("1 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
     const send = annotator.locator(".job-matrix-toolbar").getByRole("button", {
       name: "Gửi QC các ID đã Done",
@@ -326,14 +326,14 @@ test("assigned roles complete, batch, review, correct and verify IDs with durabl
       releaseSend();
     }
     await expect(
-      annotator.getByText("0 ID đã Done chờ gửi", { exact: false }),
+      annotator.getByText("0 ID có frame hoàn thành chờ gửi", { exact: false }),
     ).toBeVisible();
     await annotator.unroute(sendRoute);
     await expect(
       annotator.getByText("Đã lưu thay đổi.", { exact: true }),
     ).toHaveCount(0);
     await expect(annotator.locator(".job-matrix > :last-child")).toHaveClass(
-      "job-matrix-table",
+      /\bjob-matrix-table\b/,
     );
     await annotator.screenshot({
       path: testInfo.outputPath("completion-column.png"),

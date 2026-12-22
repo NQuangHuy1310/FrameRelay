@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -154,5 +155,26 @@ export const trackRanges = pgTable(
       sql`${table.frameStart} >= 0 AND ${table.frameEnd} >= ${table.frameStart}`,
     ),
     unique("track_ranges_start_unique").on(table.trackId, table.frameStart),
+  ],
+);
+
+export const trackNotes = pgTable(
+  "job_track_notes",
+  {
+    trackId: uuid("track_id")
+      .notNull()
+      .references(() => tracks.id, { onDelete: "cascade" }),
+    role: text("role", { enum: ["annotator", "qc"] }).notNull(),
+    content: text("content").notNull(),
+    revision: integer("revision").notNull().default(1),
+  },
+  (table) => [
+    primaryKey({ columns: [table.trackId, table.role] }),
+    check("track_notes_role_valid", sql`${table.role} in ('annotator', 'qc')`),
+    check(
+      "track_notes_length_valid",
+      sql`char_length(${table.content}) <= 1000`,
+    ),
+    check("track_notes_revision_valid", sql`${table.revision} > 0`),
   ],
 );

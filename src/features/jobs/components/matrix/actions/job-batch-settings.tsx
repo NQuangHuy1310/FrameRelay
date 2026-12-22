@@ -32,9 +32,7 @@ export function JobBatchSettings(props: Props) {
               render={
                 <Button
                   variant="outline"
-                  size="icon"
-                  data-icon-only
-                  className="size-9 pointer-coarse:size-11"
+                  className="min-h-11 gap-2 px-3"
                   aria-label="Ngưỡng gửi QC"
                 />
               }
@@ -42,6 +40,7 @@ export function JobBatchSettings(props: Props) {
           }
         >
           <SlidersHorizontal aria-hidden="true" className="size-4" />
+          Cấu hình batch
         </TooltipTrigger>
         <TooltipContent>Ngưỡng gửi QC</TooltipContent>
       </Tooltip>

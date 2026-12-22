@@ -1,14 +1,3 @@
-.job-matrix {
-  min-width: 0;
-  min-height: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-}
 .job-matrix-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -19,25 +8,6 @@
   border-top: 1px solid var(--border);
   font-size: 13px;
 }
-.job-matrix > p {
-  padding: 12px 16px;
-}
-.job-matrix-table {
-  padding: 16px;
-  min-width: 0;
-  min-height: 0;
-  flex: 1;
-}
-@media (max-width: 760px) {
-  .job-matrix-table {
-    padding: 12px;
-  }
-}
-
-.job-matrix > :not(.job-matrix-table) {
-  flex-shrink: 0;
-}
-
 .job-matrix-actions {
   display: flex;
   flex-wrap: wrap;

@@ -5,7 +5,8 @@ export function JobMatrixSummary({ matrix }: { matrix: JobMatrixModel }) {
   if (!data || error) return null;
   return (
     <p className="text-xs leading-relaxed text-muted-foreground">
-      {data.doneCount} ID đã Done chờ gửi · Ngưỡng {data.qcBatchSize} ID.{" "}
+      Batch gửi QC: {data.qcBatchSize} ID · {data.doneCount} ID có frame hoàn
+      thành chờ gửi.{" "}
       {data.isAnnotator
         ? "Chọn ô để cập nhật tiến độ; checkbox hoàn thành toàn bộ ID."
         : data.isQc

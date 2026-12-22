@@ -16,7 +16,7 @@ type ProgressValue = {
   saving: boolean;
 };
 type Props = ICellRendererParams<MatrixRow, ProgressValue> & {
-  onComplete: (id: string) => void;
+  onComplete: (id: string, checked: boolean) => void;
 };
 
 function sameProgress(a?: ProgressValue, b?: ProgressValue) {
@@ -45,7 +45,12 @@ const ProgressCell = memo(
         : value.sent
           ? `${value.sent} đã gửi QC`
           : "Chưa làm";
-    const title = `${value.ready} frame chờ gửi QC · ${value.sent} frame đã gửi QC. Tích để hoàn thành tất cả; chọn lẻ bằng cách bấm trực tiếp từng ô.`;
+    const instruction = value.complete
+      ? value.ready
+        ? "Bỏ tích để đưa phần chờ gửi về chưa làm. Phần đã gửi QC được giữ nguyên."
+        : "ID đã gửi QC đầy đủ, không thể bỏ tích."
+      : "Tích để hoàn thành tất cả; chọn lẻ bằng cách bấm trực tiếp từng ô.";
+    const title = `${value.ready} frame chờ gửi QC · ${value.sent} frame đã gửi QC. ${instruction}`;
     if (!value.annotator)
       return (
         <span className="block truncate text-xs" title={title}>
@@ -62,9 +67,7 @@ const ProgressCell = memo(
           aria-label={`Hoàn thành toàn bộ ID ${value.label}`}
           checked={value.complete}
           disabled={value.disabled}
-          onCheckedChange={(checked) => {
-            if (checked) onComplete(value.id);
-          }}
+          onCheckedChange={(checked) => onComplete(value.id, checked)}
         />
         <span className="min-w-0 truncate" data-slot="annotation-summary">
           {summary}
@@ -95,16 +98,17 @@ export function useJobCompletionColumns(
         headerName: "Hoàn thành",
         pinned: "right",
         lockPinned: true,
-        width: 140,
-        minWidth: 126,
+        initialWidth: 140,
+        minWidth: 80,
         cellDataType: false,
         editable: false,
-        resizable: false,
+        resizable: true,
         valueGetter: ({ data }) => progressValue(snapshot.current, data?.id),
         equals: sameProgress,
         cellRenderer: ProgressCell,
         cellRendererParams: {
-          onComplete: (id: string) => snapshot.current.complete(id),
+          onComplete: (id: string, checked: boolean) =>
+            snapshot.current.complete(id, checked),
         },
         suppressKeyboardEvent: ({ event }) =>
           event.key === " " || event.key === "Enter",
@@ -131,7 +135,10 @@ function progressValue(
     sent: countRangeFrames(track.sentRanges),
     complete,
     annotator: !!matrix.query.data?.isAnnotator,
-    disabled: matrix.busy || complete || !!matrix.feedback,
+    disabled:
+      matrix.busy ||
+      (complete && !track.readyRanges.length) ||
+      !!matrix.feedback,
     saving:
       matrix.workflow.isPending &&
       matrix.workflow.variables?.type === "complete" &&

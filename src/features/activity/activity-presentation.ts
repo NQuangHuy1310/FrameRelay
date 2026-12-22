@@ -1,6 +1,7 @@
 import type { ActivityAction } from "./schemas";
 
 export const activityActions = {
+  "track.note.updated": { label: "Cập nhật ghi chú ID", tone: "update" },
   "track.completed": { label: "Cập nhật tiến độ ID", tone: "update" },
   "track.presence.updated": { label: "Đổi phạm vi xuất hiện", tone: "update" },
   "track.created": { label: "Thêm ID", tone: "create" },

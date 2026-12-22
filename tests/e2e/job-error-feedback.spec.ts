@@ -58,7 +58,7 @@ test("pending overlap shows visible context, rolls back Done and can be dismisse
     ).toHaveCount(0);
     await expect(alert).toBeInViewport();
     await expect(matrix.locator(":scope > :last-child")).toHaveClass(
-      "job-matrix-table",
+      /\bjob-matrix-table\b/,
     );
     await page.screenshot({
       path: testInfo.outputPath("pending-overlap-feedback.png"),

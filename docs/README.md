@@ -133,3 +133,5 @@ Tài liệu khác dẫn link tới nguồn chính thay vì chép lại danh sác
 - [M38 — Tổng quan từ database](plans/m38-overview-database.md): số liệu thật, quyền truy cập và bộ lọc nhóm.
 
 - [M39 — Đổi trạng thái Annotation trực tiếp](plans/m39-direct-annotation-cells.md): click/Enter từng frame không dialog, đồng thời giữ checkbox chọn tất cả.
+
+- [M44 — Ghi chú ID, cấu hình batch và tiến độ Job](plans/m44-matrix-notes-progress.md).

@@ -147,3 +147,19 @@ Foundation E2E kiểm tra trang login dùng SplitLayout/AuthLayout ngoài AppShe
 
 
 `AUTH_E2E=1 TEST_DATABASE_URL=…/framerelay_test pnpm test:e2e tests/e2e/matrix-layout.spec.ts` kiểm tra Job 20 frame/50 ID trên DB test. Desktop 2400×1400 đo grid cao trên 900px, đáy grid sát padding panel và frame cuối sát cột Hoàn thành; sau đóng sidebar/resize vẫn giãn đúng. Desktop hẹp/mobile giữ cuộn ngang riêng, không tràn trang; footer còn trong viewport. Bài này phát hiện hồi quy chiều cao cố định 560px mà kiểm tra visible đơn thuần bỏ sót.
+
+## Ghi chú ID, cấu hình batch và tiến độ toàn Job
+
+`matrix-notes-progress.test.ts` kiểm tra DB thật: quyền sửa ghi chú riêng Annotator/QC, người ngoài, giới hạn nội dung, retry/concurrency, xóa nội dung vẫn giữ revision và rollback khi activity lỗi; tiến độ qua 120 ID, lazy IDs, ready/sent phối hợp, hoàn tác và phạm vi hơn 2 tỷ frame không cấp phát từng ô. `matrix-notes-progress.spec.ts` kiểm tra desktop/narrow với hai session thật: batch có nhãn, ghi chú nhiều dòng giữ sau refresh, đọc phần của đối tác, xung đột giữ nháp/tải bản mới và progress không giảm sau gửi QC. Chạy bằng AUTH_E2E và TEST_DATABASE_URL riêng; không chạy đồng thời integration do bài rollback dùng trigger trên DB test.
+
+
+Ghi chú tại ô: `matrix-notes-progress.spec.ts` xác minh nội dung hai dòng hiển thị trước khi sửa và hàng cao hơn 34px, đọc ghi chú vai trò khác không có nút sửa/dialog, Escape hủy, Ctrl+Enter lưu và conflict giữ nháp/tải bản mới. `matrix-layout.spec.ts` cuộn nháp khỏi vùng render, xác nhận textbox bị unmount rồi quay lại giữ đúng nội dung. Ảnh `notes-inline-light/dark.png` lưu trong kết quả E2E desktop/narrow; trước chụp cuộn ô vào viewport và xác nhận nhìn thấy toàn bộ nút chứa ghi chú.
+
+
+M44/T9: fixture `matrix-note-fixture.ts` dùng DB test tạo ghi chú hai vai trò và 4 ID đã gửi QC trên Job 50 ID/20 frame. Layout E2E chụp toàn bảng 1920px sáng/tối và editor gọn, xác minh ghim ghi chú khi rộng và tiếp tục cuộn frame sau resize xuống 1100px. Note E2E kiểm tra Shift+Enter xuống dòng; layout dùng Enter lưu, giữ Ctrl+Enter trong hành trình QC và Escape hủy.
+
+
+M44/T10: unit `track-note-autosave.test.ts` kiểm tra debounce 700ms, gõ khi request chưa xong, các ô độc lập, revision từ ACK, retry kết quả chưa rõ, conflict và nháp không bị polling thay. Integration notes kiểm tra revision response cả ghi mới/retry. E2E notes dùng textarea thường trực/readonly theo vai trò, Enter xuống dòng, tự lưu/refresh, không trạng thái lưu, giữ nhập mới khi request đang chờ và conflict. Layout E2E kéo cao hàng tại cột ID, kéo rộng frame/ghi chú/Hoàn thành, kiểm tra giữ chiều cao sau đổi cột và ArrowDown; nháp qua cuộn.
+
+
+Bỏ tích trước khi gửi: `matrix-completion-undo.spec.ts` kiểm tra chọn/bỏ chọn toàn ID dưới ngưỡng batch, refresh giữ kết quả, ID có sentRanges và readyRanges chỉ hoàn tác phần chờ, đã gửi toàn ID khóa checkbox. Chạy desktop/narrow trên DB test; integration annotation-progress kiểm tra draft không sửa frame đã gửi và giữ QC qua nhiều lượt.

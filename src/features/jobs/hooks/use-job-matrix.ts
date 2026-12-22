@@ -110,13 +110,20 @@ function useTrackActions(jobId: string, tracks: WorkflowTrack[]) {
   return {
     workflow,
     ...annotation,
-    complete: (trackId: string) => {
+    complete: (trackId: string, checked = true) => {
       const track = tracks.find((item) => item.id === trackId);
-      if (track && !workflow.isPending && !annotation.annotationPending)
+      if (
+        track &&
+        !workflow.isPending &&
+        !annotation.annotationPending &&
+        (checked || track.readyRanges.length)
+      )
         workflow.mutate({
           type: "complete",
           trackId,
           revision: track.revision,
+          state: checked ? "done" : "draft",
+          ranges: checked ? undefined : track.readyRanges,
         });
     },
     send: () => {

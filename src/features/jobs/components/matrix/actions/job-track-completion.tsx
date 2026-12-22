@@ -3,10 +3,10 @@ import { LoaderCircle, Send } from "lucide-react";
 import type { JobMatrixModel } from "../../../hooks/use-job-matrix";
 
 export function JobTrackCompletion({ matrix }: { matrix: JobMatrixModel }) {
-  const { selectedTrack, query, busy } = matrix;
+  const { query, busy } = matrix;
   const sending =
     matrix.workflow.isPending && matrix.workflow.variables?.type === "send";
-  if (!query.data?.isAnnotator || !selectedTrack) return null;
+  if (!query.data?.isAnnotator) return null;
   return (
     <>
       <Button

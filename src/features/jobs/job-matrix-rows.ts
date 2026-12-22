@@ -98,6 +98,15 @@ export function mergeJobReviewPages(pages: JobReview[] = []) {
     ...latest,
     tracks: [...tracks.values()],
     cells: [...cells.values()],
+    notes: [
+      ...new Map(
+        pages.flatMap((page) =>
+          page.notes.map(
+            (note) => [`${note.trackId}:${note.role}`, note] as const,
+          ),
+        ),
+      ).values(),
+    ],
   };
 }
 

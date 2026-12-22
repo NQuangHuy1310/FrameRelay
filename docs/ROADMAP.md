@@ -416,3 +416,29 @@ M37/T2: triển khai và 6 E2E desktop/narrow đã đạt; còn kiểm tra build
 - [x] **M43/T3 (2026-11-15):** **WHAT** Chuyển tài khoản lên header và tăng chữ/nội dung footer theo yêu cầu; **WHERE** app session-account/navigation, shared AppShell và auth UserDropdown; **VERIFY** header-account/foundation/Job E2E desktop/narrow, Escape/focus, đăng xuất, zoom và checks tĩnh/build.
 
 - [x] **M43/T4 (2026-11-15):** **WHAT** Cho Matrix phủ phần chiều cao/ngang còn trống; **WHERE** qc-matrix grid/columns, Job workspace và E2E matrix-layout; **VERIFY** viewport 2400×1400, 20 frame/50 ID, resize/sidebar, cuộn riêng và checks tĩnh/build.
+
+## M44 — Ghi chú ID, cấu hình batch và tiến độ Job
+
+[Kế hoạch M44](plans/m44-matrix-notes-progress.md), theo yêu cầu và xác nhận ngày 2026-11-15.
+
+- [x] **T1 (2026-11-15):** **WHAT** Hai ghi chú theo ID/vai trò và tiến độ toàn Job; **WHERE** jobs schema/services, API và contract QC Matrix; **VERIFY** DB test quyền/revision/retry/rollback, lazy IDs, phân trang và phạm vi lớn.
+- [x] **T2 (2026-11-15):** **WHAT** Cột ghi chú, progress annotation và nhãn batch rõ ràng; **WHERE** Job Matrix, toolbar và dialog; **VERIFY** desktop/narrow với hai session, lưu/refresh/conflict và hồi quy gửi QC.
+- [x] **T3 (2026-11-15):** **WHAT** Đồng bộ tài liệu và kiểm chứng; **WHERE** architecture/testing/plan; **VERIFY** lint/typecheck/unit/build, integration và E2E liên quan.
+
+Kết quả: lint/typecheck, 16 unit, build, 19 integration và 10 E2E desktop/narrow liên quan đạt. Migration 0013 đã áp dụng local; không xác nhận toàn bộ suite E2E ngoài phạm vi M44.
+
+- [x] **M44/T4 (2026-11-15):** **WHAT** Chuyển progress sang bên phải header Job; **WHERE** Job workspace/PageHeader actions và Matrix model dùng chung; **VERIFY** lint/typecheck/16 unit/build, 2 layout E2E và 2 note/progress E2E desktop/narrow đạt.
+
+- [x] **M44/T5 (2026-11-15):** **WHAT** Thiết kế lại progress header với số ID nổi bật, badge và thanh bo tròn; **WHERE** JobAnnotationProgress; **VERIFY** lint/typecheck/unit/build, 2 layout E2E và 2 note/progress E2E desktop/narrow, ảnh sáng/tối.
+
+- [x] **M44/T6 (2026-11-15):** **WHAT** Cân đối progress với header và chia bốn chặng 25% có màu/mốc/trạng thái; **WHERE** JobAnnotationProgress và Job workspace; **VERIFY** lint/typecheck/16 unit/build, layout và note/progress desktop/narrow đạt, ảnh dark.
+
+- [x] **M44/T7 (2026-11-15):** **WHAT** Nút tiến độ một dòng trung tính, bấm xem phần trăm/ID đã xong và còn lại; **WHERE** JobAnnotationProgress; **VERIFY** lint/typecheck/16 unit/build và 4 E2E desktop/narrow, popover 0/50%, Escape/focus và ảnh sáng/tối.
+
+- [x] **M44/T8 (2026-11-15):** **WHAT** Đọc ghi chú đầy đủ và sửa tại ô, giảm nút lặp; **WHERE** cột ghi chú/editor/hook Job Matrix; **VERIFY** lint/typecheck/unit/build, 4 E2E ghi chú/layout desktop/narrow đạt, xuống dòng/quyền/phím tắt/conflict, nháp qua virtualization và ảnh sáng/tối; chạy lại 2 E2E ghi chú sau assertion toàn ô nằm trong viewport.
+
+- [x] **M44/T9 (2026-11-15):** **WHAT** Làm lại hình thức ghi chú: ô trống sạch, editor gọn, ghim phải theo viewport; **WHERE** cột/editor/footer Job Matrix; **VERIFY** ảnh bảng 50 ID với hai vai trò và editor sáng/tối; lint/typecheck/16 unit/build, 4 E2E ghi chú/layout desktop/narrow đạt; chạy lại desktop layout kiểm tra hàng trống ≤34px và font 400 đạt.
+
+- [x] **M44/T10 (2026-11-15):** **WHAT** Ghi chú input tự lưu 700ms không action/trạng thái lưu, kéo kích thước hàng/cột; **WHERE** note store/hook/input, service revision ACK và QC Matrix sizing/columns; **VERIFY** 22 unit debounce/queue/retry/conflict, DB integration notes revision/idempotency, autosave và layout E2E desktop/narrow đạt; kiểm tra giữ kích thước qua save/refetch, lint/typecheck/build và ảnh đạt.
+
+- [x] **M44/T11 (2026-11-15):** **WHAT** Bỏ tích hoàn thành khi còn chờ gửi, giữ phần đã gửi QC; **WHERE** completion column/useTrackActions; **VERIFY** 2 E2E chọn/bỏ/chọn lại desktop/narrow đạt, reload, mixed sent/ready và khóa khi gửi hết; 2 note/progress E2E hồi quy đạt, lint/typecheck/22 unit/build và integration annotation-progress đạt.

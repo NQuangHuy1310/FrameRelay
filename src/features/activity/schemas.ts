@@ -10,6 +10,7 @@ export const activityInputSchema = z
     action: z.enum([
       "submission.sent",
       "track.completed",
+      "track.note.updated",
       "track.created",
       "track.presence.updated",
       "job.batch.updated",

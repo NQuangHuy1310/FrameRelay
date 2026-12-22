@@ -45,7 +45,7 @@ export function JobMatrixActions({ matrix }: Props) {
     })),
     {
       id: "send",
-      visible: query.data.isAnnotator && !!selectedTrack,
+      visible: query.data.isAnnotator,
       content: <JobTrackCompletion matrix={matrix} />,
     },
   ];

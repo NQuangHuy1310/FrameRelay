@@ -6,6 +6,7 @@ import { readJobAccess, lockJob } from "./access";
 import { annotationProgressSchema } from "../workflow-schemas";
 import { tracks, trackRanges } from "./schema";
 import { prepareObjectPage, readObjectCursor } from "./object-page";
+import { readAnnotationSummary } from "./annotation-summary";
 
 type Window = {
   startFrame: number;
@@ -21,7 +22,7 @@ export async function readJobReviewScope(
   jobId: string,
   query: Window,
 ) {
-  const access = await readJobAccess(tx, userId, jobId);
+  let access = await readJobAccess(tx, userId, jobId);
   if (
     query.startFrame < access.job.frameStart ||
     query.endFrame > access.job.frameEnd
@@ -33,7 +34,7 @@ export async function readJobReviewScope(
   if (query.afterTrackId && !cursor)
     throw new RequestError(400, "Cursor ID không thuộc Job.");
   if (access.job.objectCount) {
-    await lockJob(tx, userId, jobId);
+    access = await lockJob(tx, userId, jobId);
     await prepareObjectPage(tx, access.job, cursor?.trackKey, query.trackLimit);
   }
   const order = sql`case when ${tracks.trackKey} ~ '^[1-9][0-9]*$' then length(${tracks.trackKey}) else 2147483647 end`;
@@ -74,6 +75,11 @@ export async function readJobReviewScope(
   return {
     access,
     doneCount: ready.value,
+    annotationSummary: await readAnnotationSummary(
+      tx,
+      jobId,
+      access.job.objectCount,
+    ),
     tracks: visible.map((track) => ({
       ...track,
       ...annotationProgressSchema.parse(track),

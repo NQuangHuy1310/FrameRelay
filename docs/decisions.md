@@ -149,3 +149,7 @@ Người dùng yêu cầu thực hiện [M42](plans/m42-work-queue-browser-notif
 Sau khi nhận mẫu T1, người dùng yêu cầu tiếp tục triển khai và chọn phương án thực hiện phù hợp nhất. Triển khai hàng đợi theo Job và trạng thái ô hiện hành, lịch sử theo lượt gửi; owner không thuộc cặp không có việc cá nhân. Mặc định “Cần tôi xử lý” là hợp phân biệt các Job cần QC/sửa theo assignment từng nhóm; các bộ lọc riêng vẫn có sẵn.
 
 Thực hiện Đợt A với SSE/LISTEN cho `submission.ready`, notification desktop khi còn tab, gom cùng Job 3 giây và chỉ nhắc event không quá 5 phút; hàng đợi hiển thị refetch 30 giây để bù thay đổi ô chưa có event. Cho phép thực hiện transport M13 trước khi hoàn thành workflow feedback M12; nghiệm thu hai chiều M13 vẫn phụ thuộc M12. Không tự triển khai Web Push Đợt B, không coi popup hệ điều hành là exactly-once.
+
+## Ghi chú riêng theo ID và tiến độ annotation — 2026-11-15
+
+Người dùng xác nhận mỗi ID có hai ghi chú riêng Annotator và QC, không thêm ghi chú chung Job. Mỗi người sửa phần thuộc vai trò được gán, cả cặp và owner có quyền xem theo Job. Progress chỉ tính ID đã hoàn thành annotation trên tổng ID; ID hoàn thành một phần chưa được tính, ID đã gửi QC vẫn tính nếu toàn bộ phạm vi đã hoàn thành. Cấu hình batch tiếp tục do owner quản lý; cần hiển thị dễ nhận biết trên toolbar.

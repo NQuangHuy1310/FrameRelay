@@ -1,12 +1,17 @@
 import type { ColDef } from "ag-grid-community";
 import type { CellResult } from "./region-contract";
 import type { MatrixRow, ErrorCodeOption } from "./matrix-types";
+import {
+  MatrixTrackCell,
+  type MatrixRowSizing,
+} from "./components/matrix-track-cell";
 import { ErrorCodeEditor } from "./components/error-code-editor";
 
 type Options = {
   start: number;
   end: number;
   catalog: ErrorCodeOption[];
+  rowSizing?: MatrixRowSizing;
   readOnly: boolean;
   allowAbsentDrafts?: boolean;
   persisted?: boolean;
@@ -33,14 +38,20 @@ export function matrixCellClass(value: CellResult | undefined) {
 function identityColumns(
   compact: boolean,
   hideClass = false,
+  rowSizing?: MatrixRowSizing,
 ): ColDef<MatrixRow>[] {
   const columns: ColDef<MatrixRow>[] = [
     {
       field: "label",
       colId: "track",
       headerName: compact ? "ID" : "Track",
-      width: compact ? 64 : 190,
-      minWidth: compact ? 56 : 80,
+      initialWidth: compact ? 64 : 190,
+      minWidth: compact ? 48 : 80,
+      cellRenderer: compact && rowSizing ? MatrixTrackCell : undefined,
+      cellRendererParams: { sizing: rowSizing },
+      suppressKeyboardEvent: ({ event }) =>
+        event.target instanceof HTMLElement &&
+        event.target.getAttribute("role") === "separator",
       editable: false,
       pinned: compact ? "left" : undefined,
     },
@@ -50,7 +61,7 @@ function identityColumns(
       field: "className",
       headerName: "Class",
       pinned: "left",
-      width: 150,
+      initialWidth: 150,
       minWidth: 100,
     });
   return columns;
@@ -67,7 +78,7 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
   } = options;
   const compact = presentation === "spreadsheet";
   return [
-    ...identityColumns(compact, options.hideClass),
+    ...identityColumns(compact, options.hideClass, options.rowSizing),
     ...Array.from(
       { length: end - start + 1 },
       (_, index): ColDef<MatrixRow> => {
@@ -79,9 +90,9 @@ export function matrixColumns(options: Options): ColDef<MatrixRow>[] {
           headerClass: compact
             ? `matrix-frame-header${Math.floor(Number(frame) / 10) % 2 ? " matrix-frame-header-alternate" : ""}`
             : undefined,
-          width: compact ? 48 : 140,
-          minWidth: compact ? 48 : undefined,
-          flex: compact ? 1 : undefined,
+          initialWidth: compact ? 48 : 140,
+          minWidth: compact ? 32 : undefined,
+          initialFlex: compact ? 1 : undefined,
           cellDataType: false,
           valueGetter: ({ data }) => data?.cells[frame],
           valueSetter: ({ data, newValue }) => {
